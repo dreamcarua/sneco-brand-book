@@ -1,0 +1,3579 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>snEco — Sales Analytics</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --y:#FCC01B;--g:#8DC63F;--d:#1E1E1E;--bg:#F4F4EF;--card:#fff;
+  --muted:#8a8a8a;--border:#E5E5DC;--red:#E84040;--blue:#3B82F6;
+  --yf:rgba(252,192,27,.13);--gf:rgba(141,198,63,.12);--rf:rgba(232,64,64,.10);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--d);font-size:14px;min-height:100vh}
+
+/* ─── TOPBAR ─── */
+.topbar{background:var(--d);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.3);gap:12px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-box{width:32px;height:32px;background:var(--y);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:var(--d);letter-spacing:-0.5px}
+.logo-img{height:24px;display:block;flex-shrink:0}
+@media(max-width:760px){.logo-text,.logo-sub{display:none}}
+@media(max-width:520px){.logo-img{height:20px}}
+.logo-text{color:#fff;font-size:15px;font-weight:700;letter-spacing:-.3px}
+.logo-sub{color:rgba(255,255,255,.4);font-size:11px;margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:7px;flex-shrink:0}
+/* v2.76.0 — Unified nav menu across all dashboards */
+.nav-menu{display:flex;align-items:center;gap:2px;margin-left:18px;padding-left:18px;border-left:1px solid rgba(255,255,255,.12)}
+.nav-link{color:rgba(255,255,255,.65);text-decoration:none;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:7px;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.nav-link:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-link.active{background:rgba(252,192,27,.18);color:#FCC01B}
+.nav-toggle{display:none;background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:6px;margin-left:8px}
+@media(max-width:1280px){
+  .nav-menu{position:fixed;top:56px;left:0;right:0;background:#1E1E1E;flex-direction:column;align-items:stretch;padding:8px 16px;gap:0;margin:0;border-left:none;border-bottom:1px solid rgba(255,255,255,.1);transform:translateY(-110%);transition:transform .25s;z-index:180;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+  .nav-menu.open{transform:translateY(0)}
+  .nav-link{padding:11px 12px;border-radius:6px}
+  .nav-toggle{display:inline-block}
+}
+.badge{padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:600;white-space:nowrap}
+@media(max-width:900px){.badge{padding:2px 7px;font-size:10px}#lastBootBadge{display:none}}
+@media(max-width:520px){#lastUpdate{display:none}}
+.badge-green{background:rgba(141,198,63,.2);color:var(--g);border:1px solid rgba(141,198,63,.3)}
+.badge-gray{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.1)}
+
+/* ─── TAB NAV ─── */
+.tabnav{background:var(--d);padding:0 24px;display:flex;align-items:stretch;gap:0;border-bottom:2px solid rgba(255,255,255,.08);position:sticky;top:56px;z-index:150}
+.tab-btn{padding:0 20px;height:42px;background:transparent;border:none;border-bottom:3px solid transparent;color:rgba(255,255,255,.45);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:-.2px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.tab-btn:hover{color:rgba(255,255,255,.85)}
+.tab-btn.on{color:#fff;border-bottom-color:var(--y)}
+.tab-btn .tab-icon{font-size:14px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ─── FILTERS ─── */
+.filterbar{background:#fff;border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;position:sticky;top:98px;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.flabel{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-right:2px}
+.fbtn{padding:5px 14px;border-radius:20px;border:1.5px solid var(--border);background:transparent;font-size:12px;font-weight:500;color:#666;cursor:pointer;transition:all .15s}
+.fbtn:hover{border-color:var(--y);color:var(--d)}
+.fbtn.on{background:var(--y);border-color:var(--y);color:var(--d);font-weight:700}
+.fbtn.on-g{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.fsep{width:1px;height:18px;background:var(--border);margin:0 4px}
+
+/* ─── LAYOUT ─── */
+.wrap{padding:20px 24px;max-width:1440px;margin:0 auto}
+.sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:24px 0 12px;display:flex;align-items:center;gap:8px}
+.sec::after{content:'';flex:1;height:1px;background:var(--border)}
+.g1{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}
+.gfull{grid-column:1/-1}
+@media(max-width:960px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}.gfull{grid-column:1/-1}}
+@media(max-width:620px){
+  .g1{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .topbar{padding:0 12px;height:48px}
+  .logo-text{font-size:13px}
+  .logo-sub{display:none}
+  .tabnav{padding:0 8px;top:48px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabnav::-webkit-scrollbar{display:none}
+  .tab-btn{padding:0 12px;height:38px;font-size:11px;flex-shrink:0}
+  .filterbar{padding:8px 12px;top:86px;gap:4px}
+  .fbtn{padding:4px 10px;font-size:11px}
+  .flabel{font-size:10px;margin-right:0}
+  .fsep{margin:0 2px;height:14px}
+  .wrap{padding:12px 10px}
+  .sec{font-size:10px;margin:16px 0 8px}
+  .kpi{padding:12px 14px}
+  .kpi-val{font-size:20px}
+  .kpi-lbl{font-size:10px}
+  .cc{border-radius:10px}
+  .cc-head{padding:12px 14px 8px}
+  .cc-title{font-size:14px}
+  .dt th,.dt td{padding:6px 8px;font-size:11px}
+  .rank{font-size:11px;width:20px!important}
+  .badge{font-size:10px;padding:3px 8px}
+  .topbar-right{gap:6px}
+}
+
+/* ─── KPI CARDS ─── */
+.kpi{background:var(--card);border-radius:12px;padding:16px 18px;border:1px solid var(--border);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.kpi:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.kpi.dark{background:var(--d);border-color:var(--d)}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.kpi.cy::after{background:var(--y)}
+.kpi.cg::after{background:var(--g)}
+.kpi.cr::after{background:var(--red)}
+.kpi.cb::after{background:var(--blue)}
+.kpi-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:6px}
+.kpi.dark .kpi-lbl{color:rgba(255,255,255,.4)}
+.kpi-val{font-size:26px;font-weight:800;color:var(--d);line-height:1.1}
+.kpi.dark .kpi-val{color:var(--y)}
+.kpi-unit{font-size:13px;font-weight:600;color:var(--muted);margin-left:1px}
+.kpi.dark .kpi-unit{color:rgba(255,255,255,.3)}
+.kpi-foot{display:flex;align-items:center;gap:6px;margin-top:8px}
+.kpi-sub{font-size:11px;color:var(--muted)}
+.kpi.dark .kpi-sub{color:rgba(255,255,255,.3)}
+.pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;gap:2px}
+.pill-up{background:rgba(141,198,63,.12);color:#5a8a00}
+.pill-dn{background:rgba(232,64,64,.1);color:var(--red)}
+.pill-neu{background:var(--yf);color:#996600}
+
+/* ─── CHART CARDS ─── */
+.cc{background:var(--card);border-radius:12px;padding:18px 20px;border:1px solid var(--border)}
+.cc-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.cc-title{font-size:14px;font-weight:700;color:var(--d)}
+.cc-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.cc-legend{display:flex;gap:12px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#666}
+.leg-dot{width:10px;height:10px;border-radius:50%}
+.leg-line{width:14px;height:3px;border-radius:2px}
+.chart-h280{height:280px;position:relative}
+.chart-h240{height:240px;position:relative}
+.chart-h200{height:200px;position:relative}
+.chart-h320{height:320px;position:relative}
+
+/* ─── DATA TABLE ─── */
+.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt th{text-align:left;padding:8px 12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:2px solid var(--border);white-space:nowrap}
+.dt td{padding:8px 12px;border-bottom:1px solid var(--border)}
+.dt tr:last-child td{border:none}
+.dt tr:hover td{background:#FAFAF5}
+.rank{font-weight:800;color:var(--y);font-size:13px;width:28px}
+.bar-wrap{position:relative;height:6px;background:var(--yf);border-radius:3px;min-width:80px}
+.bar-fill{position:absolute;top:0;left:0;height:6px;border-radius:3px;background:var(--y)}
+.bar-fill.g{background:var(--g)}
+.tag{display:inline-flex;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:600}
+.ty{background:var(--yf);color:#996600}
+.tg{background:var(--gf);color:#4a7500}
+.tr{background:var(--rf);color:var(--red)}
+
+/* ─── METRIC TOGGLE ─── */
+.metric-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.mtbtn{padding:5px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;background:transparent;color:var(--muted);display:flex;align-items:center;gap:5px}
+.mtbtn .dot{width:8px;height:8px;border-radius:50%}
+.mtbtn.on{border-color:currentColor}
+.mtbtn.on-y{color:#996600;border-color:var(--y);background:var(--yf)}
+.mtbtn.on-g{color:#4a7500;border-color:var(--g);background:var(--gf)}
+.mtbtn.on-r{color:var(--red);border-color:var(--red);background:var(--rf)}
+.mtbtn.on-b{color:var(--blue);border-color:var(--blue);background:rgba(59,130,246,.08)}
+
+/* ─── ALERT ─── */
+.alert{background:rgba(252,192,27,.08);border:1px solid rgba(252,192,27,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#806000;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.alerts{display:grid;grid-template-columns:1.2fr .9fr .9fr;gap:10px}
+.alert-soft{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.alert-soft b{color:var(--d)}
+.alert-soft .muted{color:var(--muted);font-size:11px;margin-top:4px}
+@media(max-width:960px){.alerts{grid-template-columns:1fr}}
+
+/* ─── PERIOD COMPARE ─── */
+.compare-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-top:12px}
+.compare-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.compare-title{font-size:13px;font-weight:700;color:var(--d)}
+.compare-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.compare-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.compare-item{background:#FAFAF5;border:1px solid var(--border);border-radius:10px;padding:12px}
+.compare-item .lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.55px;color:var(--muted);margin-bottom:5px}
+.compare-item .val{font-size:18px;font-weight:800;color:var(--d)}
+.compare-item .sub{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35}
+.compare-item .delta{margin-top:8px}
+@media(max-width:960px){.compare-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.compare-grid{grid-template-columns:1fr}}
+
+/* ─── EXTRA CHART HEIGHTS ─── */
+.chart-h300{position:relative;height:300px}
+.chart-h400{position:relative;height:400px}
+.chart-h600{position:relative;height:600px}
+.abc-badge{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:700;font-size:12px}
+.abc-a{background:rgba(232,64,64,.13);color:#E84040}
+.abc-b{background:rgba(252,192,27,.18);color:#c48a00}
+.abc-c{background:rgba(141,198,63,.15);color:#5a8a00}
+.cat-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.cat-gp{background:rgba(141,198,63,.15);color:#4a7000}
+.cat-sr{background:rgba(59,130,246,.12);color:#1d5fa6}
+.cat-up{background:rgba(252,192,27,.18);color:#9a6a00}
+.cat-in{background:rgba(138,138,138,.12);color:#555}
+.chart-h360{position:relative;height:360px}
+
+/* ─── EMPTY STATE ─── */
+.empty-state{padding:36px 20px;text-align:center;color:var(--muted)}
+.empty-state .es-icon{font-size:30px;margin-bottom:8px}
+.empty-state .es-title{font-weight:600;color:#666;margin-bottom:5px;font-size:13px}
+.empty-state .es-sub{font-size:12px}
+
+/* ─── FOOTER ─── */
+.footer{text-align:center;padding:20px;color:var(--muted);font-size:11px;border-top:1px solid var(--border);margin-top:20px}
+
+/* === OTP gate (added v2.51) === */
+#dashauth-overlay{position:fixed;inset:0;background:#1E1E1E;z-index:9999;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+#dashauth-overlay.is-hidden{display:none}
+.dashauth-card{background:#fff;width:100%;max-width:440px;border-radius:14px;padding:36px 30px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dashauth-logo{font-size:24px;font-weight:900;color:#FCC01B;margin-bottom:6px;letter-spacing:-0.5px;text-align:center}
+.dashauth-sub{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#888;text-align:center;margin-bottom:24px}
+.dashauth-icon{font-size:36px;text-align:center;margin-bottom:16px}
+.dashauth-h1{font-size:18px;font-weight:800;text-align:center;color:#1E1E1E;margin-bottom:6px}
+.dashauth-desc{font-size:13px;color:#666;text-align:center;line-height:1.55;margin-bottom:20px}
+.dashauth-input{width:100%;padding:12px 14px;border:2px solid #E5E5DC;border-radius:8px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s}
+.dashauth-input:focus{border-color:#FCC01B}
+.dashauth-input.code{font-family:'SF Mono',Menlo,Consolas,monospace;letter-spacing:.4em;text-align:center;font-size:18px}
+.dashauth-btn{width:100%;padding:13px;background:#1E1E1E;color:#fff;border:0;border-radius:8px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;margin-top:14px;font-family:inherit;transition:background .15s}
+.dashauth-btn:hover{background:#000}
+.dashauth-btn:disabled{opacity:.5;cursor:not-allowed}
+.dashauth-msg{font-size:12.5px;line-height:1.5;margin-top:12px;text-align:center;min-height:18px}
+.dashauth-msg.is-error{color:#DC2626}
+.dashauth-msg a{color:#FCC01B;font-weight:600;text-decoration:underline}
+.dashauth-back{display:block;text-align:center;margin-top:18px;font-size:12px;color:#888;text-decoration:none}
+.dashauth-back:hover{color:#FCC01B}
+/* v2.77.1: top:115px — нижче tab nav */
+.dashauth-session{position:fixed;top:115px;right:12px;z-index:10000;background:rgba(141,198,63,.18);color:#8DC63F;border:1px solid rgba(141,198,63,.35);padding:5px 12px;border-radius:14px;font-size:11px;font-family:-apple-system,sans-serif;font-weight:600;display:flex;align-items:center;gap:8px}
+@media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center}}
+.dashauth-session button{background:none;border:0;color:#8DC63F;cursor:pointer;font-size:14px;padding:0;line-height:1}
+body.dash-locked{overflow:hidden}
+</style>
+<script>
+// v2.78.91 UX: global 401 handler — JWT expired → friendly redirect screen
+(function(){
+  const _origFetch = window.fetch;
+  window.fetch = async function(...args) {
+    const r = await _origFetch.apply(this, args);
+    if (r.status === 401 && args[0] && typeof args[0] === 'string' && args[0].includes('sneco-auth')) {
+      // Show session expired overlay
+      // v2.78.116: ONLY show overlay коли native login form НЕ показано
+      // Native form має body.dash-locked + #dashauth-overlay visible
+      // Якщо вони уже showing — skip (native form handles login)
+      const _nativeLogin = document.body?.classList?.contains('dash-locked') ||
+                            document.getElementById('dashauth-overlay');
+      if (!_nativeLogin) {
+        window._snAuthBlock = 'dashboard';
+        if (window.snEco?.handle401) {
+          window.snEco.handle401('dashboard');
+        }
+      }
+    }
+    return r;
+  };
+})();
+</script>
+  <script src="_shared/helpers.js"></script>
+</head>
+<body class="dash-locked">
+
+<!-- ===== OTP GATE OVERLAY (added v2.51) ===== -->
+<script src="./auth-google.js"></script>
+<div id="dashauth-overlay">
+  <div class="dashauth-card">
+    <div class="dashauth-logo">snEco</div>
+    <div class="dashauth-sub">Sales Dashboard · Confidential</div>
+    <div id="dashauth-stage"></div>
+  </div>
+</div>
+
+<script>
+
+// v2.78.88 SECURITY: XSS protection — escape user-controlled strings from MoySklad
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
+(function(){
+  const WORKER = 'https://sneco-auth.vg-ab6.workers.dev';
+  const BLOCK = 'dashboard';
+  const STORAGE_KEY = 'snEco-jwt-' + BLOCK;
+  const overlay = document.getElementById('dashauth-overlay');
+  const stage = document.getElementById('dashauth-stage');
+  let email = '';
+
+  function unlock(token, em, exp){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({token, email:em, exp})); } catch(e){}
+    document.body.classList.remove('dash-locked');
+    overlay.classList.add('is-hidden');
+    showSessionBadge(em, exp);
+  }
+  function showSessionBadge(em, exp){
+    const b = document.createElement('div');
+    b.className = 'dashauth-session';
+    const mins = Math.max(0, Math.floor((exp*1000 - Date.now())/60000));
+    b.innerHTML = '✓ ' + em + ' · ' + mins + ' min <button title="Lock">🔒</button>';
+    b.querySelector('button').onclick = () => { localStorage.removeItem(STORAGE_KEY); location.reload(); };
+    document.body.appendChild(b);
+  }
+  async function verifyExisting(){
+    let s; try { s = JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'); } catch(e){}
+    if (!s || !s.token || !s.exp || s.exp*1000 < Date.now()) return null;
+    try {
+      const r = await fetch(WORKER+'/api/session/verify', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({token: s.token, block: BLOCK})});
+      const j = await r.json();
+      return j.ok ? s : null;
+    } catch(e) { return null; }
+  }
+  function renderEmail(){
+    stage.innerHTML = `
+      <div class="dashauth-icon">📊</div>
+      <div class="dashauth-h1">Введіть email</div>
+      <div class="dashauth-desc">Якщо ваш email у whitelist — на нього надійде 6-значний код. Авторизація через Google (швидко) або OTP-код. Сесія діє 30 днів.</div>
+      <div id="google-signin-btn" style="display:flex;justify-content:center;margin:18px 0 8px"></div>
+      <div style="font-size:11px;color:#777;text-align:center;margin:8px 0 4px">— або через email-код —</div>
+      <input class="dashauth-input" type="email" id="auth-em" placeholder="ім'я@sneco.ua" autocomplete="email" autofocus>
+      <button class="dashauth-btn" id="auth-send">Надіслати код</button>
+      <div class="dashauth-msg" id="auth-msg"></div>
+      <a href="../" class="dashauth-back">← Brand Bible</a>
+    `;
+    // v2.78.35 (Богдан): Google Sign-In primary, OTP fallback
+    if (window.SnecoAuth) {
+      const gBtn = document.getElementById('google-signin-btn');
+      window.SnecoAuth.signInWithGoogle(BLOCK, gBtn,
+        (j) => unlock(j.token, j.email, j.exp),
+        (errMsg) => {
+          const msgEl = document.getElementById('auth-msg');
+          if (msgEl) { msgEl.textContent = errMsg; msgEl.className = 'dashauth-msg is-error'; }
+        }
+      );
+    }
+
+    const em = document.getElementById('auth-em');
+    const send = document.getElementById('auth-send');
+    const msg = document.getElementById('auth-msg');
+    em.addEventListener('keydown', e=>{ if(e.key==='Enter') send.click(); });
+    send.onclick = async () => {
+      const v = em.value.trim();
+      if (!v || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { msg.textContent='Введіть правильний email.'; msg.className='dashauth-msg is-error'; return; }
+      send.disabled = true; send.textContent = 'Надсилаємо...'; msg.textContent='';
+      try {
+        const r = await fetch(WORKER+'/api/otp/request', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:v, block: BLOCK})});
+        if (!r.ok) {
+          const j = await r.json().catch(()=>({}));
+          if (j.error === 'not_in_whitelist') {
+            msg.innerHTML = `❌ Цього email немає у whitelist. <a href="mailto:vg@sneco.ua?subject=Dashboard%20whitelist">✉ Запит до vg@sneco.ua</a>`;
+          } else {
+            msg.textContent = 'Помилка: ' + (j.error || r.status);
+          }
+          msg.className='dashauth-msg is-error';
+          send.disabled=false; send.textContent='Надіслати код'; return;
+        }
+        email = v;
+        renderCode();
+      } catch(e) {
+        msg.textContent = 'Помилка мережі: ' + e.message;
+        msg.className='dashauth-msg is-error';
+        send.disabled=false; send.textContent='Надіслати код';
+      }
+    };
+  }
+  function renderCode(){
+    stage.innerHTML = `
+      <div class="dashauth-icon">🔢</div>
+      <div class="dashauth-h1">Введіть код з листа</div>
+      <div class="dashauth-desc">${email}<br>Код надіслано — перевірте пошту (включно зі спамом).</div>
+      <input class="dashauth-input code" type="text" id="auth-code" inputmode="numeric" maxlength="6" placeholder="••••••" autofocus>
+      <button class="dashauth-btn" id="auth-verify">Підтвердити</button>
+      <div class="dashauth-msg" id="auth-msg"></div>
+      <a href="#" class="dashauth-back" id="auth-back">← Інший email</a>
+    `;
+    const code = document.getElementById('auth-code');
+    const verify = document.getElementById('auth-verify');
+    const msg = document.getElementById('auth-msg');
+    code.addEventListener('keydown', e=>{ if(e.key==='Enter') verify.click(); });
+    document.getElementById('auth-back').onclick = e=>{ e.preventDefault(); renderEmail(); };
+    verify.onclick = async () => {
+      const c = code.value.trim();
+      if (!/^\d{6}$/.test(c)) { msg.textContent='Код — 6 цифр.'; msg.className='dashauth-msg is-error'; return; }
+      verify.disabled=true; verify.textContent='Перевіряємо...'; msg.textContent='';
+      try {
+        const r = await fetch(WORKER+'/api/otp/verify', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, block: BLOCK, code: c})});
+        const j = await r.json();
+        if (!r.ok) { msg.textContent = 'Невірний або застарілий код.'; msg.className='dashauth-msg is-error'; verify.disabled=false; verify.textContent='Підтвердити'; return; }
+        unlock(j.token, j.email, j.exp);
+      } catch(e) {
+        msg.textContent = 'Помилка: ' + e.message; msg.className='dashauth-msg is-error';
+        verify.disabled=false; verify.textContent='Підтвердити';
+      }
+    };
+  }
+
+  (async()=>{
+    const sess = await verifyExisting();
+    if (sess) { unlock(sess.token, sess.email, sess.exp); return; }
+    renderEmail();
+  })();
+})();
+</script>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div style="display:flex;align-items:center;min-width:0;flex:0 1 auto">
+    <div class="logo">
+      <img class="logo-img" src="../logo/SNECO%20logo%20W.svg" alt="snEco">
+      <div>
+        <div class="logo-text">snEco Analytics</div>
+        <div class="logo-sub">МойСклад · 2023–2026</div>
+      </div>
+    </div>
+    <!-- v2.76.0 — Unified nav menu -->
+    <nav class="nav-menu" id="navMenu">
+      <a class="nav-link" href="./customer-360/customer-360.html">👥 Customer 360</a>
+      <a class="nav-link" href="./finance/finance.html">💰 Finance</a>
+      <a class="nav-link active" href="./dashboard.html">📊 Sales</a>
+      <a class="nav-link" href="./inventory/inventory.html">📦 Inventory</a>
+      <a class="nav-link" href="./production/production.html">🏭 Production</a>
+      <a class="nav-link" href="./procurement/procurement.html">🛒 Procurement</a>
+      <a class="nav-link" href="./attribution/attribution.html">🎯 Attribution</a>
+      <a class="nav-link" href="../">📘 Brand Bible</a>
+    </nav>
+  </div>
+  <div class="topbar-right">
+    <button class="nav-toggle" onclick="document.getElementById('navMenu').classList.toggle('open')" aria-label="Меню">☰</button>
+    <span class="badge badge-green" id="syncStatus">✓ Перевіряємо останній sync...</span>
+    <span class="badge badge-gray" id="lastUpdate">—</span>
+  </div>
+</div>
+
+<!-- TAB NAV -->
+<div class="tabnav">
+  <button class="tab-btn on" id="tabbtn-1" onclick="showTab(1)"><span class="tab-icon">📊</span>Огляд</button>
+  <button class="tab-btn" id="tabbtn-2" onclick="showTab(2)"><span class="tab-icon">📈</span>Динаміка</button>
+  <button class="tab-btn" id="tabbtn-3" onclick="showTab(3)"><span class="tab-icon">👥</span>Клієнти & Товари</button>
+  <button class="tab-btn" style="display:none" id="tabbtn-4" onclick="showTab(4)"><span class="tab-icon">📦</span>Склад та закупки</button>
+  <button class="tab-btn" style="display:none" id="tabbtn-5" onclick="showTab(5)"><span class="tab-icon">🏭</span>Виробництво</button>
+  <button class="tab-btn" id="tabbtn-6" onclick="showTab(6)"><span class="tab-icon">🎯</span>Action Items</button>
+</div>
+
+<!-- v2.75.1: ROLLING PERIOD CHIPS (shortcuts) — швидкі preset'и Year/Q/Month -->
+<div class="filterbar" style="background:#FAFAF5;padding:8px 24px;border-bottom:1px solid var(--border);position:sticky;top:56px;z-index:99">
+  <span class="flabel" style="color:#666">⚡ Швидкий вибір:</span>
+  <button class="fbtn" onclick="setQuickPeriod('month',this)">Поточний місяць</button>
+  <button class="fbtn" onclick="setQuickPeriod('prev-month',this)">Минулий місяць</button>
+  <button class="fbtn" onclick="setQuickPeriod('quarter',this)">Поточний квартал</button>
+  <button class="fbtn" onclick="setQuickPeriod('ytd',this)">YTD <span id="qpYtdLabel"></span></button>
+  <button class="fbtn" onclick="setQuickPeriod('prev-year',this)">Минулий рік</button>
+  <button class="fbtn on" onclick="setQuickPeriod('all',this)">Усе</button>
+  <span style="margin-left:auto;font-size:10.5px;color:var(--muted);font-style:italic">Або вручну Year/Quarter/Month нижче ↓</span>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filterbar">
+  <span class="flabel">Рік:</span>
+  <button class="fbtn on" onclick="setFilter('year','all',this)">Всі</button>
+  <button class="fbtn" onclick="setFilter('year','2023',this)">2023</button>
+  <button class="fbtn" onclick="setFilter('year','2024',this)">2024</button>
+  <button class="fbtn" onclick="setFilter('year','2025',this)">2025</button>
+  <button class="fbtn" onclick="setFilter('year','2026',this)">2026</button>
+  <div class="fsep"></div>
+  <span class="flabel">Квартал:</span>
+  <button class="fbtn on" onclick="setFilter('q','all',this)">Всі</button>
+  <button class="fbtn" onclick="setFilter('q','Q1',this)">Q1</button>
+  <button class="fbtn" onclick="setFilter('q','Q2',this)">Q2</button>
+  <button class="fbtn" onclick="setFilter('q','Q3',this)">Q3</button>
+  <button class="fbtn" onclick="setFilter('q','Q4',this)">Q4</button>
+  <div class="fsep"></div>
+  <span class="flabel">Місяць:</span>
+  <button class="fbtn on" onclick="setFilter('month','all',this)">Всі</button>
+  <button class="fbtn" onclick="setFilter('month','1',this)">Січ</button>
+  <button class="fbtn" onclick="setFilter('month','2',this)">Лют</button>
+  <button class="fbtn" onclick="setFilter('month','3',this)">Бер</button>
+  <button class="fbtn" onclick="setFilter('month','4',this)">Кві</button>
+  <button class="fbtn" onclick="setFilter('month','5',this)">Тра</button>
+  <button class="fbtn" onclick="setFilter('month','6',this)">Чер</button>
+  <button class="fbtn" onclick="setFilter('month','7',this)">Лип</button>
+  <button class="fbtn" onclick="setFilter('month','8',this)">Сер</button>
+  <button class="fbtn" onclick="setFilter('month','9',this)">Вер</button>
+  <button class="fbtn" onclick="setFilter('month','10',this)">Жов</button>
+  <button class="fbtn" onclick="setFilter('month','11',this)">Лис</button>
+  <button class="fbtn" onclick="setFilter('month','12',this)">Гру</button>
+  <div class="fsep"></div>
+  <span class="flabel">Показати:</span>
+  <button class="fbtn on on-y" id="togInc" onclick="toggleMetric('income',this)"><span class="dot" style="background:var(--y)"></span>Доходи</button>
+  <button class="fbtn on on-r" id="togExp" onclick="toggleMetric('expenses',this)"><span class="dot" style="background:var(--red)"></span>Витрати</button>
+  <button class="fbtn on on-g" id="togShip" onclick="toggleMetric('shipments',this)"><span class="dot" style="background:var(--g)"></span>Відвантаження</button>
+  <button class="fbtn on on-b" id="togRet" onclick="toggleMetric('returns',this)"><span class="dot" style="background:var(--blue)"></span>Повернення</button>
+</div>
+
+<div class="wrap">
+
+<!-- ══════════ TAB 1: ОГЛЯД ══════════ -->
+<div class="tab-content active" id="tab-1">
+
+<!-- CURRENT MONTH KPIs -->
+<div class="sec">Поточний стан — <span id="overviewMonthLabel"></span></div>
+<div class="g1" id="overviewCurrKpis"></div>
+
+<!-- TREND + TOP-5 -->
+<div class="g2" style="align-items:start">
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title">Тренд виручки</div>
+      <div class="cc-sub">Останні 30 днів vs попередній період і рік тому</div>
+    </div></div>
+    <div style="height:220px;position:relative" id="sparklineWrap"><canvas id="sparklineChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title">Топ-10 клієнтів</div>
+      <div class="cc-sub" id="overviewTopClientsSub"></div>
+    </div></div>
+    <div id="overviewTopClientsContent" style="min-height:140px"></div>
+  </div>
+</div>
+
+<!-- STOCK + YTD -->
+<div class="g2" style="align-items:start">
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title">Стан складу</div>
+      <div class="cc-sub">Поточні залишки по категоріях</div>
+    </div></div>
+    <div id="overviewStockContent" style="min-height:140px"></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title" id="overviewYtdTitle">YTD — ріст рік до року</div>
+      <div class="cc-sub">Накопичено з початку року</div>
+    </div></div>
+    <div id="overviewYtdContent" style="min-height:140px"></div>
+  </div>
+</div>
+
+<!-- TOP PRODUCTS + METRICS -->
+<div class="g2" style="align-items:start">
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title">Топ-10 продуктів</div>
+      <div class="cc-sub" id="overviewTopProductsSub"></div>
+    </div></div>
+    <div id="overviewTopProductsContent" style="min-height:140px"></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title">Ключові метрики</div>
+      <div class="cc-sub">Концентрація клієнтів · Покриття складу</div>
+    </div></div>
+    <div id="overviewMetricsContent" style="min-height:140px"></div>
+  </div>
+</div>
+
+<!-- FINANCE: MARGIN + AR + EBITDA -->
+<div class="sec">Фінансові показники</div>
+<div class="g2" style="align-items:start">
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title">Виручка та маржа (компанія)</div>
+      <div class="cc-sub">Виручка по місяцях + маржа % (де доступна собівартість)</div>
+    </div></div>
+    <div style="height:220px;position:relative" id="marginChartWrap"><canvas id="overviewMarginChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title">Дебіторська заборгованість</div>
+      <div class="cc-sub">Відвантажено − Оплачено</div>
+    </div></div>
+    <div id="overviewArContent" style="min-height:140px"></div>
+  </div>
+</div>
+
+<!-- ANNUAL KPIs -->
+<div class="sec">По роках</div>
+<div class="g4" id="annualKpis"></div>
+
+<!-- ANNUAL TABLE -->
+<div class="sec">Зведена таблиця по роках</div>
+<div class="cc">
+  <div style="overflow-x:auto">
+    <table class="dt">
+      <thead><tr>
+        <th>Рік</th><th>Доходи</th><th>Витрати</th><th>Cash Flow</th>
+        <th>Відвантажень</th><th>Замовлень</th><th>Середній чек</th>
+        <th>Повернення</th><th>Зростання YoY</th>
+      </tr></thead>
+      <tbody id="annualTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /tab-1 -->
+
+<!-- ══════════ TAB 2: ДИНАМІКА ══════════ -->
+<div class="tab-content" id="tab-2">
+
+<!-- MAIN CHART -->
+<div class="sec">Динаміка виручки і витрат</div>
+<div class="cc gfull">
+  <div class="cc-head">
+    <div>
+      <div class="cc-title">Щомісячна динаміка, тис. ₴</div>
+      <div class="cc-sub">Доходи, витрати, відвантаження та повернення — фільтруйте вгорі</div>
+    </div>
+    <div class="cc-legend">
+      <span class="leg-item"><span class="leg-line" style="background:var(--y)"></span>Доходи</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--red)"></span>Витрати</span>
+      <span class="leg-item"><span class="leg-line" style="background:var(--g)"></span>Відвантаження</span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--blue)"></span>Повернення</span>
+    </div>
+  </div>
+  <div class="chart-h280"><canvas id="mainChart"></canvas></div>
+</div>
+
+<!-- CASHFLOW + QUARTERLY -->
+<div class="g2">
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Чистий Cash Flow (місяць)</div>
+        <div class="cc-sub">Доходи мінус витрати, тис. ₴</div>
+      </div>
+    </div>
+    <div class="chart-h240"><canvas id="cashflowChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Поквартальна динаміка</div>
+        <div class="cc-sub">Доходи і витрати по кварталах</div>
+      </div>
+    </div>
+    <div class="chart-h240"><canvas id="quarterChart"></canvas></div>
+  </div>
+</div>
+
+<!-- ANNUAL COMPARISON + RETURNS -->
+<div class="g2">
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Порівняння по роках</div>
+        <div class="cc-sub">Доходи / Витрати / Відвантаження, млн ₴</div>
+      </div>
+    </div>
+    <div class="chart-h240"><canvas id="annualChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Динаміка повернень</div>
+        <div class="cc-sub">Сума повернень по місяцях, тис. ₴</div>
+      </div>
+    </div>
+    <div class="chart-h240"><canvas id="returnsChart"></canvas></div>
+  </div>
+</div>
+
+<!-- AVG ORDER + ORDERS COUNT -->
+<div class="g2">
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Середній чек замовлення</div>
+        <div class="cc-sub">Середня сума відвантаження по місяцях, ₴</div>
+      </div>
+    </div>
+    <div class="chart-h240"><canvas id="avgOrderChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Кількість замовлень</div>
+        <div class="cc-sub">Відвантажень на місяць</div>
+      </div>
+    </div>
+    <div class="chart-h240"><canvas id="ordersChart"></canvas></div>
+  </div>
+</div>
+
+<!-- SEASONALITY + PAYMENT DIST -->
+<div class="g2">
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Сезонність (2023–2025 avg)</div>
+        <div class="cc-sub">Середньомісячна виручка і відвантаження</div>
+      </div>
+    </div>
+    <div class="chart-h240"><canvas id="seasonChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Розподіл розміру оплат</div>
+        <div class="cc-sub">Кількість платежів по сумі</div>
+      </div>
+    </div>
+    <div class="chart-h240"><canvas id="histChart"></canvas></div>
+  </div>
+</div>
+
+
+<!-- TOP MONTHS TABLE -->
+<div class="sec">Топ місяці за виручкою</div>
+<div class="cc">
+  <div class="cc-head">
+    <div>
+      <div class="cc-title">Топ місяці за виручкою</div>
+      <div class="cc-sub">Частка кожного місяця у вибраному періоді</div>
+    </div>
+  </div>
+  <div style="overflow-x:auto">
+    <table class="dt">
+      <thead><tr>
+        <th>#</th><th>Місяць</th><th>Виручка</th><th>Замовлень</th><th>Частка</th>
+      </tr></thead>
+      <tbody id="topMonthsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /tab-2 -->
+
+<!-- ══════════ TAB 3: КЛІЄНТИ & ТОВАРИ ══════════ -->
+<div class="tab-content" id="tab-3">
+
+<!-- TOP CLIENTS -->
+<div class="sec">Топ контрагентів — виручка</div>
+<div class="g2" id="clientsSection">
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Топ 50 клієнтів — виручка</div>
+        <div class="cc-sub">Сумарно за весь період | МойСклад звіт</div>
+      </div>
+    </div>
+    <div class="chart-h600" id="clientsChartWrap"><canvas id="clientsChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Всі контрагенти</div>
+        <div class="cc-sub">Виручка, кількість, маржа, повернення</div>
+      </div>
+      <input id="clientsSearch" onkeyup="filterTable('clientsBody',this.value)" placeholder="🔍 Пошук..." style="padding:6px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;outline:none">
+    </div>
+    <div style="overflow-x:auto;max-height:600px;overflow-y:auto">
+      <table class="dt">
+        <thead style="position:sticky;top:0;background:#fff;z-index:1"><tr>
+          <th>#</th><th>Контрагент</th>
+          <th>Виручка, ₴</th><th>Продано, шт</th>
+          <th>Маржа</th><th>Повернення</th>
+          <th style="min-width:100px">Частка</th>
+        </tr></thead>
+        <tbody id="clientsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOP CLIENTS MARGIN -->
+<div class="sec">Топ контрагентів — маржинальність</div>
+<div class="g2" id="clientsMarginSection">
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Топ 50 клієнтів — маржинальність</div>
+        <div class="cc-sub">Відсортовано за маржею | МойСклад звіт</div>
+      </div>
+    </div>
+    <div class="chart-h600" id="clientsMarginChartWrap"><canvas id="clientsMarginChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Контрагенти за маржею</div>
+        <div class="cc-sub">Топ 50 клієнтів, відсортовано за маржинальністю</div>
+      </div>
+      <input id="clientsMarginSearch" onkeyup="filterTable('clientsMarginBody',this.value)" placeholder="🔍 Пошук..." style="padding:6px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;outline:none">
+    </div>
+    <div style="overflow-x:auto;max-height:600px;overflow-y:auto">
+      <table class="dt">
+        <thead style="position:sticky;top:0;background:#fff;z-index:1"><tr>
+          <th>#</th><th>Контрагент</th>
+          <th>Маржа, %</th><th>Виручка, ₴</th>
+          <th>Продано, шт</th><th>Повернення</th>
+        </tr></thead>
+        <tbody id="clientsMarginBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOP CLIENTS ABS MARGIN -->
+<div class="sec">Топ контрагентів — прибуток (₴)</div>
+<div class="g2" id="clientsAbsMarginSection">
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Топ 50 клієнтів — прибуток (₴)</div>
+        <div class="cc-sub">Виручка − Собівартість = Валовий прибуток | МойСклад звіт</div>
+      </div>
+    </div>
+    <div class="chart-h600" id="clientsAbsMarginChartWrap"><canvas id="clientsAbsMarginChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Контрагенти за прибутком (₴)</div>
+        <div class="cc-sub">Топ 50, відсортовано за валовим прибутком</div>
+      </div>
+      <input id="clientsAbsMarginSearch" onkeyup="filterTable('clientsAbsMarginBody',this.value)" placeholder="🔍 Пошук..." style="padding:6px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;outline:none">
+    </div>
+    <div style="overflow-x:auto;max-height:600px;overflow-y:auto">
+      <table class="dt">
+        <thead style="position:sticky;top:0;background:#fff;z-index:1"><tr>
+          <th>#</th><th>Контрагент</th>
+          <th>Прибуток, ₴</th><th>Маржа, %</th>
+          <th>Виручка, ₴</th><th style="min-width:100px">Частка</th>
+        </tr></thead>
+        <tbody id="clientsAbsMarginBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOP PRODUCTS -->
+<div class="sec">Аналітика товарів — виручка</div>
+<div class="g2" id="productsSection">
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Топ 50 товарів — виручка</div>
+        <div class="cc-sub">Сумарно за весь період | МойСклад звіт</div>
+      </div>
+    </div>
+    <div class="chart-h600" id="productsChartWrap"><canvas id="productsChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Всі товари</div>
+        <div class="cc-sub">Виручка, кількість, маржа, повернення</div>
+      </div>
+      <input id="productsSearch" onkeyup="filterTable('productsBody',this.value)" placeholder="🔍 Пошук..." style="padding:6px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;outline:none">
+    </div>
+    <div style="overflow-x:auto;max-height:600px;overflow-y:auto">
+      <table class="dt">
+        <thead style="position:sticky;top:0;background:#fff;z-index:1"><tr>
+          <th>#</th><th>Товар</th>
+          <th>Виручка, ₴</th><th>Продано, шт</th>
+          <th>Маржа</th><th>Повернення</th>
+          <th style="min-width:100px">Частка</th>
+        </tr></thead>
+        <tbody id="productsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOP PRODUCTS MARGIN -->
+<div class="sec">Аналітика товарів — маржинальність</div>
+<div class="g2" id="productsMarginSection">
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Топ 50 товарів — маржинальність</div>
+        <div class="cc-sub">Відсортовано за маржею | МойСклад звіт</div>
+      </div>
+    </div>
+    <div class="chart-h600" id="productsMarginChartWrap"><canvas id="productsMarginChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Товари за маржею</div>
+        <div class="cc-sub">Топ 50 товарів, відсортовано за маржинальністю</div>
+      </div>
+      <input id="productsMarginSearch" onkeyup="filterTable('productsMarginBody',this.value)" placeholder="🔍 Пошук..." style="padding:6px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;outline:none">
+    </div>
+    <div style="overflow-x:auto;max-height:600px;overflow-y:auto">
+      <table class="dt">
+        <thead style="position:sticky;top:0;background:#fff;z-index:1"><tr>
+          <th>#</th><th>Товар</th>
+          <th>Маржа, %</th><th>Виручка, ₴</th>
+          <th>Продано, шт</th><th>Повернення</th>
+        </tr></thead>
+        <tbody id="productsMarginBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOP PRODUCTS ABS MARGIN -->
+<div class="sec">Аналітика товарів — прибуток (₴)</div>
+<div class="g2" id="productsAbsMarginSection">
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Топ 50 товарів — прибуток (₴)</div>
+        <div class="cc-sub">Виручка − Собівартість = Валовий прибуток | МойСклад звіт</div>
+      </div>
+    </div>
+    <div class="chart-h600" id="productsAbsMarginChartWrap"><canvas id="productsAbsMarginChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Товари за прибутком (₴)</div>
+        <div class="cc-sub">Топ 50, відсортовано за валовим прибутком</div>
+      </div>
+      <input id="productsAbsMarginSearch" onkeyup="filterTable('productsAbsMarginBody',this.value)" placeholder="🔍 Пошук..." style="padding:6px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;outline:none">
+    </div>
+    <div style="overflow-x:auto;max-height:600px;overflow-y:auto">
+      <table class="dt">
+        <thead style="position:sticky;top:0;background:#fff;z-index:1"><tr>
+          <th>#</th><th>Товар</th>
+          <th>Прибуток, ₴</th><th>Маржа, %</th>
+          <th>Виручка, ₴</th><th style="min-width:100px">Частка</th>
+        </tr></thead>
+        <tbody id="productsAbsMarginBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- FUNNEL -->
+<div class="sec">Воронка продажів</div>
+<div class="cc"><div style="height:280px;position:relative"><canvas id="funnelChart"></canvas></div></div>
+
+<!-- GEO + CHANNEL -->
+<div class="g2" style="align-items:start">
+  <div class="cc">
+    <div class="cc-head"><div><div class="cc-title">Географія продажів</div><div class="cc-sub" id="geoSub"></div></div></div>
+    <div style="height:250px;position:relative"><canvas id="geoChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head"><div><div class="cc-title">Канали збуту</div><div class="cc-sub" id="channelSub"></div></div></div>
+    <div style="height:250px;position:relative"><canvas id="channelChart"></canvas></div>
+  </div>
+</div>
+
+<!-- NEW vs RETURNING -->
+<div class="sec">Нові та повторні клієнти</div>
+<div class="cc"><div style="height:260px;position:relative"><canvas id="cohortChart"></canvas></div></div>
+
+<!-- SLEEPING CLIENTS -->
+<div class="sec">«Сплячі» клієнти — були, але не купують</div>
+<div class="cc">
+  <div class="cc-sub" style="padding:8px 16px;color:var(--muted)">Замовлення >10 тис. ₴ за весь час, але не активні цього місяця</div>
+  <div style="overflow-x:auto"><table class="dt"><thead><tr><th>#</th><th>Клієнт</th><th>Сума за весь час</th></tr></thead><tbody id="sleepingBody"></tbody></table></div>
+</div>
+
+</div><!-- /tab-3 -->
+
+<!-- ══════════ TAB 4: СКЛАД ══════════ -->
+<div class="tab-content" id="tab-4">
+
+<!-- STOCK KPIs -->
+<div class="sec">Загальний зріз складу</div>
+<div class="g1" id="stockKpiRow"></div>
+
+<!-- CATEGORY BREAKDOWN -->
+<div class="sec">Структура складу по категоріях</div>
+<div class="g2">
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title">Вартість по категоріях</div>
+      <div class="cc-sub">Розбивка загальної вартості залишків</div>
+    </div></div>
+    <div class="chart-h300" id="stockCatChartWrap"><canvas id="stockCatChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title">Частки категорій</div>
+      <div class="cc-sub">% від загальної вартості складу</div>
+    </div></div>
+    <div class="chart-h300" id="stockDonutWrap"><canvas id="stockDonutChart"></canvas></div>
+  </div>
+</div>
+
+<!-- CRITICAL ITEMS -->
+<div class="sec">🔴 Критичні позиції — нижче мінімуму</div>
+<div class="cc">
+  <div class="cc-head"><div>
+    <div class="cc-title">Позиції де доступно &lt; мін. залишок</div>
+    <div class="cc-sub">Потребують термінового замовлення | МойСклад нормативи</div>
+  </div></div>
+  <div style="overflow-x:auto">
+    <table class="dt">
+      <thead><tr>
+        <th>#</th><th>Товар</th><th>Категорія</th>
+        <th>Доступно</th><th>Мін. залишок</th><th>Дефіцит</th><th>В дорозі</th>
+      </tr></thead>
+      <tbody id="stockCriticalBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- IN TRANSIT -->
+<div class="sec">🚚 Очікується надходження</div>
+<div class="cc">
+  <div class="cc-head"><div>
+    <div class="cc-title">Позиції в дорозі (inTransit &gt; 0)</div>
+    <div class="cc-sub">Замовлені, але ще не отримані</div>
+  </div></div>
+  <div style="overflow-x:auto">
+    <table class="dt">
+      <thead><tr>
+        <th>#</th><th>Товар</th><th>Категорія</th>
+        <th>В дорозі</th><th>Доступно зараз</th><th>На складі</th>
+      </tr></thead>
+      <tbody id="stockTransitBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ABC ANALYSIS -->
+<div class="sec">ABC-аналіз складу</div>
+<div class="g2">
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title">ABC — розподіл вартості</div>
+      <div class="cc-sub">A = 80% вартості · B = 15% · C = 5%</div>
+    </div></div>
+    <div class="chart-h300" id="abcChartWrap"><canvas id="abcChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head"><div>
+      <div class="cc-title">Позиції по ABC-класах</div>
+      <div class="cc-sub">Кількість і частка позицій кожного класу</div>
+    </div></div>
+    <div id="abcSummaryBlock" style="padding:16px"></div>
+  </div>
+</div>
+<div class="cc" style="margin-top:12px">
+  <div class="cc-head">
+    <div><div class="cc-title">Повний ABC-список</div><div class="cc-sub">Всі позиції з класифікацією</div></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <select id="abcFilter" onchange="buildABC()" style="padding:6px 10px;border-radius:8px;border:1.5px solid var(--border);font-size:12px">
+        <option value="all">Всі класи</option>
+        <option value="A">Клас A</option>
+        <option value="B">Клас B</option>
+        <option value="C">Клас C</option>
+      </select>
+      <input id="abcSearch" onkeyup="filterTable('abcBody',this.value)" placeholder="🔍 Пошук..." style="padding:6px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;outline:none">
+    </div>
+  </div>
+  <div style="overflow-x:auto;max-height:420px;overflow-y:auto">
+    <table class="dt">
+      <thead style="position:sticky;top:0;background:#fff;z-index:1"><tr>
+        <th>#</th><th>Товар</th><th>Категорія</th>
+        <th>Вартість, ₴</th><th>Залишок</th><th>Клас</th><th>Накоп. частка</th>
+      </tr></thead>
+      <tbody id="abcBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- STOCK DYNAMICS -->
+<div class="sec">Динаміка залишків</div>
+<div class="cc" id="stockHistoryWrap">
+  <div class="cc-head"><div>
+    <div class="cc-title">Залишки ключових позицій по днях</div>
+    <div class="cc-sub">Накопичується щодня після кожної синхронізації</div>
+  </div></div>
+  <div class="chart-h300" id="stockHistChartWrap"><canvas id="stockHistChart"></canvas></div>
+</div>
+
+<!-- FULL STOCK TABLE -->
+<div class="sec">Повна таблиця залишків</div>
+<div class="cc">
+  <div class="cc-head">
+    <div><div class="cc-title">Всі позиції складу</div><div class="cc-sub">Відсортовано за вартістю залишку</div></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <select id="stockCatFilter" onchange="buildStock()" style="padding:6px 10px;border-radius:8px;border:1.5px solid var(--border);font-size:12px">
+        <option value="all">Всі категорії</option>
+        <option value="Готова продукція">Готова продукція</option>
+        <option value="Сировина">Сировина</option>
+        <option value="Упаковка">Упаковка</option>
+        <option value="Інше">Інше</option>
+      </select>
+      <input id="stockSearch" onkeyup="filterTable('stockBody',this.value)" placeholder="🔍 Пошук..." style="padding:6px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;outline:none">
+    </div>
+  </div>
+  <div style="overflow-x:auto;max-height:520px;overflow-y:auto">
+    <table class="dt">
+      <thead style="position:sticky;top:0;background:#fff;z-index:1"><tr>
+        <th>#</th><th>Товар</th><th>Категорія</th>
+        <th>Залишок</th><th>Резерв</th><th>В дорозі</th><th>Доступно</th>
+        <th>Ціна, ₴</th><th>Вартість, ₴</th><th>Мін. залишок</th>
+      </tr></thead>
+      <tbody id="stockBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PROCUREMENT -->
+<div class="sec">Закупки та оборотність</div>
+<div class="g2" style="align-items:start">
+  <div class="cc">
+    <div class="cc-head"><div><div class="cc-title">Закупки (помісячно)</div><div class="cc-sub">Сума постачань</div></div></div>
+    <div style="height:240px;position:relative"><canvas id="supplyChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="cc-head"><div><div class="cc-title">Оборотність запасів</div><div class="cc-sub">Відвантаження / Вартість складу</div></div></div>
+    <div id="turnoverContent" style="min-height:140px"></div>
+  </div>
+</div>
+<div class="cc">
+  <div class="cc-head"><div><div class="cc-title">Запас сировини</div><div class="cc-sub">Категорія «Сировина» на складі vs виробничий план</div></div></div>
+  <div id="rawMaterialContent" style="min-height:100px"></div>
+</div>
+
+</div><!-- /tab-4 -->
+
+<!-- ══════════ TAB 5: ВИРОБНИЦТВО ══════════ -->
+<div class="tab-content" id="tab-5">
+
+<!-- DRIED CHEESE KPIs -->
+<div class="sec">Виробництво сушеного сиру (кг)</div>
+<div class="g1" id="driedKpis"></div>
+
+<!-- MAIN CHART: dried cheese kg by month -->
+<div class="cc">
+  <div class="cc-head"><div><div class="cc-title">Обсяги виробництва сушеного сиру</div><div class="cc-sub">Приход (кг) за місяць — ключовий показник</div></div></div>
+  <div style="height:320px;position:relative"><canvas id="driedVolumeChart"></canvas></div>
+</div>
+
+<!-- MoM dynamics -->
+<div class="sec">Динаміка (місяць до місяця)</div>
+<div class="cc">
+  <div class="cc-head"><div><div class="cc-title">MoM зміна виробництва</div><div class="cc-sub">Приріст / падіння кг сушеного сиру, %</div></div></div>
+  <div style="height:260px;position:relative"><canvas id="driedMomChart"></canvas></div>
+</div>
+
+<!-- By product (stacked) -->
+<div class="sec">Розбивка по видах сиру</div>
+<div class="cc">
+  <div class="cc-head"><div><div class="cc-title">Виробництво по видах сушеного сиру</div><div class="cc-sub">Приход кг за місяць по кожному продукту</div></div></div>
+  <div style="height:320px;position:relative"><canvas id="driedByProductChart"></canvas></div>
+</div>
+
+<!-- Product totals table -->
+<div class="cc">
+  <div class="cc-sub" id="driedProductHeader" style="padding:8px 16px;color:var(--muted)">Загальне виробництво по продуктах</div>
+  <div style="overflow-x:auto"><table class="dt"><thead><tr><th>#</th><th>Продукт</th><th style="text-align:right">Всього, кг</th><th style="text-align:right">Частка</th></tr></thead><tbody id="driedProductBody"></tbody></table></div>
+</div>
+
+<!-- SUPPLY vs PRODUCTION operations -->
+<div class="sec">Закупки vs Виробництво (операції)</div>
+<div class="cc">
+  <div class="cc-head"><div><div class="cc-title">Кількість операцій</div><div class="cc-sub">Надходження від постачальників vs виробничі операції</div></div></div>
+  <div style="height:260px;position:relative"><canvas id="supplyVsProdChart"></canvas></div>
+</div>
+
+<!-- TECHCARDS -->
+<div class="sec">Технологічні карти в системі</div>
+<div class="cc">
+  <div class="cc-sub" id="techcardHeader" style="padding:8px 16px;color:var(--muted)">Список техкарт у системі</div>
+  <div style="overflow-x:auto"><table class="dt"><thead><tr><th>#</th><th>Назва техкарти</th></tr></thead><tbody id="techcardBody"></tbody></table></div>
+</div>
+
+</div><!-- /tab-5 -->
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     TAB 6: ACTION ITEMS (v2.59 MIN — added 15.05.2026)
+     Daily-use tab для лінійних менеджерів і керівників продажів
+     4 блоки: revival list · overdue AR · unshipped orders · concentration
+     ══════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-content" id="tab-6">
+  <div class="alert" style="background:rgba(232,64,64,0.07);border-color:rgba(232,64,64,0.3);color:#a00;font-size:13px;line-height:1.55">
+    ⚠️ <strong>Список дій що вимагають вашої уваги.</strong> Дані оновлюються щодня о 06:00. Сортовано за пріоритетом.
+  </div>
+
+  <!-- BLOCK 1: REVIVAL LIST -->
+  <div class="sec">😴 Revival list — клієнти що раніше платили, але мовчать цього місяця</div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Sleeping clients <span id="revivalCount" style="color:var(--muted);font-weight:500"></span></div>
+        <div class="cc-sub">Клієнти з lifetime &gt;10 000 ₴ без замовлень у поточному місяці. Відсортовано за історичною виручкою.</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);font-weight:600">📞 ДЗВОНИТИ</div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="dt">
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th>Клієнт</th>
+            <th style="text-align:right">Lifetime revenue</th>
+            <th style="text-align:right">% від ТОП-20</th>
+          </tr>
+        </thead>
+        <tbody id="revivalBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- BLOCK 2: OVERDUE AR -->
+  <div class="sec">💰 Дебіторка — гроші які мають заплатити, але ще не заплатили</div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="kpi cr">
+      <div class="kpi-lbl">Загальна дебіторка</div>
+      <div class="kpi-val" id="arTotal">—</div>
+      <div class="kpi-foot"><span class="kpi-sub">UAH станом на сьогодні</span></div>
+    </div>
+    <div class="kpi cy">
+      <div class="kpi-lbl">DSO (днів обороту)</div>
+      <div class="kpi-val" id="dsoDays">—</div>
+      <div class="kpi-foot"><span class="kpi-sub">Days Sales Outstanding</span></div>
+    </div>
+    <div class="kpi cg">
+      <div class="kpi-lbl">Середньомісячна AR</div>
+      <div class="kpi-val" id="arAvgMonth">—</div>
+      <div class="kpi-foot"><span class="kpi-sub">За останні 12 міс</span></div>
+    </div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Динаміка дебіторки по місяцях</div>
+        <div class="cc-sub">Зростання червоного = більше неоплачено вчасно. Рухається разом з обсягом продажів.</div>
+      </div>
+    </div>
+    <div class="chart-h240"><canvas id="arChart"></canvas></div>
+  </div>
+
+  <!-- BLOCK 3: ORDERS NOT SHIPPED -->
+  <div class="sec">📦 Funnel: Замовлення → Відвантаження — є розрив?</div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">Conversion рівень: orders → shipments → payments</div>
+        <div class="cc-sub">Чим менший gap між рівнями — тим швидше гроші у касі. Якщо orders &gt;&gt; shipments — щось «застрягло» на складі.</div>
+      </div>
+    </div>
+    <div class="chart-h280"><canvas id="funnelChart2"></canvas></div>
+  </div>
+
+  <!-- BLOCK 4: CONCENTRATION RISK -->
+  <div class="sec">🎯 Концентрація ризику — наскільки залежимо від ТОП клієнтів</div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="kpi cy">
+      <div class="kpi-lbl">ТОП-10 клієнтів =</div>
+      <div class="kpi-val" id="concTop10">—</div>
+      <div class="kpi-foot"><span class="kpi-sub">від загальної виручки</span></div>
+    </div>
+    <div class="kpi cy">
+      <div class="kpi-lbl">ТОП-20 клієнтів =</div>
+      <div class="kpi-val" id="concTop20">—</div>
+      <div class="kpi-foot"><span class="kpi-sub">від загальної виручки</span></div>
+    </div>
+    <div class="kpi cr">
+      <div class="kpi-lbl">Концентраційний ризик</div>
+      <div class="kpi-val" id="concRisk" style="font-size:18px">—</div>
+      <div class="kpi-foot"><span class="kpi-sub">Pareto-аналіз</span></div>
+    </div>
+  </div>
+  <div class="cc">
+    <div class="cc-head">
+      <div>
+        <div class="cc-title">ТОП-20 клієнтів — внесок у виручку</div>
+        <div class="cc-sub">Якщо ТОП-1 → 25%+ — це single point of failure. Якщо ТОП-10 → &lt;50% — health is OK.</div>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="dt">
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th>Клієнт</th>
+            <th style="text-align:right">Виручка</th>
+            <th style="text-align:right">Частка</th>
+            <th style="text-align:right">Кумулятив</th>
+          </tr>
+        </thead>
+        <tbody id="concBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:18px;padding:14px 18px;background:rgba(141,198,63,.06);border-left:3px solid var(--g);border-radius:8px;font-size:12.5px;line-height:1.6;color:#4a7000">
+    💡 <strong>Як читати цю вкладку:</strong>
+    Лінійний менеджер — натискай на revival list, дзвони перші 5–10 ім'я.
+    Керівник відділу — слідкуй за DSO (норма 30–45 днів) і концентрацією (норма ТОП-10 &lt;55%).
+    Директор — використовуй для board-meeting презентацій про здоров'я бази.
+  </div>
+</div><!-- /tab-6 -->
+
+</div><!-- /wrap -->
+
+<div class="footer">
+  snEco Sales Analytics v2.3 (v2.78.62) · unified nav menu + Quick-period chips + Year/Q/Month filters · МойСклад API · Оновлення: щодня 06:00
+</div>
+
+<script>
+const D = {monthly:[],annual:[],quarterly:[],seasonality:[],hist:[],stock:[],stock_detail:{abc:[],critical:[],in_transit:[]},stock_history:[],top_clients:[],top_products:[],clients_by_year:{},products_by_year:{},clients_by_quarter:{},products_by_quarter:{},clients_by_month:{},products_by_month:{},daily_30:[],margin_trend:[],ar_monthly:[],ar_current:[],dso_days:[],funnel_monthly:[],geo_split:{},channel_split:{},client_cohort:{},sleeping_clients:[],production:{},prod_by_techcard:{},prod_by_product:{},dried_monthly:[],dried_by_product:{},supply_monthly:[],techcards:[],generated:"",summary:{}};
+window.D = D;
+
+// v2.78.83 UX polish: loading + empty + error states навколо fetch (Phase B audit)
+function showFetchBanner(text, type) {
+  // type: 'loading' (yellow) | 'error' (red) | null (remove)
+  let banner = document.getElementById('fetch-state-banner');
+  if (!type) { if (banner) banner.remove(); return; }
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'fetch-state-banner';
+    banner.style.cssText = 'position:fixed;top:54px;left:0;right:0;z-index:50;padding:10px 18px;text-align:center;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.08);transition:all 0.3s';
+    document.body.appendChild(banner);
+  }
+  const styles = {
+    loading: 'background:rgba(252,192,27,0.95);color:#1E1E1E',
+    error:   'background:rgba(239,68,68,0.95);color:#fff',
+    empty:   'background:rgba(141,198,63,0.95);color:#1E1E1E'
+  };
+  banner.style.cssText += ';' + (styles[type] || styles.loading);
+  // v2.78.88 SECURITY: text comes from caller — escape якщо містить error messages (e.message може мати HTML)
+  banner.innerHTML = String(text || '').replace(/<script/gi, '&lt;script');
+}
+
+showFetchBanner('⏳ Завантажуємо актуальні дані…', 'loading');
+// P0-1 (10.08.2026): спершу JWT-захищений Worker-blob (name=inventory), fallback на публічний data.json
+(async function loadDashboardData(){
+  var _WK='https://sneco-auth.vg-ab6.workers.dev', _SK='snEco-jwt-dashboard';
+  try {
+    var s = JSON.parse(localStorage.getItem(_SK) || 'null');
+    if (s && s.token) {
+      var wr = await fetch(_WK + '/api/dashboard/blob', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.token}, body: JSON.stringify({name:'inventory'})});
+      if (wr.ok) return await wr.json();
+    }
+  } catch(e){}
+  try { var fr = await fetch('./inventory/data.json?v=' + Date.now()); if (fr.ok) return await fr.json(); } catch(e){}
+  return null;
+})()
+  .then(fresh => {
+    if (fresh && fresh.generated) {
+      Object.assign(D, fresh);
+      window.D = D;
+      console.log('[sales] live data loaded:', fresh.generated);
+      try { if (typeof showTab === 'function') showTab(1); } catch(e) {}
+      // Auto-hide banner after 1.5s
+      setTimeout(() => showFetchBanner(null), 1500);
+      showFetchBanner('✅ Дані оновлено · згенеровано ' + fresh.generated, 'empty');
+    } else {
+      showFetchBanner('⚠️ Дані недоступні — показуємо порожній стан', 'error');
+      console.warn('[sales] data.json fetch failed — empty UI');
+    }
+  })
+  .catch(e => {
+    showFetchBanner('❌ Помилка завантаження: ' + e.message + ' · <a href="javascript:location.reload()" style="color:inherit;text-decoration:underline">перезавантажити</a>', 'error');
+    console.error('[sales] fetch error:', e.message);
+  });
+// ── Технічні позиції — виключаємо з усього складу ─────────
+const STOCK_EXCLUDE=['маркетинг'];
+const _stockEx=s=>STOCK_EXCLUDE.some(ex=>(s.name||'').toLowerCase().includes(ex));
+if(D.stock) D.stock=D.stock.filter(s=>!_stockEx(s));
+if(D.stock_detail){
+  if(D.stock_detail.abc)        D.stock_detail.abc        = D.stock_detail.abc.filter(s=>!_stockEx(s));
+  if(D.stock_detail.critical)   D.stock_detail.critical   = D.stock_detail.critical.filter(s=>!_stockEx(s));
+  if(D.stock_detail.in_transit) D.stock_detail.in_transit = D.stock_detail.in_transit.filter(s=>!_stockEx(s));
+}
+
+const Y='#FCC01B',G='#8DC63F',R='#E84040',B='#3B82F6',DK='#1E1E1E';
+const YF='rgba(252,192,27,.13)',GF='rgba(141,198,63,.12)',RF='rgba(232,64,64,.10)',BF='rgba(59,130,246,.08)';
+const MN=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
+
+Chart.defaults.font.family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+Chart.defaults.font.size=11.5;
+Chart.defaults.color='#999';
+
+let charts={};
+const _initNow=new Date();
+let filters={year:String(_initNow.getFullYear()),q:'all',month:String(_initNow.getMonth()+1)};
+let visible={income:true,expenses:true,shipments:true,returns:true};
+let currentTab=1;
+
+function fmt(v,dec=0){return (v/1000000).toFixed(dec>0?dec:1)+'М';}
+function fmtK(v){if(v>=1e6)return (v/1e6).toFixed(1)+'М';if(v>=1e3)return (v/1e3).toFixed(0)+'К';return v;}
+function fmtN(v){return Math.round(v).toLocaleString('uk-UA');}
+function pct(v,dec=1){return (v||0).toFixed(dec)+'%';}
+function sum(arr,key){return arr.reduce((a,r)=>a+(Number(r[key])||0),0);}
+function avg(arr,key){return arr.length?sum(arr,key)/arr.length:0;}
+function getPrevRange(data){
+  if(!data.length) return [];
+  const idxs=data.map(r=>D.monthly.findIndex(m=>m.ym===r.ym)).filter(i=>i>=0);
+  const start=Math.min(...idxs), end=Math.max(...idxs), len=end-start+1;
+  const prevStart=Math.max(0,start-len), prevEnd=start;
+  return D.monthly.slice(prevStart,prevEnd);
+}
+function deltaPct(curr,prev){
+  if(!prev) return null;
+  return ((curr-prev)/prev)*100;
+}
+function trendPill(delta,suffix=''){
+  if(delta===null||!isFinite(delta)) return '<span class="pill pill-neu">без бази</span>';
+  const cls=delta>0?'pill-up':delta<0?'pill-dn':'pill-neu';
+  const arrow=delta>0?'↑':delta<0?'↓':'→';
+  return `<span class="pill ${cls}">${arrow} ${Math.abs(delta).toFixed(1)}${suffix}</span>`;
+}
+
+// ── Filters ───────────────────────────────────────────────
+function getFiltered(){
+  return D.monthly.filter(r=>{
+    // v2.78.129: r.year може бути int (з D1 JSON), filters.year - string
+    // strict !== never matched — використати String() для безпечного compare
+    if(filters.year!=='all'&&String(r.year)!==String(filters.year))return false;
+    if(filters.q!=='all'){
+      const qn='Q'+Math.ceil(r.month/3);
+      if(qn!==filters.q)return false;
+    }
+    if(filters.month!=='all'&&r.month!==parseInt(filters.month))return false;
+    return true;
+  });
+}
+
+// ── Filtered Analytics (top clients / products) ───────────
+// byYear = { '2023': [{name,revenue,...}], '2024': [...], ... }
+function getFilteredItems(byYear, byQuarter, byMonth, allItems){
+  const y = filters.year;
+  const q = filters.q;
+  const m = filters.month;
+
+  // Нічого не вибрано — all-time
+  if(y==='all' && q==='all' && m==='all') return allItems||[];
+
+  // Найточніший зріз: рік + місяць
+  if(y!=='all' && m!=='all'){
+    const key = `${y}_${String(m).padStart(2,'0')}`;
+    const r = byMonth && byMonth[key];
+    if(r && r.length) return r;
+  }
+
+  // Рік + квартал
+  if(y!=='all' && q!=='all'){
+    const key = `${y}_${q}`;
+    const r = byQuarter && byQuarter[key];
+    if(r && r.length) return r;
+  }
+
+  // Тільки рік
+  if(y!=='all'){
+    const r = byYear && byYear[y];
+    if(r && r.length) return r;
+  }
+
+  // Fallback — all-time
+  return allItems||[];
+}
+
+function filterPeriodLabel(){
+  const parts=[];
+  if(filters.year!=='all') parts.push(filters.year);
+  if(filters.q!=='all') parts.push(filters.q);
+  if(filters.month!=='all') parts.push(MN[parseInt(filters.month)-1]);
+  return parts.length ? parts.join(' / ') : 'весь період';
+}
+
+function setFilter(type,val,btn){
+  filters[type]=val;
+  const group=btn.closest('.filterbar').querySelectorAll('.fbtn');
+  btn.closest('.filterbar').querySelectorAll('[onclick*="setFilter(\''+type+'"]').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  // v2.75.1: manual filter change → deactivate quick chips
+  document.querySelectorAll('[onclick*="setQuickPeriod"]').forEach(b => b.classList.remove('on'));
+  rebuildAll();
+}
+
+// v2.75.1: rolling period chips — shortcuts що виставляють year/q/month за пресетом
+function setQuickPeriod(preset, btn){
+  const now = new Date();
+  const cy = now.getFullYear();
+  const cm = now.getMonth() + 1;        // 1-12
+  const cq = 'Q' + Math.ceil(cm / 3);
+  const pm = cm === 1 ? 12 : cm - 1;
+  const pmY = cm === 1 ? cy - 1 : cy;
+  switch(preset){
+    case 'month':       filters.year = cy.toString();   filters.q = 'all'; filters.month = cm.toString();  break;
+    case 'prev-month':  filters.year = pmY.toString();  filters.q = 'all'; filters.month = pm.toString();  break;
+    case 'quarter':     filters.year = cy.toString();   filters.q = cq;    filters.month = 'all';          break;
+    case 'ytd':         filters.year = cy.toString();   filters.q = 'all'; filters.month = 'all';          break;
+    case 'prev-year':   filters.year = (cy-1).toString(); filters.q = 'all'; filters.month = 'all';        break;
+    case 'all':
+    default:            filters.year = 'all';            filters.q = 'all'; filters.month = 'all';
+  }
+  // Reset visual для existing filterbar buttons
+  document.querySelectorAll('.filterbar .fbtn').forEach(b => b.classList.remove('on'));
+  // Активувати відповідні рядки year/q/month у старому filterbar
+  ['year','q','month'].forEach(type => {
+    const v = filters[type];
+    document.querySelectorAll(`[onclick="setFilter('${type}','${v}',this)"]`).forEach(b => b.classList.add('on'));
+  });
+  // Активувати поточний quick chip
+  if (btn) btn.classList.add('on');
+  rebuildAll();
+}
+
+// Set YTD label on load
+document.addEventListener('DOMContentLoaded', () => {
+  const el = document.getElementById('qpYtdLabel');
+  if (el) el.textContent = new Date().getFullYear();
+});
+
+function syncMetricControls(){
+  const classes={'income':'on-y','expenses':'on-r','shipments':'on-g','returns':'on-b'};
+  const buttons={
+    income:document.getElementById('togInc'),
+    expenses:document.getElementById('togExp'),
+    shipments:document.getElementById('togShip'),
+    returns:document.getElementById('togRet')
+  };
+  const cards={
+    income:document.getElementById('sumIncomeCard'),
+    expenses:document.getElementById('sumExpensesCard'),
+    shipments:document.getElementById('sumShipmentsCard'),
+    returns:document.getElementById('sumReturnsCard')
+  };
+  Object.keys(visible).forEach(metric=>{
+    if(buttons[metric]){
+      buttons[metric].classList.toggle('on',visible[metric]);
+      buttons[metric].classList.toggle(classes[metric],visible[metric]);
+    }
+    if(cards[metric]) cards[metric].classList.toggle('metric-off',!visible[metric]);
+  });
+}
+
+function toggleMetric(metric,btn){
+  visible[metric]=!visible[metric];
+  syncMetricControls();
+  rebuildAll();
+}
+
+function toggleMetricFromSummary(metric){
+  visible[metric]=!visible[metric];
+  syncMetricControls();
+  rebuildAll();
+}
+
+// ── Tab navigation ─────────────────────────────────────────
+function showTab(n){
+  document.querySelectorAll('.tab-content').forEach(t=>{t.style.display='none';t.classList.remove('active');});
+  const el=document.getElementById('tab-'+n);
+  if(el){el.style.display='block';el.classList.add('active');}
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+  const btn=document.getElementById('tabbtn-'+n);
+  if(btn) btn.classList.add('on');
+  currentTab=n;
+  // Rebuild charts for the newly shown tab (they need visible dimensions)
+  setTimeout(()=>{
+    buildFilteredKpis();buildAlerts();buildPeriodCompare();buildSalesFocus();
+    if(n===1){buildAnnualTable();buildOverviewCurrentMonth();buildSparkline();buildOverviewTopClients();buildOverviewTopProducts();buildOverviewMetrics();buildOverviewStock();buildOverviewYoY();buildOverviewMargin();buildOverviewAR();}
+    if(n===2){buildMainChart();buildCashflow();buildQuarter();buildAnnual();buildReturns();buildAvgOrder();buildOrders();buildSeason();buildHist();}
+    if(n===3){buildTopClients();buildTopProducts();buildTopClientsMargin();buildTopProductsMargin();buildTopClientsAbsMargin();buildTopProductsAbsMargin();buildFunnel();buildGeoChart();buildChannelChart();buildCohort();buildSleeping();}
+    if(n===4){buildStock();buildABC();buildStockHistory();buildSupplyChart();buildTurnover();buildRawMaterial();}
+    if(n===6){buildActionItems();}
+    if(n===5){buildDriedKpis();buildDriedVolumeChart();buildDriedMomChart();buildDriedByProductChart();buildDriedProductTable();buildSupplyVsProd();buildTechcards();}
+  },30);
+}
+
+function rebuildAll(){
+  // Always rebuild DOM-only sections (tabs 3, 4)
+  buildFilteredKpis();
+  buildAlerts();
+  buildPeriodCompare();
+  buildSalesFocus();
+  // Rebuild charts only for the currently visible tab
+  if(currentTab===1){
+    buildOverviewCurrentMonth();
+    buildSparkline();
+    buildOverviewTopClients();
+    buildOverviewTopProducts();
+    buildOverviewMetrics();
+    buildOverviewYoY();
+    buildOverviewMargin();
+    buildOverviewAR();
+  }
+  if(currentTab===2){
+    buildMainChart();
+    buildCashflow();
+    buildReturns();
+    buildAvgOrder();
+    buildOrders();
+  }
+  if(currentTab===3){
+    buildTopClients();
+    buildTopProducts();
+    buildTopClientsMargin();
+    buildTopProductsMargin();
+    buildTopClientsAbsMargin();
+    buildTopProductsAbsMargin();
+    buildFunnel();
+    buildGeoChart();
+    buildChannelChart();
+    buildCohort();
+    buildSleeping();
+  }
+}
+
+// ── Chart helpers ──────────────────────────────────────────
+function mkChart(id,cfg){
+  if(charts[id])charts[id].destroy();
+  charts[id]=new Chart(document.getElementById(id),cfg);
+  return charts[id];
+}
+
+const baseOpts={
+  responsive:true,maintainAspectRatio:false,
+  interaction:{mode:'index',intersect:false},
+  plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. ₴`}}},
+  scales:{
+    x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20}},
+    y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}
+  }
+};
+
+// ── MAIN CHART ─────────────────────────────────────────────
+function buildMainChart(){
+  const data=getFiltered();
+  const lbl=data.map(r=>r.ym);
+  const datasets=[];
+  if(visible.income)    datasets.push({label:'Доходи',    data:data.map(r=>Math.round(r.income/1000)),    backgroundColor:YF,borderColor:Y,borderWidth:2.5,fill:true,tension:.4,type:'line',order:1,pointRadius:0,pointHoverRadius:4});
+  if(visible.expenses)  datasets.push({label:'Витрати',   data:data.map(r=>Math.round(r.expenses/1000)),  backgroundColor:RF,borderColor:R,borderWidth:2,fill:false,tension:.4,type:'line',order:2,pointRadius:0,pointHoverRadius:4});
+  if(visible.shipments) datasets.push({label:'Відвантаження',data:data.map(r=>Math.round(r.shipments/1000)),backgroundColor:Y,borderRadius:3,order:3,type:'bar'});
+  if(visible.returns)   datasets.push({label:'Повернення', data:data.map(r=>Math.round(r.returns/1000)),  backgroundColor:B,borderRadius:3,order:4,type:'bar'});
+  mkChart('mainChart',{type:'bar',data:{labels:lbl,datasets},options:{...JSON.parse(JSON.stringify(baseOpts)),plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис.`}}}}});
+}
+
+// ── CASHFLOW ───────────────────────────────────────────────
+function buildCashflow(){
+  const data=getFiltered();
+  const lbl=data.map(r=>r.ym);
+  const vals=data.map(r=>Math.round(r.net/1000));
+  const colors=vals.map(v=>v>=0?'rgba(141,198,63,.7)':'rgba(232,64,64,.65)');
+  mkChart('cashflowChart',{type:'bar',data:{labels:lbl,datasets:[{label:'Net Cash Flow',data:vals,backgroundColor:colors,borderRadius:3}]},options:{...JSON.parse(JSON.stringify(baseOpts)),plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` Cash Flow: ${fmtK(ctx.raw)} тис. ₴`}}}}});
+}
+
+// ── RETURNS ────────────────────────────────────────────────
+function buildReturns(){
+  const data=getFiltered();
+  const lbl=data.map(r=>r.ym);
+  const vals=data.map(r=>Math.round(r.returns/1000));
+  mkChart('returnsChart',{type:'bar',data:{labels:lbl,datasets:[{label:'Повернення',data:vals,backgroundColor:BF,borderColor:B,borderWidth:1.5,borderRadius:3}]},options:{...JSON.parse(JSON.stringify(baseOpts)),plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` Повернення: ${fmtK(ctx.raw)} тис. ₴`}}}}});
+}
+
+// ── AVG ORDER ──────────────────────────────────────────────
+function buildAvgOrder(){
+  const data=getFiltered().filter(r=>r.avg_order>0);
+  const lbl=data.map(r=>r.ym);
+  const vals=data.map(r=>r.avg_order);
+  mkChart('avgOrderChart',{type:'line',data:{labels:lbl,datasets:[{label:'Середній чек',data:vals,borderColor:Y,backgroundColor:YF,borderWidth:2.5,fill:true,tension:.4,pointRadius:0,pointHoverRadius:5}]},options:{...JSON.parse(JSON.stringify(baseOpts)),scales:{x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)+' ₴'}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` Середній чек: ${Math.round(ctx.raw).toLocaleString('uk-UA')} ₴`}}}}});
+}
+
+// ── ORDERS ─────────────────────────────────────────────────
+function buildOrders(){
+  const data=getFiltered().filter(r=>r.orders>0);
+  const lbl=data.map(r=>r.ym);
+  const vals=data.map(r=>r.orders);
+  mkChart('ordersChart',{type:'bar',data:{labels:lbl,datasets:[{label:'Замовлень',data:vals,backgroundColor:GF,borderColor:G,borderWidth:1.5,borderRadius:3}]},options:{...JSON.parse(JSON.stringify(baseOpts)),scales:{x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20}},y:{grid:{color:'#F0F0E8'}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` Замовлень: ${ctx.raw}`}}}}});
+}
+
+// ── QUARTERLY ──────────────────────────────────────────────
+function buildQuarter(){
+  const qs=D.quarterly.slice(-12);
+  const lbl=qs.map(r=>r.q);
+  mkChart('quarterChart',{type:'bar',data:{labels:lbl,datasets:[
+    {label:'Доходи',data:qs.map(r=>Math.round(r.income/1000)),backgroundColor:Y,borderRadius:5,stack:'a'},
+    {label:'Витрати',data:qs.map(r=>Math.round(r.expenses/1000)),backgroundColor:RF,borderColor:R,borderWidth:1,borderRadius:5,stack:'b'}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. ₴`}}},scales:{x:{grid:{display:false},ticks:{maxRotation:45}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}}  });
+}
+
+// ── ANNUAL ─────────────────────────────────────────────────
+function buildAnnual(){
+  const rows=D.annual.filter(r=>!r.partial||r.year===2026);
+  const lbl=rows.map(r=>r.year+(r.partial?' (Q1)':''));
+  mkChart('annualChart',{type:'bar',data:{labels:lbl,datasets:[
+    {label:'Доходи',data:rows.map(r=>Math.round(r.income/1000000*10)/10),backgroundColor:Y,borderRadius:6},
+    {label:'Витрати',data:rows.map(r=>Math.round(r.expenses/1000000*10)/10),backgroundColor:RF,borderColor:R,borderWidth:1.5,borderRadius:6},
+    {label:'Відвантаження',data:rows.map(r=>Math.round(r.shipments/1000000*10)/10),backgroundColor:GF,borderColor:G,borderWidth:1.5,borderRadius:6},
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}М ₴`}}},scales:{x:{grid:{display:false}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>v+'М'}}}  }});
+}
+
+
+// ── SEASONALITY ────────────────────────────────────────────
+function buildSeason() {
+  const s = D.seasonality;
+  mkChart('seasonChart', {
+    type: 'radar',
+    data: {
+      labels: MN,
+      datasets: [
+        {
+          label: 'Доходи',
+          data: s.map(r => Math.round(r.avg_income / 1000)),
+          borderColor: Y,
+          backgroundColor: YF,
+          borderWidth: 2,
+          pointBackgroundColor: Y,
+          pointRadius: 3
+        },
+        {
+          label: 'Відвантаження',
+          data: s.map(r => Math.round(r.avg_shipments / 1000)),
+          borderColor: G,
+          backgroundColor: GF,
+          borderWidth: 2,
+          pointBackgroundColor: G,
+          pointRadius: 3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: {
+            usePointStyle: true,
+            pointStyle: 'circle',
+            font: { size: 11 }
+          }
+        }
+      },
+      scales: {
+        r: {
+          grid: { color: '#EEEEEE' },
+          ticks: {
+            display: false,
+            backdropColor: 'transparent'
+          },
+          pointLabels: {
+            font: { size: 12, weight: '600' }
+          }
+        }
+      }
+    }
+  });
+}
+
+// ── HIST ───────────────────────────────────────────────────
+function buildHist() {
+  const h = D.hist;
+  mkChart('histChart', {
+    type: 'bar',
+    data: {
+      labels: h.map(r => r.label),
+      datasets: [
+        {
+          label: 'Платежів',
+          data: h.map(r => r.count),
+          backgroundColor: [
+            YF,
+            YF,
+            'rgba(252,192,27,.3)',
+            'rgba(252,192,27,.5)',
+            Y,
+            Y,
+            'rgba(141,198,63,.5)',
+            G
+          ],
+          borderRadius: 5
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.raw} платежів`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 10 } }
+        },
+        y: {
+          grid: { color: '#F0F0E8' }
+        }
+      }
+    }
+  });
+}
+
+
+// ── FILTERED KPIS ─────────────────────────────────────────
+function buildFilteredKpis(){
+  const container=document.getElementById('filteredKpis');
+  if(!container) return;
+  const data=getFiltered();
+  const prev=getPrevRange(data);
+  const income=sum(data,'income');
+  const expenses=sum(data,'expenses');
+  const gp=income-expenses;
+  const margin=income?gp/income*100:0;
+  const orders=sum(data,'orders');
+  const avgOrder=orders?sum(data,'shipments')/orders:0;
+  const returns=sum(data,'returns');
+  const returnRate=income?returns/income*100:0;
+
+  const prevIncome=sum(prev,'income');
+  const prevGp=prevIncome-sum(prev,'expenses');
+  const prevMargin=prevIncome?prevGp/prevIncome*100:0;
+  const prevAvgOrder=sum(prev,'orders')?sum(prev,'shipments')/sum(prev,'orders'):0;
+  const prevReturnRate=prevIncome?sum(prev,'returns')/prevIncome*100:0;
+
+  const cards=[
+    {
+      cls:'dark cy',
+      label:'Виручка у вибраному зрізі',
+      value:`${(income/1e6).toFixed(1)}<span class="kpi-unit">М ₴</span>`,
+      foot:trendPill(deltaPct(income,prevIncome),'%'),
+      sub:'проти попереднього аналогічного відрізку'
+    },
+    {
+      cls:gp>=0?'cg':'cr',
+      label:'Валовий cash результат',
+      value:`${gp>=0?'':'-'}${(Math.abs(gp)/1e6).toFixed(1)}<span class="kpi-unit">М ₴</span>`,
+      foot:trendPill(deltaPct(gp,prevGp),'%'),
+      sub:'доходи мінус витрати'
+    },
+    {
+      cls:'cy',
+      label:'Кеш-маржа',
+      value:`${margin.toFixed(1)}<span class="kpi-unit">%</span>`,
+      foot:trendPill(margin-prevMargin,' п.п.'),
+      sub:'(надходження − виплати) / надходження. Це НЕ товарна маржа — її див. у блоці «Маржинальність по товарах»'
+    },
+    {
+      cls:'cg',
+      label:'Середній чек',
+      value:`${fmtN(avgOrder)}<span class="kpi-unit"> ₴</span>`,
+      foot:trendPill(deltaPct(avgOrder,prevAvgOrder),'%'),
+      sub:`${fmtN(orders)} замовлень`
+    },
+    {
+      cls:returnRate<=1?'cy':'cb',
+      label:'Частка повернень',
+      value:`${returnRate.toFixed(2)}<span class="kpi-unit">%</span>`,
+      foot:trendPill(returnRate-prevReturnRate,' п.п.'),
+      sub:`${fmtK(returns)} ₴ повернень`
+    }
+  ];
+
+  container.innerHTML=cards.map(c=>`
+    <div class="kpi ${c.cls}">
+      <div class="kpi-lbl">${c.label}</div>
+      <div class="kpi-val">${c.value}</div>
+      <div class="kpi-foot">${c.foot}</div>
+      <div class="kpi-sub" style="margin-top:6px">${c.sub}</div>
+    </div>
+  `).join('');
+}
+
+// ── ALERTS ────────────────────────────────────────────────
+function buildAlerts(){
+  const container=document.getElementById('alertsRow');
+  if(!container) return;
+  const data=getFiltered();
+  if(!data.length){
+    container.innerHTML='';
+    return;
+  }
+  const bestIncome=data.reduce((a,b)=>a.income>b.income?a:b);
+  const worstNet=data.reduce((a,b)=>a.net<b.net?a:b);
+  const bestShip=data.reduce((a,b)=>a.shipments>b.shipments?a:b);
+  const avgRetRate=sum(data,'income')?sum(data,'returns')/sum(data,'income')*100:0;
+  container.innerHTML=`
+    <div class="alert"><span>💡</span><span><b>${bestIncome.ym}</b> дав найбільшу виручку: <b>${(bestIncome.income/1e6).toFixed(2)}М ₴</b>. Найсильніше відвантаження — <b>${bestShip.ym}</b> на <b>${(bestShip.shipments/1e6).toFixed(2)}М ₴</b>.</span></div>
+    <div class="alert-soft"><b>Найслабший cash-flow</b><div style="margin-top:5px">${worstNet.ym}: <span class="tag tr">${(worstNet.net/1e6).toFixed(2)}М ₴</span></div><div class="muted">Місяць, де витрати найсильніше тиснули на результат.</div></div>
+    <div class="alert-soft"><b>Повернення під контролем</b><div style="margin-top:5px">Середній рівень: <span class="tag ${avgRetRate<=1?'tg':'tr'}">${avgRetRate.toFixed(2)}%</span></div><div class="muted">Орієнтир: чим ближче до нуля, тим чистіший продаж.</div></div>
+  `;
+}
+
+
+// ── PERIOD COMPARE ───────────────────────────────────────
+function fmtPeriodRange(data){
+  if(!data.length) return 'немає даних';
+  if(data.length===1) return data[0].ym;
+  return `${data[0].ym} → ${data[data.length-1].ym}`;
+}
+
+function buildPeriodCompare(){
+  const container=document.getElementById('periodCompare');
+  if(!container) return;
+  const data=getFiltered();
+  const prev=getPrevRange(data);
+  if(!data.length){
+    container.innerHTML='';
+    return;
+  }
+
+  const metrics=[
+    {
+      label:'Виручка',
+      curr:sum(data,'income'),
+      prev:sum(prev,'income'),
+      val:v=>`${(v/1e6).toFixed(2)}М ₴`,
+      sub:'оплати за вибраний відрізок'
+    },
+    {
+      label:'Cash result',
+      curr:sum(data,'income')-sum(data,'expenses'),
+      prev:sum(prev,'income')-sum(prev,'expenses'),
+      val:v=>`${v>=0?'+':'-'}${(Math.abs(v)/1e6).toFixed(2)}М ₴`,
+      sub:'доходи мінус витрати'
+    },
+    {
+      label:'Замовлення',
+      curr:sum(data,'orders'),
+      prev:sum(prev,'orders'),
+      val:v=>`${fmtN(v)}`,
+      sub:'відвантажень у зрізі'
+    },
+    {
+      label:'Середній чек',
+      curr:sum(data,'orders')?sum(data,'shipments')/sum(data,'orders'):0,
+      prev:sum(prev,'orders')?sum(prev,'shipments')/sum(prev,'orders'):0,
+      val:v=>`${fmtN(v)} ₴`,
+      sub:'за сумою відвантаження'
+    }
+  ];
+
+  container.innerHTML=`
+    <div class="compare-box">
+      <div class="compare-head">
+        <div>
+          <div class="compare-title">Порівняння з попереднім аналогічним періодом</div>
+          <div class="compare-sub">Поточний зріз: <b>${fmtPeriodRange(data)}</b> · Попередній відрізок: <b>${fmtPeriodRange(prev)}</b></div>
+        </div>
+      </div>
+      <div class="compare-grid">
+        ${metrics.map(m=>{
+          const d=deltaPct(m.curr,m.prev);
+          return `
+            <div class="compare-item">
+              <div class="lbl">${m.label}</div>
+              <div class="val">${m.val(m.curr)}</div>
+              <div class="delta">${trendPill(d,'%')}</div>
+              <div class="sub">Було: <b>${m.val(m.prev)}</b><br>${m.sub}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ── ANNUAL KPIS ────────────────────────────────────────────
+function buildAnnualKpis(){
+  const container=document.getElementById('annualKpis');
+  container.innerHTML='';
+  D.annual.forEach(a=>{
+    const div=document.createElement('div');
+    div.className='kpi cy';
+    const yoy=a.yoy!=null?`<span class="pill ${a.yoy>0?'pill-up':'pill-dn'}">${a.yoy>0?'↑':'↓'} ${Math.abs(a.yoy)}% YoY</span>`:'<span class="kpi-sub">Базовий рік</span>';
+    const partial=a.partial?' <span style="font-size:10px;color:var(--muted)">(Q1)</span>':'';
+    div.innerHTML=`
+      <div class="kpi-lbl">${a.year}${partial}</div>
+      <div class="kpi-val">${(a.income/1e6).toFixed(1)}<span class="kpi-unit">М ₴</span></div>
+      <div class="kpi-foot">${yoy}</div>
+      <div class="kpi-sub" style="margin-top:6px">Замовлень: ${a.orders.toLocaleString('uk-UA')} · Сер.чек: ${fmtK(a.avg_order)} ₴</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+
+// ── SALES FOCUS TABLES ─────────────────────────────────────
+function buildSalesFocus(){
+  const monthsBody=document.getElementById('topMonthsBody');
+  const skuBody=document.getElementById('topSkuBody');
+  const data=getFiltered();
+  const totalIncome=sum(data,'income')||1;
+  const topMonths=[...data].sort((a,b)=>b.income-a.income).slice(0,6);
+  if(monthsBody) monthsBody.innerHTML=topMonths.map((m,i)=>{
+    const share=m.income/totalIncome*100;
+    return `
+      <tr>
+        <td class="rank">${i+1}</td>
+        <td><strong>${m.ym}</strong></td>
+        <td><strong>${(m.income/1e6).toFixed(2)}М</strong></td>
+        <td>${fmtN(m.orders)}</td>
+        <td style="min-width:140px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="bar-wrap" style="flex:1"><div class="bar-fill" style="width:${Math.max(6,Math.round(share))}%"></div></div>
+            <span style="font-size:11px;color:var(--muted)">${share.toFixed(1)}%</span>
+          </div>
+        </td>
+      </tr>`;
+  }).join('') || `<tr><td colspan="5" style="color:var(--muted)">Немає даних для вибраного зрізу.</td></tr>`;
+
+  if(skuBody){
+    const maxAvail=Math.max(...D.stock.map(s=>s.available||0),1);
+    const topSku=[...D.stock].sort((a,b)=>(b.available||0)-(a.available||0)).slice(0,8);
+    skuBody.innerHTML=topSku.map((s,i)=>{
+      const share=(s.available||0)/maxAvail*100;
+      return `
+        <tr>
+          <td class="rank">${i+1}</td>
+          <td><strong>${s.name}</strong></td>
+          <td><span class="tag tg">${fmtN(s.available||0)}</span></td>
+          <td style="color:var(--muted)">${fmtN(s.reserve||0)}</td>
+          <td style="min-width:140px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="bar-wrap" style="flex:1"><div class="bar-fill g" style="width:${Math.max(6,Math.round(share))}%"></div></div>
+              <span style="font-size:11px;color:var(--muted)">${share.toFixed(0)}%</span>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+}
+
+// ── STOCK DASHBOARD ─────────────────────────────────────────
+const CAT_CSS = {'Готова продукція':'cat-gp','Сировина':'cat-sr','Упаковка':'cat-up','Інше':'cat-in'};
+function catBadge(c){return `<span class="cat-badge ${CAT_CSS[c]||'cat-in'}">${c||'Інше'}</span>`;}
+
+function buildStock(){
+  const sd = D.stock_detail || {};
+  const items = D.stock || [];
+
+  // ── KPI cards ──────────────────────────────────────────
+  const kpiRow = document.getElementById('stockKpiRow');
+  if(kpiRow && sd.total_value != null){
+    const cats = sd.categories || {};
+    const gpVal  = cats['Готова продукція']?.value || 0;
+    const srVal  = cats['Сировина']?.value || 0;
+    const upVal  = cats['Упаковка']?.value || 0;
+    const critCnt = sd.critical_cnt || 0;
+    const trCnt  = sd.in_transit_cnt || 0;
+    kpiRow.innerHTML = `
+      <div class="kpi dark"><div class="kpi-lbl">Загальна вартість складу</div>
+        <div class="kpi-val">${fmtK(Math.round(sd.total_value/1000))}<span class="kpi-unit"> тис. ₴</span></div>
+        <div class="kpi-foot"><span class="kpi-sub">${sd.total_items} активних позицій</span></div></div>
+      <div class="kpi cg"><div class="kpi-lbl">Готова продукція</div>
+        <div class="kpi-val">${fmtK(Math.round(gpVal/1000))}<span class="kpi-unit"> тис. ₴</span></div>
+        <div class="kpi-foot"><span class="kpi-sub">${cats['Готова продукція']?.items||0} позицій</span></div></div>
+      <div class="kpi cy"><div class="kpi-lbl">Сировина</div>
+        <div class="kpi-val">${fmtK(Math.round(srVal/1000))}<span class="kpi-unit"> тис. ₴</span></div>
+        <div class="kpi-foot"><span class="kpi-sub">${cats['Сировина']?.items||0} позицій</span></div></div>
+      <div class="kpi cy"><div class="kpi-lbl">Упаковка</div>
+        <div class="kpi-val">${fmtK(Math.round(upVal/1000))}<span class="kpi-unit"> тис. ₴</span></div>
+        <div class="kpi-foot"><span class="kpi-sub">${cats['Упаковка']?.items||0} позицій</span></div></div>
+      <div class="kpi ${critCnt>0?'cy':'cg'}"><div class="kpi-lbl">🔴 Критичних позицій</div>
+        <div class="kpi-val">${critCnt}</div>
+        <div class="kpi-foot"><span class="kpi-sub ${critCnt>0?'text-red':''}">${critCnt>0?'Потребують замовлення':'Все в нормі'}</span></div></div>
+      <div class="kpi cy"><div class="kpi-lbl">🚚 В дорозі</div>
+        <div class="kpi-val">${trCnt}</div>
+        <div class="kpi-foot"><span class="kpi-sub">позицій очікується</span></div></div>`;
+  }
+
+  // ── Category charts ────────────────────────────────────
+  const cats = sd.categories || {};
+  const catNames = Object.keys(cats).filter(k=>cats[k].value>0);
+  const catVals  = catNames.map(k=>Math.round(cats[k].value/1000));
+  const catColors= catNames.map(k=>({
+    'Готова продукція':'rgba(141,198,63,0.8)',
+    'Сировина':'rgba(59,130,246,0.8)',
+    'Упаковка':'rgba(252,192,27,0.8)',
+    'Інше':'rgba(138,138,138,0.6)',
+  }[k]||'rgba(138,138,138,0.6)'));
+
+  const catWrap = document.getElementById('stockCatChartWrap');
+  if(catWrap && !catWrap.querySelector('canvas')) catWrap.innerHTML='<canvas id="stockCatChart"></canvas>';
+  if(catNames.length) mkChart('stockCatChart',{type:'bar',data:{
+    labels:catNames,
+    datasets:[{label:'Тис. ₴',data:catVals,backgroundColor:catColors,borderRadius:6,borderSkipped:false}]
+  },options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}}});
+
+  const donutWrap = document.getElementById('stockDonutWrap');
+  if(donutWrap && !donutWrap.querySelector('canvas')) donutWrap.innerHTML='<canvas id="stockDonutChart"></canvas>';
+  if(catNames.length) mkChart('stockDonutChart',{type:'doughnut',data:{
+    labels:catNames,
+    datasets:[{data:catVals,backgroundColor:catColors,borderWidth:2,borderColor:'#fff'}]
+  },options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+    plugins:{legend:{position:'bottom',labels:{font:{size:12}}},
+    tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${fmtK(ctx.raw)} тис. ₴`}}}}});
+
+  // ── Critical items ─────────────────────────────────────
+  const critBody = document.getElementById('stockCriticalBody');
+  if(critBody){
+    const crit = sd.critical || [];
+    if(!crit.length){
+      critBody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--g);font-weight:600">✅ Всі позиції в нормі</td></tr>';
+    } else {
+      critBody.innerHTML = crit.map((r,i)=>`<tr>
+        <td class="rank">${i+1}</td>
+        <td><strong>${r.name}</strong></td>
+        <td>${catBadge(r.category)}</td>
+        <td><span class="tag tr">${fmtN(r.available)}</span></td>
+        <td>${fmtN(r.minStock)}</td>
+        <td><strong style="color:var(--red)">−${fmtN(r.deficit)}</strong></td>
+        <td style="color:var(--blue)">${r.inTransit>0?'📦 '+fmtN(r.inTransit):'—'}</td>
+      </tr>`).join('');
+    }
+  }
+
+  // ── In transit ─────────────────────────────────────────
+  const trBody = document.getElementById('stockTransitBody');
+  if(trBody){
+    const tr = sd.in_transit || [];
+    if(!tr.length){
+      trBody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Немає позицій в дорозі</td></tr>';
+    } else {
+      trBody.innerHTML = tr.map((r,i)=>`<tr>
+        <td class="rank">${i+1}</td>
+        <td><strong>${r.name}</strong></td>
+        <td>${catBadge(r.category)}</td>
+        <td><span class="tag" style="background:rgba(59,130,246,.13);color:var(--blue)">📦 ${fmtN(r.inTransit)}</span></td>
+        <td>${fmtN(r.available)}</td>
+        <td style="color:var(--muted)">${fmtN(r.stock)}</td>
+      </tr>`).join('');
+    }
+  }
+
+  // ── Full table ─────────────────────────────────────────
+  const tbody = document.getElementById('stockBody');
+  if(tbody){
+    const catF = document.getElementById('stockCatFilter')?.value || 'all';
+    const filtered = items.filter(r=> catF==='all' || r.category===catF);
+    if(!filtered.length){
+      tbody.innerHTML='<tr><td colspan="10" style="text-align:center;padding:20px;color:var(--muted)">Немає даних</td></tr>';
+    } else {
+      const maxVal = filtered[0]?.value || 1;
+      tbody.innerHTML = filtered.map((r,i)=>`<tr>
+        <td class="rank">${i+1}</td>
+        <td><strong>${r.name}</strong></td>
+        <td>${catBadge(r.category)}</td>
+        <td>${fmtN(r.stock)}</td>
+        <td style="color:var(--muted)">${r.reserve>0?fmtN(r.reserve):'—'}</td>
+        <td style="color:var(--blue)">${r.inTransit>0?'📦 '+fmtN(r.inTransit):'—'}</td>
+        <td><span class="tag tg">${fmtN(r.available)}</span></td>
+        <td style="color:var(--muted)">${r.price>0?fmtN(r.price):'—'}</td>
+        <td><strong>${r.value>0?fmtN(r.value):'—'}</strong></td>
+        <td>${r.minStock>0?`<span class="${r.available<r.minStock?'tag tr':'tag tg'}">${fmtN(r.minStock)}</span>`:'—'}</td>
+      </tr>`).join('');
+    }
+  }
+}
+
+// ── ABC ANALYSIS ────────────────────────────────────────────
+function buildABC(){
+  const sd = D.stock_detail || {};
+  const abcList = sd.abc || [];
+  const summary = sd.abc_summary || {};
+
+  // Chart
+  const wrap = document.getElementById('abcChartWrap');
+  if(wrap && !wrap.querySelector('canvas')) wrap.innerHTML='<canvas id="abcChart"></canvas>';
+  const totVal = (summary.A?.value||0)+(summary.B?.value||0)+(summary.C?.value||0);
+  if(totVal>0) mkChart('abcChart',{type:'bar',data:{
+    labels:['A — критичні (80%)','B — важливі (15%)','C — решта (5%)'],
+    datasets:[
+      {label:'Вартість',data:[Math.round((summary.A?.value||0)/1000),Math.round((summary.B?.value||0)/1000),Math.round((summary.C?.value||0)/1000)],
+        backgroundColor:['rgba(232,64,64,0.75)','rgba(252,192,27,0.75)','rgba(141,198,63,0.75)'],borderRadius:6,borderSkipped:false}]
+  },options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}}});
+
+  // Summary block
+  const sumBlock = document.getElementById('abcSummaryBlock');
+  if(sumBlock){
+    sumBlock.innerHTML = ['A','B','C'].map(cls=>{
+      const s = summary[cls]||{};
+      const colors = {A:'abc-a',B:'abc-b',C:'abc-c'};
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="abc-badge ${colors[cls]}">${cls}</span>
+          <div><div style="font-weight:700">${s.items||0} позицій</div>
+          <div style="font-size:11px;color:var(--muted)">${s.share||0}% від вартості складу</div></div>
+        </div>
+        <div style="font-weight:700;font-size:15px">${fmtK(Math.round((s.value||0)/1000))} тис. ₴</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Table
+  const tbody = document.getElementById('abcBody');
+  if(tbody){
+    const filterCls = document.getElementById('abcFilter')?.value||'all';
+    const filtered = filterCls==='all' ? abcList : abcList.filter(r=>r.abc===filterCls);
+    const abcColors = {A:'abc-a',B:'abc-b',C:'abc-c'};
+    tbody.innerHTML = filtered.map((r,i)=>`<tr>
+      <td class="rank">${i+1}</td>
+      <td><strong>${r.name}</strong></td>
+      <td>${catBadge(r.category)}</td>
+      <td><strong>${fmtN(r.value)}</strong></td>
+      <td style="color:var(--muted)">${fmtN(r.stock)}</td>
+      <td><span class="abc-badge ${abcColors[r.abc]||''}">${r.abc}</span></td>
+      <td style="color:var(--muted)">${r.cumShare}%</td>
+    </tr>`).join('');
+  }
+}
+
+// ── STOCK HISTORY CHART ─────────────────────────────────────
+function buildStockHistory(){
+  const sh = D.stock_history;
+  const wrap = document.getElementById('stockHistChartWrap');
+  if(!sh || !sh.dates || !sh.dates.length){
+    if(wrap) wrap.innerHTML='<div class="empty-state"><div class="es-icon">📈</div><div class="es-title">Динаміка накопичується</div><div class="es-sub">З\'явиться після декількох днів синхронізації</div></div>';
+    return;
+  }
+  if(wrap && !wrap.querySelector('canvas')) wrap.innerHTML='<canvas id="stockHistChart"></canvas>';
+  const palette=['#FCC01B','#8DC63F','#3B82F6','#E84040','#8B5CF6'];
+  const datasets = sh.series.map((s,i)=>({
+    label:s.name.length>30?s.name.substring(0,30)+'…':s.name,
+    data:s.data, borderColor:palette[i%palette.length],
+    backgroundColor:'transparent',borderWidth:2,tension:.3,
+    pointRadius:3,pointHoverRadius:5,spanGaps:true,
+  }));
+  mkChart('stockHistChart',{type:'line',data:{labels:sh.dates,datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}}},
+    scales:{x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:15}},
+            y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}}});
+}
+
+// ── ANNUAL TABLE ────────────────────────────────────────────
+function buildAnnualTable(){
+  const tbody=document.getElementById('annualTableBody');
+  tbody.innerHTML=D.annual.map(a=>{
+    const cf=a.income-a.expenses;
+    const cfClass=cf>=0?'tg':'tr';
+    const yoyHtml=a.yoy!=null?`<span class="tag ${a.yoy>0?'tg':'tr'}">${a.yoy>0?'↑':'↓'} ${Math.abs(a.yoy)}%</span>`:'—';
+    return `<tr>
+      <td><strong>${a.year}${a.partial?' ⚡':''}</strong></td>
+      <td><strong>${(a.income/1e6).toFixed(2)}М</strong></td>
+      <td>${(a.expenses/1e6).toFixed(2)}М</td>
+      <td><span class="tag ${cfClass}">${cf>=0?'+':''}${(cf/1e6).toFixed(2)}М</span></td>
+      <td>${(a.shipments/1e6).toFixed(2)}М</td>
+      <td>${a.orders.toLocaleString('uk-UA')}</td>
+      <td>${a.avg_order.toLocaleString('uk-UA')}₴</td>
+      <td><span class="tag tr">${(a.returns/1000).toFixed(1)}К</span></td>
+      <td>${yoyHtml}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── SEARCH TABLE ────────────────────────────────────────────
+function filterTable(tbodyId,query){
+  const q=query.toLowerCase();
+  document.getElementById(tbodyId).querySelectorAll('tr').forEach(row=>{
+    row.style.display=row.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+
+// ── TOP CLIENTS ─────────────────────────────────────────────
+function buildTopClients(){
+  const items = getFilteredItems(D.clients_by_year||{}, D.clients_by_quarter||{}, D.clients_by_month||{}, D.top_clients||[]);
+  const wrap = document.getElementById('clientsChartWrap');
+  const tbody = document.getElementById('clientsBody');
+
+  // Update subtitles
+  const titleEl = document.querySelector('#clientsSection .cc-title');
+  const subEl = document.querySelector('#clientsSection .cc-sub');
+  if(titleEl) titleEl.textContent = 'Топ 50 клієнтів — виручка';
+  const periodLblC = filterPeriodLabel();
+  if(subEl) subEl.textContent = periodLblC!=='весь період'
+    ? `${periodLblC} | МойСклад звіт`
+    : 'Сумарно за весь період | МойСклад звіт';
+
+  if(!items.length){
+    if(wrap) wrap.innerHTML='<div class="empty-state"><div class="es-icon">👥</div><div class="es-title">Немає даних для зрізу</div><div class="es-sub">Спробуй обрати ширший фільтр або запусти синхронізацію</div></div>';
+    if(tbody) tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted)">Немає даних</td></tr>';
+    return;
+  }
+
+  // Restore canvas if needed
+  if(wrap && !wrap.querySelector('canvas')){
+    wrap.innerHTML='<canvas id="clientsChart"></canvas>';
+  }
+
+  const top50=items.slice(0,50);
+  const maxRev=top50[0]?.revenue||1;
+  mkChart('clientsChart',{type:'bar',data:{
+    labels:top50.map(r=>r.name.length>28?r.name.substring(0,28)+'…':r.name),
+    datasets:[{label:'Виручка',data:top50.map(r=>Math.round(r.revenue/1000)),backgroundColor:Y,borderRadius:4,borderSkipped:false}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    scales:{x:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}},y:{grid:{display:false},ticks:{font:{size:10},color:'#444'}}}}});
+  const allMaxRev=items[0]?.revenue||1;
+  tbody.innerHTML=items.map((r,i)=>`
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td><strong>${r.name}</strong></td>
+      <td><strong>${fmtN(r.revenue)}</strong></td>
+      <td>${r.qty>0?fmtN(r.qty):'—'}</td>
+      <td>${r.margin>0?`<span class="tag tg">${r.margin}%</span>`:r.margin<0?`<span class="tag tr">${r.margin}%</span>`:'—'}</td>
+      <td style="color:var(--muted)">${r.returns>0?fmtN(r.returns):'—'}</td>
+      <td style="min-width:100px"><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(r.revenue/allMaxRev*100)}%;background:var(--y)"></div></div></td>
+    </tr>`).join('');
+}
+
+// ── TOP PRODUCTS ─────────────────────────────────────────────
+function buildTopProducts(){
+  const items = getFilteredItems(D.products_by_year||{}, D.products_by_quarter||{}, D.products_by_month||{}, D.top_products||[]);
+  const wrap = document.getElementById('productsChartWrap');
+  const tbody = document.getElementById('productsBody');
+
+  // Update subtitles
+  const titleEl = document.querySelector('#productsSection .cc-title');
+  const subEl = document.querySelector('#productsSection .cc-sub');
+  if(titleEl) titleEl.textContent = 'Топ 50 товарів — виручка';
+  const periodLblP = filterPeriodLabel();
+  if(subEl) subEl.textContent = periodLblP!=='весь період'
+    ? `${periodLblP} | МойСклад звіт`
+    : 'Сумарно за весь період | МойСклад звіт';
+
+  if(!items.length){
+    if(wrap) wrap.innerHTML='<div class="empty-state"><div class="es-icon">📦</div><div class="es-title">Немає даних для зрізу</div><div class="es-sub">Спробуй обрати ширший фільтр або запусти синхронізацію</div></div>';
+    if(tbody) tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted)">Немає даних</td></tr>';
+    return;
+  }
+
+  // Restore canvas if needed
+  if(wrap && !wrap.querySelector('canvas')){
+    wrap.innerHTML='<canvas id="productsChart"></canvas>';
+  }
+
+  const top50p=items.slice(0,50);
+  mkChart('productsChart',{type:'bar',data:{
+    labels:top50p.map(r=>r.name.length>30?r.name.substring(0,30)+'…':r.name),
+    datasets:[{label:'Виручка',data:top50p.map(r=>Math.round(r.revenue/1000)),backgroundColor:G,borderRadius:4,borderSkipped:false}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    scales:{x:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}},y:{grid:{display:false},ticks:{font:{size:10},color:'#444'}}}}});
+  const allMaxRev=items[0]?.revenue||1;
+  tbody.innerHTML=items.map((r,i)=>`
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td><strong>${r.name}</strong></td>
+      <td><strong>${fmtN(r.revenue)}</strong></td>
+      <td>${r.qty>0?fmtN(r.qty)+' шт':'—'}</td>
+      <td>${r.margin>0?`<span class="tag tg">${r.margin}%</span>`:r.margin<0?`<span class="tag tr">${r.margin}%</span>`:'—'}</td>
+      <td style="color:var(--muted)">${r.returns>0?fmtN(r.returns):'—'}</td>
+      <td style="min-width:100px"><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(r.revenue/allMaxRev*100)}%;background:var(--g)"></div></div></td>
+    </tr>`).join('');
+}
+
+// ── TOP CLIENTS MARGIN ───────────────────────────────────────
+function buildTopClientsMargin(){
+  const items = getFilteredItems(D.clients_by_year||{}, D.clients_by_quarter||{}, D.clients_by_month||{}, D.top_clients||[]);
+  const wrap = document.getElementById('clientsMarginChartWrap');
+  const tbody = document.getElementById('clientsMarginBody');
+  if(!items.length){
+    if(wrap) wrap.innerHTML='<div class="empty-state"><div class="es-icon">👥</div><div class="es-title">Немає даних для зрізу</div><div class="es-sub">Спробуй обрати ширший фільтр або запусти синхронізацію</div></div>';
+    if(tbody) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Немає даних</td></tr>';
+    return;
+  }
+  // Sort by margin descending, filter out zero-margin entries
+  const sorted = items.filter(r=>r.margin!==0).sort((a,b)=>b.margin-a.margin).slice(0,50);
+  if(!sorted.length){
+    if(wrap) wrap.innerHTML='<div class="empty-state"><div class="es-icon">📊</div><div class="es-title">Немає даних по маржі</div></div>';
+    if(tbody) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Немає даних</td></tr>';
+    return;
+  }
+  if(wrap && !wrap.querySelector('canvas')){
+    wrap.innerHTML='<canvas id="clientsMarginChart"></canvas>';
+  }
+  const colors=sorted.map(r=>r.margin>=0?'rgba(141,198,63,0.75)':'rgba(232,64,64,0.75)');
+  mkChart('clientsMarginChart',{type:'bar',data:{
+    labels:sorted.map(r=>r.name.length>28?r.name.substring(0,28)+'…':r.name),
+    datasets:[{label:'Маржа, %',data:sorted.map(r=>r.margin),backgroundColor:colors,borderRadius:4,borderSkipped:false}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.raw}%`}}},
+    scales:{x:{grid:{color:'#F0F0E8'},ticks:{callback:v=>v+'%'}},y:{grid:{display:false},ticks:{font:{size:10},color:'#444'}}}}});
+  tbody.innerHTML=sorted.map((r,i)=>`
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.margin>0?`<span class="tag tg">${r.margin}%</span>`:r.margin<0?`<span class="tag tr">${r.margin}%</span>`:'—'}</td>
+      <td>${fmtN(r.revenue)}</td>
+      <td>${r.qty>0?fmtN(r.qty):'—'}</td>
+      <td style="color:var(--muted)">${r.returns>0?fmtN(r.returns):'—'}</td>
+    </tr>`).join('');
+}
+
+// ── TOP PRODUCTS MARGIN ──────────────────────────────────────
+function buildTopProductsMargin(){
+  const items = getFilteredItems(D.products_by_year||{}, D.products_by_quarter||{}, D.products_by_month||{}, D.top_products||[]);
+  const wrap = document.getElementById('productsMarginChartWrap');
+  const tbody = document.getElementById('productsMarginBody');
+  if(!items.length){
+    if(wrap) wrap.innerHTML='<div class="empty-state"><div class="es-icon">📦</div><div class="es-title">Немає даних для зрізу</div><div class="es-sub">Спробуй обрати ширший фільтр або запусти синхронізацію</div></div>';
+    if(tbody) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Немає даних</td></tr>';
+    return;
+  }
+  const sorted = items.filter(r=>r.margin!==0).sort((a,b)=>b.margin-a.margin).slice(0,50);
+  if(!sorted.length){
+    if(wrap) wrap.innerHTML='<div class="empty-state"><div class="es-icon">📊</div><div class="es-title">Немає даних по маржі</div></div>';
+    if(tbody) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Немає даних</td></tr>';
+    return;
+  }
+  if(wrap && !wrap.querySelector('canvas')){
+    wrap.innerHTML='<canvas id="productsMarginChart"></canvas>';
+  }
+  const colors=sorted.map(r=>r.margin>=0?'rgba(59,130,246,0.75)':'rgba(232,64,64,0.75)');
+  mkChart('productsMarginChart',{type:'bar',data:{
+    labels:sorted.map(r=>r.name.length>30?r.name.substring(0,30)+'…':r.name),
+    datasets:[{label:'Маржа, %',data:sorted.map(r=>r.margin),backgroundColor:colors,borderRadius:4,borderSkipped:false}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.raw}%`}}},
+    scales:{x:{grid:{color:'#F0F0E8'},ticks:{callback:v=>v+'%'}},y:{grid:{display:false},ticks:{font:{size:10},color:'#444'}}}}});
+  tbody.innerHTML=sorted.map((r,i)=>`
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.margin>0?`<span class="tag tg">${r.margin}%</span>`:r.margin<0?`<span class="tag tr">${r.margin}%</span>`:'—'}</td>
+      <td>${fmtN(r.revenue)}</td>
+      <td>${r.qty>0?fmtN(r.qty)+' шт':'—'}</td>
+      <td style="color:var(--muted)">${r.returns>0?fmtN(r.returns):'—'}</td>
+    </tr>`).join('');
+}
+
+// ── TOP CLIENTS ABS MARGIN ───────────────────────────────────
+function buildTopClientsAbsMargin(){
+  const items = getFilteredItems(D.clients_by_year||{}, D.clients_by_quarter||{}, D.clients_by_month||{}, D.top_clients||[]);
+  const wrap  = document.getElementById('clientsAbsMarginChartWrap');
+  const tbody = document.getElementById('clientsAbsMarginBody');
+  if(!items.length){
+    if(wrap) wrap.innerHTML='<div class="empty-state"><div class="es-icon">👥</div><div class="es-title">Немає даних для зрізу</div><div class="es-sub">Спробуй обрати ширший фільтр або запусти синхронізацію</div></div>';
+    if(tbody) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Немає даних</td></tr>';
+    return;
+  }
+  // Прибуток = Виручка − Собівартість (береться з поля r.profit)
+  const withAbs = items
+    .map(r=>({...r, absMargin: r.profit || 0}))
+    .filter(r=>r.absMargin!==0)
+    .sort((a,b)=>b.absMargin-a.absMargin)
+    .slice(0,50);
+  if(!withAbs.length){
+    if(wrap) wrap.innerHTML='<div class="empty-state"><div class="es-icon">📊</div><div class="es-title">Немає даних по прибутку</div><div class="es-sub">Запусти синхронізацію для оновлення</div></div>';
+    if(tbody) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Немає даних</td></tr>';
+    return;
+  }
+  if(wrap && !wrap.querySelector('canvas')){
+    wrap.innerHTML='<canvas id="clientsAbsMarginChart"></canvas>';
+  }
+  const maxAbs = withAbs[0].absMargin || 1;
+  const colors = withAbs.map(r=>r.absMargin>=0?'rgba(252,192,27,0.80)':'rgba(232,64,64,0.75)');
+  mkChart('clientsAbsMarginChart',{type:'bar',data:{
+    labels:withAbs.map(r=>r.name.length>28?r.name.substring(0,28)+'…':r.name),
+    datasets:[{label:'Прибуток, ₴',data:withAbs.map(r=>Math.round(r.absMargin/1000)),backgroundColor:colors,borderRadius:4,borderSkipped:false}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    scales:{x:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}},y:{grid:{display:false},ticks:{font:{size:10},color:'#444'}}}}});
+  tbody.innerHTML=withAbs.map((r,i)=>`
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td><strong>${r.name}</strong></td>
+      <td><strong>${r.absMargin>=0?`<span class="tag tg">${fmtN(r.absMargin)}</span>`:`<span class="tag tr">${fmtN(r.absMargin)}</span>`}</strong></td>
+      <td>${r.margin>0?`<span class="tag tg">${r.margin}%</span>`:r.margin<0?`<span class="tag tr">${r.margin}%</span>`:'—'}</td>
+      <td>${fmtN(r.revenue)}</td>
+      <td style="min-width:100px"><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(Math.abs(r.absMargin)/Math.abs(maxAbs)*100)}%;background:var(--y)"></div></div></td>
+    </tr>`).join('');
+}
+
+// ── TOP PRODUCTS ABS MARGIN ──────────────────────────────────
+function buildTopProductsAbsMargin(){
+  const items = getFilteredItems(D.products_by_year||{}, D.products_by_quarter||{}, D.products_by_month||{}, D.top_products||[]);
+  const wrap  = document.getElementById('productsAbsMarginChartWrap');
+  const tbody = document.getElementById('productsAbsMarginBody');
+  if(!items.length){
+    if(wrap) wrap.innerHTML='<div class="empty-state"><div class="es-icon">📦</div><div class="es-title">Немає даних для зрізу</div><div class="es-sub">Спробуй обрати ширший фільтр або запусти синхронізацію</div></div>';
+    if(tbody) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Немає даних</td></tr>';
+    return;
+  }
+  // Прибуток = Виручка − Собівартість (береться з поля r.profit)
+  const withAbs = items
+    .map(r=>({...r, absMargin: r.profit || 0}))
+    .filter(r=>r.absMargin!==0)
+    .sort((a,b)=>b.absMargin-a.absMargin)
+    .slice(0,50);
+  if(!withAbs.length){
+    if(wrap) wrap.innerHTML='<div class="empty-state"><div class="es-icon">📊</div><div class="es-title">Немає даних по прибутку</div><div class="es-sub">Запусти синхронізацію для оновлення</div></div>';
+    if(tbody) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Немає даних</td></tr>';
+    return;
+  }
+  if(wrap && !wrap.querySelector('canvas')){
+    wrap.innerHTML='<canvas id="productsAbsMarginChart"></canvas>';
+  }
+  const maxAbs = withAbs[0].absMargin || 1;
+  const colors = withAbs.map(r=>r.absMargin>=0?'rgba(141,198,63,0.80)':'rgba(232,64,64,0.75)');
+  mkChart('productsAbsMarginChart',{type:'bar',data:{
+    labels:withAbs.map(r=>r.name.length>30?r.name.substring(0,30)+'…':r.name),
+    datasets:[{label:'Прибуток, ₴',data:withAbs.map(r=>Math.round(r.absMargin/1000)),backgroundColor:colors,borderRadius:4,borderSkipped:false}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    scales:{x:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}},y:{grid:{display:false},ticks:{font:{size:10},color:'#444'}}}}});
+  tbody.innerHTML=withAbs.map((r,i)=>`
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td><strong>${r.name}</strong></td>
+      <td><strong>${r.absMargin>=0?`<span class="tag tg">${fmtN(r.absMargin)}</span>`:`<span class="tag tr">${fmtN(r.absMargin)}</span>`}</strong></td>
+      <td>${r.margin>0?`<span class="tag tg">${r.margin}%</span>`:r.margin<0?`<span class="tag tr">${r.margin}%</span>`:'—'}</td>
+      <td>${fmtN(r.revenue)}</td>
+      <td style="min-width:100px"><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(Math.abs(r.absMargin)/Math.abs(maxAbs)*100)}%;background:var(--g)"></div></div></td>
+    </tr>`).join('');
+}
+
+// ── OVERVIEW: CURRENT MONTH (filter-aware) ───────────────────
+function buildOverviewCurrentMonth(){
+  const now=new Date();
+  const cy=now.getFullYear(), cm=now.getMonth()+1;
+  const f2=n=>String(n).padStart(2,'0');
+  const MN_FULL=['Січень','Лютий','Березень','Квітень','Травень','Червень',
+                 'Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+  const QM={Q1:[1,2,3],Q2:[4,5,6],Q3:[7,8,9],Q4:[10,11,12]};
+  const lbl=document.getElementById('overviewMonthLabel');
+  const cont=document.getElementById('overviewCurrKpis');
+  if(!cont) return;
+
+  const fy=filters.year!=='all'?parseInt(filters.year):cy;
+  const fm=filters.month!=='all'?parseInt(filters.month):null;
+  const fq=filters.q!=='all'?filters.q:null;
+
+  // Aggregate D.monthly rows for a given year+months list into one object
+  const agg=rows=>rows.length?{
+    income:   rows.reduce((s,r)=>s+r.income,0),
+    shipments:rows.reduce((s,r)=>s+r.shipments,0),
+    orders:   rows.reduce((s,r)=>s+r.orders,0),
+    returns:  rows.reduce((s,r)=>s+r.returns,0),
+  }:null;
+
+  let curr, prev, ly, labelText;
+
+  if(fm!==null){
+    // Specific month selected
+    curr=D.monthly.find(r=>r.ym===`${fy}-${f2(fm)}`);
+    const pmY=fm===1?fy-1:fy, pmM=fm===1?12:fm-1;
+    prev=D.monthly.find(r=>r.ym===`${pmY}-${f2(pmM)}`);
+    ly=D.monthly.find(r=>r.ym===`${fy-1}-${f2(fm)}`);
+    labelText=`${MN_FULL[fm-1]} ${fy}`;
+  } else if(fq!==null){
+    // Quarter selected
+    const qms=QM[fq]||[];
+    curr=agg(D.monthly.filter(r=>{const[y,m]=r.ym.split('-').map(Number);return y===fy&&qms.includes(m);}));
+    ly  =agg(D.monthly.filter(r=>{const[y,m]=r.ym.split('-').map(Number);return y===fy-1&&qms.includes(m);}));
+    prev=null;
+    labelText=`${fq} ${fy}`;
+  } else if(filters.year!=='all'){
+    // Full year selected
+    curr=agg(D.monthly.filter(r=>r.ym.startsWith(String(fy))));
+    ly  =agg(D.monthly.filter(r=>r.ym.startsWith(String(fy-1))));
+    prev=null;
+    labelText=`${fy} (рік)`;
+  } else {
+    // Default: current calendar month
+    curr=D.monthly.find(r=>r.ym===`${cy}-${f2(cm)}`);
+    const pmY=cm===1?cy-1:cy, pmM=cm===1?12:cm-1;
+    prev=D.monthly.find(r=>r.ym===`${pmY}-${f2(pmM)}`);
+    ly=D.monthly.find(r=>r.ym===`${cy-1}-${f2(cm)}`);
+    labelText=`${MN_FULL[cm-1]} ${cy}`;
+  }
+
+  if(lbl) lbl.textContent=labelText;
+  if(!curr){
+    cont.innerHTML=`<div class="kpi cy" style="grid-column:1/-1"><div class="kpi-lbl">Немає даних для вибраного зрізу</div><div class="kpi-val" style="font-size:18px">Змін фільтр або запусти синхронізацію</div></div>`;
+    return;
+  }
+  const momR=prev?deltaPct(curr.income,prev.income):null;
+  const yoyR=ly?deltaPct(curr.income,ly.income):null;
+  const avgCk=curr.orders?Math.round(curr.shipments/curr.orders):0;
+  const prevAvgCk=prev&&prev.orders?Math.round(prev.shipments/prev.orders):0;
+  const retR=curr.income?curr.returns/curr.income*100:0;
+  cont.innerHTML=`
+    <div class="kpi dark cy">
+      <div class="kpi-lbl">Виручка (оплати)</div>
+      <div class="kpi-val">${(curr.income/1e6).toFixed(2)}<span class="kpi-unit">М ₴</span></div>
+      <div class="kpi-foot">${momR!==null?trendPill(momR,'%')+' vs поперед.':'<span class="kpi-sub">—</span>'}</div>
+      <div class="kpi-sub" style="margin-top:4px">YoY: ${trendPill(yoyR,'%')}</div>
+    </div>
+    <div class="kpi cg">
+      <div class="kpi-lbl">Відвантаження</div>
+      <div class="kpi-val">${(curr.shipments/1e6).toFixed(2)}<span class="kpi-unit">М ₴</span></div>
+      <div class="kpi-foot"><span class="kpi-sub">${fmtN(curr.orders)} замовлень</span></div>
+    </div>
+    <div class="kpi cy">
+      <div class="kpi-lbl">Середній чек</div>
+      <div class="kpi-val">${fmtN(avgCk)}<span class="kpi-unit"> ₴</span></div>
+      <div class="kpi-foot">${prevAvgCk?trendPill(deltaPct(avgCk,prevAvgCk),'%'):'<span class="kpi-sub">—</span>'}</div>
+    </div>
+    <div class="kpi ${retR<=1?'cy':'cb'}">
+      <div class="kpi-lbl">Повернення</div>
+      <div class="kpi-val">${retR.toFixed(2)}<span class="kpi-unit">%</span></div>
+      <div class="kpi-foot"><span class="kpi-sub">${fmtN(curr.returns)} ₴</span></div>
+    </div>`;
+}
+
+// ── OVERVIEW: SPARKLINE 30D (curr / prev / last year) ────────
+function buildSparkline(){
+  const wrap=document.getElementById('sparklineWrap');
+  if(!wrap) return;
+  if(!wrap.querySelector('canvas')) wrap.innerHTML='<canvas id="sparklineChart"></canvas>';
+
+  const dd=D.daily_30;
+
+  // Fallback: last 12 months if daily data not yet synced
+  if(!dd || !dd.curr || !dd.curr.length){
+    const last12=D.monthly.slice(-12);
+    if(!last12.length) return;
+    mkChart('sparklineChart',{type:'line',data:{
+      labels:last12.map(r=>r.ym.slice(5)),
+      datasets:[{label:'Виручка',data:last12.map(r=>Math.round(r.income/1000)),
+        borderColor:Y,backgroundColor:'rgba(252,192,27,.15)',
+        fill:true,tension:.4,pointRadius:3,pointHoverRadius:6,borderWidth:2,pointBackgroundColor:Y}]
+    },options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#888'}},
+              y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v),font:{size:10},color:'#888'}}}}});
+    return;
+  }
+
+  // Update subtitle dynamically
+  const ccHead=wrap.closest('.cc');
+  if(ccHead){
+    const subEl=ccHead.querySelector('.cc-sub');
+    if(subEl) subEl.textContent=`${dd.curr_label} | vs попередній та рік тому`;
+  }
+
+  mkChart('sparklineChart',{type:'line',data:{
+    labels: dd.labels,
+    datasets:[
+      {
+        label: dd.curr_label||'Поточні 30 днів',
+        data: dd.curr.map(v=>Math.round(v/1000)),
+        borderColor:Y, backgroundColor:'rgba(252,192,27,.12)',
+        fill:true, tension:.35, pointRadius:2, pointHoverRadius:5,
+        borderWidth:2.5, pointBackgroundColor:Y
+      },
+      {
+        label: dd.prev_label||'Попередні 30 днів',
+        data: dd.prev.map(v=>Math.round(v/1000)),
+        borderColor:'#aaa', backgroundColor:'transparent',
+        fill:false, tension:.35, pointRadius:0, pointHoverRadius:4,
+        borderWidth:1.5, borderDash:[5,3]
+      },
+      {
+        label: dd.ly_label||'Рік тому',
+        data: dd.ly.map(v=>Math.round(v/1000)),
+        borderColor:G, backgroundColor:'transparent',
+        fill:false, tension:.35, pointRadius:0, pointHoverRadius:4,
+        borderWidth:1.5, borderDash:[3,2]
+      }
+    ]
+  },options:{
+    responsive:true, maintainAspectRatio:false,
+    interaction:{mode:'index', intersect:false},
+    plugins:{
+      legend:{display:true, position:'top',
+        labels:{font:{size:10}, boxWidth:18, padding:10, color:'#555'}},
+      tooltip:{callbacks:{
+        label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. ₴`
+      }}
+    },
+    scales:{
+      x:{grid:{display:false}, ticks:{font:{size:9},color:'#888',maxRotation:0,maxTicksLimit:10}},
+      y:{grid:{color:'#F0F0E8'}, ticks:{callback:v=>fmtK(v),font:{size:10},color:'#888'}}
+    }
+  }});
+}
+
+// ── OVERVIEW: TOP-5 CLIENTS ──────────────────────────────────
+function buildOverviewTopClients(){
+  const sub=document.getElementById('overviewTopClientsSub');
+  if(sub) sub.textContent=filterPeriodLabel();
+  const cont=document.getElementById('overviewTopClientsContent');
+  if(!cont) return;
+  const items=getFilteredItems(D.clients_by_year||{},D.clients_by_quarter||{},D.clients_by_month||{},D.top_clients||[]);
+  const top10=items.slice(0,10);
+  if(!top10.length){
+    cont.innerHTML='<div style="color:var(--muted);padding:24px;text-align:center;font-size:13px">Немає даних за обраний період.</div>';
+    return;
+  }
+  const maxRev=top10[0].revenue||1;
+  cont.innerHTML=`<table class="dt" style="width:100%"><tbody>${top10.map((c,i)=>`
+    <tr>
+      <td class="rank" style="width:24px">${i+1}</td>
+      <td style="word-break:break-word"><strong>${escapeHtml(c.name)}</strong></td>
+      <td style="text-align:right;white-space:nowrap;padding-left:8px"><strong>${fmtN(c.revenue)}</strong></td>
+      <td style="min-width:55px"><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(c.revenue/maxRev*100)}%;background:var(--y)"></div></div></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+// ── OVERVIEW: TOP-10 PRODUCTS ────────────────────────────────
+function buildOverviewTopProducts(){
+  const sub=document.getElementById('overviewTopProductsSub');
+  if(sub) sub.textContent=filterPeriodLabel();
+  const cont=document.getElementById('overviewTopProductsContent');
+  if(!cont) return;
+  const items=getFilteredItems(D.products_by_year||{},D.products_by_quarter||{},D.products_by_month||{},D.top_products||[]);
+  const top10=items.slice(0,10);
+  if(!top10.length){
+    cont.innerHTML='<div style="color:var(--muted);padding:24px;text-align:center;font-size:13px">Немає даних за обраний період.</div>';
+    return;
+  }
+  const maxRev=top10[0].revenue||1;
+  cont.innerHTML=`<table class="dt" style="width:100%"><tbody>${top10.map((p,i)=>`
+    <tr>
+      <td class="rank" style="width:24px">${i+1}</td>
+      <td style="word-break:break-word"><strong>${escapeHtml(p.name)}</strong></td>
+      <td style="text-align:right;white-space:nowrap;padding-left:8px"><strong>${fmtN(p.revenue)}</strong></td>
+      <td style="min-width:55px"><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(p.revenue/maxRev*100)}%;background:var(--g)"></div></div></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+// ── OVERVIEW: KEY METRICS (client concentration + stock coverage) ──
+function buildOverviewMetrics(){
+  const cont=document.getElementById('overviewMetricsContent');
+  if(!cont) return;
+
+  // Client concentration: top-3 as % of filtered total revenue
+  const clients=getFilteredItems(D.clients_by_year||{},D.clients_by_quarter||{},D.clients_by_month||{},D.top_clients||[]);
+  const totalRev=clients.reduce((s,c)=>s+c.revenue,0);
+  const top3Rev=clients.slice(0,3).reduce((s,c)=>s+c.revenue,0);
+  const top3Pct=totalRev?Math.round(top3Rev/totalRev*100):0;
+  const conRisk=top3Pct>=70?'high':top3Pct>=50?'med':'low';
+  const conColor=conRisk==='high'?'var(--red)':conRisk==='med'?'var(--y)':'var(--g)';
+  const conLabel=conRisk==='high'?'Високий ризик':conRisk==='med'?'Середній ризик':'Низький ризик';
+
+  // Stock coverage: stock_detail.total_value / (avg monthly shipments / 30)
+  const sd=D.stock_detail||{};
+  const last3=D.monthly.slice(-3);
+  const avgMonthShip=last3.length?last3.reduce((s,r)=>s+r.shipments,0)/last3.length:0;
+  const coverageDays=avgMonthShip?Math.round((sd.total_value||0)/(avgMonthShip/30)):0;
+  const covRisk=coverageDays<15?'high':coverageDays<45?'ok':'excess';
+  const covColor=covRisk==='high'?'var(--red)':covRisk==='excess'?'var(--blue)':'var(--g)';
+  const covLabel=covRisk==='high'?'⚠️ Критично низьке':covRisk==='excess'?'📦 Надлишок':'✅ Норма';
+
+  cont.innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:12px;padding:4px 0">
+      <div style="padding:16px;background:#F9F9F5;border-radius:12px;border-left:4px solid ${conColor}">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px">Концентрація клієнтів</div>
+        <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
+          <span style="font-size:30px;font-weight:700;color:${conColor}">${top3Pct}%</span>
+          <span style="font-size:12px;color:var(--muted)">топ-3 від виручки</span>
+          <span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${conColor}22;color:${conColor};font-weight:700">${conLabel}</span>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:#555;display:flex;flex-direction:column;gap:3px">
+          ${clients.slice(0,3).map((c,i)=>`
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid var(--border)">
+              <span style="color:var(--muted)">#${i+1} ${c.name.length>22?c.name.substring(0,22)+'…':c.name}</span>
+              <strong>${totalRev?Math.round(c.revenue/totalRev*100):0}%</strong>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div style="padding:16px;background:#F9F9F5;border-radius:12px;border-left:4px solid ${covColor}">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px">Покриття складу</div>
+        <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
+          <span style="font-size:30px;font-weight:700;color:${covColor}">${coverageDays}</span>
+          <span style="font-size:12px;color:var(--muted)">днів при поточному темпі</span>
+          <span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${covColor}22;color:${covColor};font-weight:700">${covLabel}</span>
+        </div>
+        <div style="margin-top:6px;font-size:12px;color:var(--muted)">
+          Склад: ${fmtN(Math.round((sd.total_value||0)/1000))} тис. ₴ &nbsp;·&nbsp; Серед. відвантаження: ${fmtN(Math.round(avgMonthShip/1000))} тис./міс.
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── OVERVIEW: STOCK MINI ─────────────────────────────────────
+function buildOverviewStock(){
+  const sd=D.stock_detail||{};
+  const cont=document.getElementById('overviewStockContent');
+  if(!cont) return;
+  if(!Object.keys(sd).length){
+    cont.innerHTML='<div style="color:var(--muted);padding:24px;text-align:center;font-size:13px">Дані складу недоступні</div>';
+    return;
+  }
+  const cats=sd.categories||{};
+  // v2.78.133: cats може бути list [{name,value,items}] АБО dict {name: {value,items}}
+  // Frontend очікував dict, але Python sync writes list → keys ставали '0','1','2'
+  const catList = Array.isArray(cats)
+    ? cats.map(c => [c.name || '—', c])
+    : Object.entries(cats);
+  const catRows=catList.map(([cat,v])=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
+      <span>${catBadge(cat)}</span>
+      <span style="font-size:13px"><strong>${fmtK(Math.round((v.value||0)/1000))} тис.</strong> <span style="color:var(--muted)">· ${v.items||0} поз.</span></span>
+    </div>`).join('');
+  cont.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      <div style="text-align:center;padding:12px;background:#F9F9F5;border-radius:10px">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:2px">Загальна вартість</div>
+        <div style="font-size:20px;font-weight:700">${fmtK(Math.round((sd.total_value||0)/1000))}<span style="font-size:11px;font-weight:400"> тис. ₴</span></div>
+        <div style="font-size:11px;color:var(--muted)">${sd.total_items||0} позицій</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;justify-content:center">
+        <div style="padding:7px 12px;background:#FFF5F5;border-radius:8px;display:flex;justify-content:space-between">
+          <span style="font-size:12px">🔴 Критичних</span>
+          <strong style="color:var(--red)">${sd.critical_cnt||0}</strong>
+        </div>
+        <div style="padding:7px 12px;background:#FFFBF0;border-radius:8px;display:flex;justify-content:space-between">
+          <span style="font-size:12px">🚛 В дорозі</span>
+          <strong style="color:var(--y)">${sd.in_transit_cnt||0}</strong>
+        </div>
+      </div>
+    </div>
+    ${catRows}`;
+}
+
+// ── OVERVIEW: YTD YoY ────────────────────────────────────────
+function buildOverviewYoY(){
+  const now=new Date();
+  const MN_S=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
+  // Use selected year if filter is set, otherwise current year
+  const cy=filters.year!=='all'?parseInt(filters.year):now.getFullYear();
+  // If specific month is selected → limit to that month, else all months up to current (for current year) or Dec (for past years)
+  const now_cm=now.getMonth()+1;
+  let maxM;
+  if(filters.month!=='all') maxM=parseInt(filters.month);
+  else if(cy===now.getFullYear()) maxM=now_cm;
+  else maxM=12;
+  const titleEl=document.getElementById('overviewYtdTitle');
+  if(titleEl){
+    const rangeLabel=filters.month!=='all'?MN_S[maxM-1]:`Січ–${MN_S[maxM-1]}`;
+    titleEl.textContent=`YTD ${cy} vs ${cy-1} (${rangeLabel})`;
+  }
+  const cont=document.getElementById('overviewYtdContent');
+  if(!cont) return;
+  const ytdC=D.monthly.filter(r=>{const[y,m]=r.ym.split('-').map(Number);return y===cy&&m<=maxM;});
+  const ytdP=D.monthly.filter(r=>{const[y,m]=r.ym.split('-').map(Number);return y===cy-1&&m<=maxM;});
+  const cR=ytdC.reduce((s,r)=>s+r.income,0);
+  const pR=ytdP.reduce((s,r)=>s+r.income,0);
+  const cS=ytdC.reduce((s,r)=>s+r.shipments,0);
+  const pS=ytdP.reduce((s,r)=>s+r.shipments,0);
+  const cO=ytdC.reduce((s,r)=>s+r.orders,0);
+  const pO=ytdP.reduce((s,r)=>s+r.orders,0);
+  const metrics=[
+    {lbl:'Виручка',curr:cR,prev:pR,fmt:v=>`${(v/1e6).toFixed(2)}М`},
+    {lbl:'Відвантаж.',curr:cS,prev:pS,fmt:v=>`${(v/1e6).toFixed(2)}М`},
+    {lbl:'Замовлень',curr:cO,prev:pO,fmt:v=>fmtN(v)},
+  ];
+  cont.innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px">
+      ${metrics.map(m=>`
+        <div style="padding:12px 8px;background:#F9F9F5;border-radius:10px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">${m.lbl}</div>
+          <div style="font-size:16px;font-weight:700">${m.fmt(m.curr)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">${cy-1}: ${m.fmt(m.prev)}</div>
+          <div style="margin-top:5px">${trendPill(m.prev?deltaPct(m.curr,m.prev):null,'%')}</div>
+        </div>`).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;padding-top:6px;border-top:1px solid var(--border)">
+      Порівняння ${maxM} міс. ${cy} vs аналогічний період ${cy-1}
+    </div>`;
+}
+
+// ── TAB 4: PROCUREMENT FUNCTIONS ────────────────────────────
+function buildSupplyChart(){
+  if(!D.supply_monthly||D.supply_monthly.length===0){
+    document.getElementById('supplyChart').parentElement.innerHTML='<div style="padding:16px;color:var(--muted)">Немає даних</div>';
+    return;
+  }
+  const last12=D.supply_monthly.slice(-12);
+  mkChart('supplyChart',{
+    type:'bar',
+    data:{
+      labels:last12.map(r=>r.ym),
+      datasets:[{
+        label:'Сума постачання',
+        data:last12.map(r=>Math.round(r.amount/1000)),
+        backgroundColor:G,
+        borderRadius:5
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.raw} тис. ₴`}}},
+      scales:{
+        x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:12}},
+        y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)+' тис. ₴'}}
+      }
+    }
+  });
+}
+
+function buildTurnover(){
+  if(!D.supply_monthly||D.supply_monthly.length===0||!D.stock_detail){
+    document.getElementById('turnoverContent').innerHTML='<div style="padding:16px;color:var(--muted)">Немає даних</div>';
+    return;
+  }
+  const last12=D.monthly.slice(-12);
+  const shipmentsSum=last12.reduce((s,r)=>s+r.shipments,0);
+  const stockValue=D.stock_detail.total_value||0;
+  const turnoverRatio=stockValue>0?Math.round(shipmentsSum/stockValue*10)/10:0;
+  const turnoverDays=turnoverRatio>0?Math.round(365/turnoverRatio):0;
+  const rawMatValue=D.stock_detail.categories&&D.stock_detail.categories['Сировина']?D.stock_detail.categories['Сировина'].value||0:0;
+
+  const html=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="kpi cy">
+        <div class="kpi-lbl">Оборотність (разів/рік)</div>
+        <div class="kpi-val">${turnoverRatio}<span class="kpi-unit">x</span></div>
+      </div>
+      <div class="kpi cy">
+        <div class="kpi-lbl">Дні у обороті</div>
+        <div class="kpi-val">${turnoverDays}<span class="kpi-unit">днів</span></div>
+      </div>
+      <div class="kpi" style="grid-column:1/-1">
+        <div class="kpi-lbl">Вартість запасів на складі</div>
+        <div class="kpi-val">${fmtN(stockValue)}<span class="kpi-unit">₴</span></div>
+      </div>
+      <div class="kpi" style="grid-column:1/-1">
+        <div class="kpi-lbl">Сировина на складі</div>
+        <div class="kpi-val">${fmtN(rawMatValue)}<span class="kpi-unit">₴</span></div>
+      </div>
+    </div>`;
+  document.getElementById('turnoverContent').innerHTML=html;
+}
+
+function buildRawMaterial(){
+  if(!D.stock_detail){
+    document.getElementById('rawMaterialContent').innerHTML='<div style="padding:16px;color:var(--muted)">Немає даних</div>';
+    return;
+  }
+  const rawMat=D.stock_detail.categories&&D.stock_detail.categories['Сировина']?D.stock_detail.categories['Сировина']:{value:0,items:0};
+  const last12Prod=D.production?D.production.slice(-12):[];
+  const avgMonthlyProd=last12Prod.length>0?last12Prod.reduce((s,r)=>s+r.qty,0)/last12Prod.length:0;
+  const daysOfSupply=avgMonthlyProd>0&&rawMat.value>0?Math.round((rawMat.value/(avgMonthlyProd*10))*30):0;
+
+  const html=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:12px 0">
+      <div class="kpi cy">
+        <div class="kpi-lbl">Вартість сировини</div>
+        <div class="kpi-val">${fmtN(rawMat.value)}<span class="kpi-unit">₴</span></div>
+      </div>
+      <div class="kpi cy">
+        <div class="kpi-lbl">Кількість позицій</div>
+        <div class="kpi-val">${rawMat.items||0}<span class="kpi-unit">шт</span></div>
+      </div>
+      <div class="kpi" style="grid-column:1/-1">
+        <div class="kpi-lbl">Орієнтовно днів виробництва</div>
+        <div class="kpi-val">${daysOfSupply}<span class="kpi-unit">днів</span></div>
+      </div>
+    </div>`;
+  document.getElementById('rawMaterialContent').innerHTML=html;
+}
+
+// ── TAB 5: PRODUCTION FUNCTIONS ────────────────────────────
+function buildDriedKpis(){
+  const cont=document.getElementById('driedKpis');
+  if(!cont) return;
+  const dm=D.dried_monthly;
+  if(!dm||dm.length===0){
+    cont.innerHTML=`
+      <div class="kpi" style="grid-column:1/-1;background:#FFF8E7;border:1.5px dashed #F5C518">
+        <div class="kpi-lbl" style="font-size:13px;color:#666">⏳ Дані виробництва ще не завантажено</div>
+        <div style="margin-top:8px;font-size:12px;color:#888;line-height:1.6">
+          Запустіть <code style="background:#f0f0e8;padding:2px 6px;border-radius:4px">python moysklad_sync.py</code>
+          — після синхронізації тут з'явиться динаміка виробництва сушеного сиру (кг) по місяцях з 2023 року.
+        </div>
+      </div>`;
+    return;
+  }
+  const curr=dm[dm.length-1];
+  const prev=dm.length>1?dm[dm.length-2]:{total_kg:0};
+  const last6=dm.slice(-6);
+  const avg6=Math.round(last6.reduce((s,r)=>s+r.total_kg,0)/last6.length);
+  const ytd=dm.filter(r=>r.ym.startsWith(curr.ym.slice(0,4))).reduce((s,r)=>s+r.total_kg,0);
+  const prevYear=String(Number(curr.ym.slice(0,4))-1);
+  const prevYtd=dm.filter(r=>r.ym.startsWith(prevYear)&&r.ym.slice(5)<=curr.ym.slice(5)).reduce((s,r)=>s+r.total_kg,0);
+  const momPct=deltaPct(curr.total_kg,prev.total_kg);
+  const yoyPct=deltaPct(ytd,prevYtd);
+  const maxMonth=dm.reduce((mx,r)=>r.total_kg>mx.total_kg?r:mx,dm[0]);
+
+  cont.innerHTML=`
+    <div class="kpi cy">
+      <div class="kpi-lbl">Поточний місяць (${curr.ym})</div>
+      <div class="kpi-val">${fmtN(Math.round(curr.total_kg))}<span class="kpi-unit"> кг</span></div>
+      <div class="kpi-foot">${trendPill(momPct,'%')} vs попер. місяць</div>
+    </div>
+    <div class="kpi cg">
+      <div class="kpi-lbl">YTD ${curr.ym.slice(0,4)}</div>
+      <div class="kpi-val">${fmtN(Math.round(ytd))}<span class="kpi-unit"> кг</span></div>
+      <div class="kpi-foot">${trendPill(yoyPct,'%')} vs ${prevYear} YTD</div>
+    </div>
+    <div class="kpi cy">
+      <div class="kpi-lbl">Середня (6 міс)</div>
+      <div class="kpi-val">${fmtN(avg6)}<span class="kpi-unit"> кг/міс</span></div>
+      <div class="kpi-foot"><span class="kpi-sub">${prev.total_kg?Math.round(prev.total_kg):0} кг попер.</span></div>
+    </div>
+    <div class="kpi cb">
+      <div class="kpi-lbl">Рекорд</div>
+      <div class="kpi-val">${fmtN(Math.round(maxMonth.total_kg))}<span class="kpi-unit"> кг</span></div>
+      <div class="kpi-foot"><span class="kpi-sub">${maxMonth.ym}</span></div>
+    </div>`;
+}
+
+function buildDriedVolumeChart(){
+  const el=document.getElementById('driedVolumeChart');
+  if(!el) return;
+  const dm=D.dried_monthly;
+  if(!dm||dm.length===0){el.parentElement.innerHTML='<div style="padding:16px;color:var(--muted)">Немає даних</div>';return;}
+
+  mkChart('driedVolumeChart',{
+    type:'bar',
+    data:{
+      labels:dm.map(r=>r.ym.slice(2)),
+      datasets:[{
+        label:'Сушений сир (кг)',
+        data:dm.map(r=>Math.round(r.total_kg)),
+        backgroundColor:Y,borderRadius:5
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>`${fmtN(ctx.raw)} кг`}}},
+      scales:{
+        x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:18,font:{size:10}}},
+        y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)+' кг',font:{size:10}}}
+      }
+    }
+  });
+}
+
+function buildDriedMomChart(){
+  const el=document.getElementById('driedMomChart');
+  if(!el) return;
+  const dm=D.dried_monthly;
+  if(!dm||dm.length<2){el.parentElement.innerHTML='<div style="padding:16px;color:var(--muted)">Недостатньо даних</div>';return;}
+
+  const momData=dm.map((r,i)=>{
+    if(i===0) return 0;
+    const prev=dm[i-1].total_kg;
+    return prev?Math.round((r.total_kg-prev)/prev*100):0;
+  });
+
+  mkChart('driedMomChart',{
+    type:'bar',
+    data:{
+      labels:dm.map(r=>r.ym.slice(2)),
+      datasets:[{
+        label:'MoM зміна, %',
+        data:momData,
+        backgroundColor:momData.map(v=>v>=0?'rgba(141,198,63,.7)':'rgba(232,64,64,.7)'),
+        borderRadius:4
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw>0?'+':''}${ctx.raw}% vs попередній місяць`}}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:10}}},
+        y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>v+'%',font:{size:10}}}
+      }
+    }
+  });
+}
+
+function buildDriedByProductChart(){
+  const el=document.getElementById('driedByProductChart');
+  if(!el) return;
+  const dm=D.dried_monthly;
+  if(!dm||dm.length===0){el.parentElement.innerHTML='<div style="padding:16px;color:var(--muted)">Немає даних</div>';return;}
+
+  // Збираємо всі продукти
+  const prodSet=new Set();
+  dm.forEach(m=>(m.products||[]).forEach(p=>prodSet.add(p.name)));
+  const products=[...prodSet];
+  const colors=['#F5C518','#8DC63F','#3B82F6','#EF4444','#A855F7','#F97316','#06B6D4','#EC4899','#84CC16','#6366F1'];
+
+  const datasets=products.map((pName,i)=>({
+    label:pName.replace(/Сушен(ий|ый) (Сир|сыр) SnEco /i,'').replace(/"/g,''),
+    data:dm.map(m=>{
+      const found=(m.products||[]).find(p=>p.name===pName);
+      return found?Math.round(found.kg):0;
+    }),
+    backgroundColor:colors[i%colors.length]+'BB',
+    borderRadius:2
+  }));
+
+  mkChart('driedByProductChart',{
+    type:'bar',
+    data:{labels:dm.map(r=>r.ym.slice(2)),datasets:datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:10},boxWidth:8},position:'top'},
+        tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmtN(ctx.raw)} кг`}}},
+      scales:{
+        x:{stacked:true,grid:{display:false},ticks:{maxRotation:45,font:{size:10}}},
+        y:{stacked:true,grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)+' кг',font:{size:10}}}
+      }
+    }
+  });
+}
+
+function buildDriedProductTable(){
+  const body=document.getElementById('driedProductBody');
+  const header=document.getElementById('driedProductHeader');
+  if(!body||!header) return;
+  const data=D.dried_by_product||[];
+  if(data.length===0){
+    header.textContent='Немає даних';
+    body.innerHTML='<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--muted)">Запустіть moysklad_sync.py</td></tr>';
+    return;
+  }
+  const total=data.reduce((s,r)=>s+r.total_kg,0);
+  header.textContent=`Загальне виробництво по продуктах (${fmtN(Math.round(total))} кг)`;
+  const rows=data.map((p,i)=>{
+    const pct=(p.total_kg/total*100).toFixed(1);
+    return `<tr><td class="rank">${i+1}</td><td style="word-break:break-word">${p.name}</td><td style="text-align:right">${fmtN(Math.round(p.total_kg))}</td><td style="text-align:right">${pct}%</td></tr>`;
+  }).join('');
+  body.innerHTML=rows;
+}
+
+function buildSupplyVsProd(){
+  if(!D.supply_monthly||!D.production||D.supply_monthly.length===0||D.production.length===0){
+    document.getElementById('supplyVsProdChart').parentElement.parentElement.style.display='none';
+    return;
+  }
+  // Порівнюємо кількість операцій: надходження (supply) vs виробничих операцій (processing)
+  const last12Sup=D.supply_monthly.slice(-12);
+  const last12Prod=D.production.slice(-12);
+  // Align by ym
+  const allYM=[...new Set([...last12Sup.map(r=>r.ym),...last12Prod.map(r=>r.ym)])].sort().slice(-12);
+  const supMap=Object.fromEntries(last12Sup.map(r=>[r.ym,r]));
+  const prodMap=Object.fromEntries(last12Prod.map(r=>[r.ym,r]));
+
+  mkChart('supplyVsProdChart',{
+    type:'bar',
+    data:{
+      labels:allYM.map(y=>y.slice(2)),
+      datasets:[
+        {label:'Надходження (операцій)',data:allYM.map(y=>(supMap[y]||{}).count||0),backgroundColor:B,borderRadius:5},
+        {label:'Виробництво (операцій)',data:allYM.map(y=>(prodMap[y]||{}).batches||0),backgroundColor:Y,borderRadius:5}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmtN(ctx.raw)}`}}},
+      scales:{
+        x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:12,font:{size:10}}},
+        y:{grid:{color:'#F0F0E8'},ticks:{font:{size:10}}}
+      }
+    }
+  });
+}
+
+function buildTechcards(){
+  if(!D.techcards||D.techcards.length===0){
+    document.getElementById('techcardBody').innerHTML='<tr><td colspan="2" style="text-align:center;padding:16px;color:var(--muted)">Немає даних</td></tr>';
+    document.getElementById('techcardHeader').textContent='Список техкарт у системі (0 позицій)';
+    return;
+  }
+  document.getElementById('techcardHeader').textContent=`Список техкарт у системі (${D.techcards.length} позицій)`;
+  const rows=D.techcards.map((tc,i)=>`<tr><td>${i+1}</td><td style="word-break:break-word">${tc.name||'—'}</td></tr>`).join('');
+  document.getElementById('techcardBody').innerHTML=rows;
+}
+
+// ── INIT ────────────────────────────────────────────────────
+// ── OVERVIEW: MARGIN CHART ───────────────────────────────────
+function buildOverviewMargin(){
+  if(!D.margin_trend||!D.margin_trend.length) return;
+  const data=D.margin_trend;
+  const lbl=data.map(r=>r.ym.slice(2));
+  const revVals=data.map(r=>Math.round((r.revenue||0)/1000));
+  // Маржа показується тільки де є собівартість (profit > 0 або cogs > 0)
+  const marginVals=data.map(r=>(r.cogs>0)?r.margin_pct:null);   // v2.78.82: без COGS маржа невідома, не 100%
+  const hasAnyMargin=marginVals.some(v=>v!==null);
+  const datasets=[
+    {label:'Виручка (тис.₴)',data:revVals,backgroundColor:YF,borderColor:Y,borderWidth:1.5,borderRadius:4,yAxisID:'y',order:2}
+  ];
+  if(hasAnyMargin){
+    datasets.push({label:'Маржа %',data:marginVals,borderColor:G,backgroundColor:'transparent',borderWidth:2.5,
+      tension:.4,type:'line',yAxisID:'y1',pointRadius:marginVals.map(v=>v!==null?4:0),
+      pointBackgroundColor:G,pointHoverRadius:6,order:1,spanGaps:false});
+  }
+  mkChart('overviewMarginChart',{
+    type:'bar',
+    data:{labels:lbl,datasets:datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},
+        tooltip:{callbacks:{label:ctx=>{
+          if(ctx.raw===null) return null;
+          if(ctx.dataset.yAxisID==='y1') return ` Маржа: ${ctx.raw.toFixed(1)}%`;
+          return ` Виручка: ${fmtN(ctx.raw)} тис. ₴`;}}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20,font:{size:10}}},
+        y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)+' тис',font:{size:10}}},
+        y1:{type:'linear',position:'right',grid:{display:false},
+          ticks:{callback:v=>v.toFixed(0)+'%',font:{size:10}},
+          display:hasAnyMargin}
+      }
+    }
+  });
+}
+
+// ── OVERVIEW: AR CONTENT ──────────────────────────────────────
+function buildOverviewAR(){
+  const cont=document.getElementById('overviewArContent');
+  if(!cont) return;
+  const arTotal=D.ar_current||0;
+  const dsoDays=D.dso_days||0;
+  const lastMonth=D.monthly.length>0?D.monthly[D.monthly.length-1]:null;
+  const ebitdaEst=lastMonth?(lastMonth.income-lastMonth.expenses):0;
+
+  if(D.ar_monthly&&D.ar_monthly.length){
+    const arData=D.ar_monthly.slice(-6);
+    const arChartLabels=arData.map(r=>r.ym);
+    const arChartVals=arData.map(r=>Math.round((r.ar||0)/1000));
+    cont.innerHTML=`
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">
+        <div style="padding:12px;background:#F9F9F5;border-radius:10px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Всього AR</div>
+          <div style="font-size:18px;font-weight:700">${fmtK(Math.round(arTotal/1000))} тис.</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">₴</div>
+        </div>
+        <div style="padding:12px;background:#F9F9F5;border-radius:10px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">DSO (днів)</div>
+          <div style="font-size:18px;font-weight:700">${dsoDays}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">Дні на оплату</div>
+        </div>
+        <div style="padding:12px;background:#F9F9F5;border-radius:10px;text-align:center">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">EBITDA (місяц.)</div>
+          <div style="font-size:18px;font-weight:700;color:${ebitdaEst>=0?'var(--green)':'var(--red)'}">${fmtK(Math.round(ebitdaEst/1000))}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">тис. ₴</div>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;font-size:12px;color:var(--muted);margin-bottom:8px">Тренд AR (останні 6 місяців)</div>
+      <div style="height:120px;position:relative"><canvas id="overviewArTrendChart"></canvas></div>`;
+
+    setTimeout(()=>{
+      mkChart('overviewArTrendChart',{
+        type:'bar',
+        data:{labels:arChartLabels,datasets:[{label:'AR',data:arChartVals,backgroundColor:BF,borderColor:B,borderWidth:1.5,borderRadius:3}]},
+        options:{
+          responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+          plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` AR: ${fmtK(ctx.raw)} тис. ₴`}}},
+          scales:{x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}
+        }
+      });
+    },50);
+  } else {
+    cont.innerHTML=`<div style="padding:12px;text-align:center;color:var(--muted)">Дані про AR недоступні</div>`;
+  }
+}
+
+// ── FUNNEL CHART ──────────────────────────────────────────────
+function buildFunnel(){
+  if(!D.funnel_monthly||!D.funnel_monthly.length) return;
+  const data=filterByPeriod(D.funnel_monthly)||D.funnel_monthly.slice(-12);
+  const lbl=data.map(r=>r.ym);
+  const orderedVals=data.map(r=>Math.round((r.ordered||0)/1000));
+  const shippedVals=data.map(r=>Math.round((r.shipped||0)/1000));
+  const paidVals=data.map(r=>Math.round((r.paid||0)/1000));
+
+  mkChart('funnelChart',{
+    type:'bar',
+    data:{
+      labels:lbl,
+      datasets:[
+        {label:'Замовлено',data:orderedVals,backgroundColor:'rgba(59,130,246,.7)',borderRadius:3,grouped:true},
+        {label:'Відвантажено',data:shippedVals,backgroundColor:GF,borderColor:G,borderWidth:1.5,borderRadius:3,grouped:true},
+        {label:'Оплачено',data:paidVals,backgroundColor:YF,borderColor:Y,borderWidth:1.5,borderRadius:3,grouped:true}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. ₴`}}},
+      scales:{x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}
+    }
+  });
+}
+
+// Helper to filter array by period
+function filterByPeriod(arr){
+  if(!arr||!Array.isArray(arr)) return null;
+  return arr.filter(r=>{
+    const ym=r.ym||'';
+    const[y,m]=ym.split('-').map(Number);
+    if(filters.year!=='all'&&y!==parseInt(filters.year)) return false;
+    if(filters.q!=='all'){
+      const qn='Q'+Math.ceil(m/3);
+      if(qn!==filters.q) return false;
+    }
+    if(filters.month!=='all'&&m!==parseInt(filters.month)) return false;
+    return true;
+  });
+}
+
+// ── GEO CHART ──────────────────────────────────────────────────
+function buildGeoChart(){
+  if(!D.geo_split||!Object.keys(D.geo_split).length) return;
+  const year=filters.year!=='all'?filters.year:'2026';
+  const yearData=D.geo_split[year]||{};
+  if(!Object.keys(yearData).length) return;
+
+  const labels=Object.keys(yearData);
+  const data=Object.values(yearData);
+  const colors={
+    'Україна':Y,'Швеція':G,'Словаччина':B,'Німеччина':'#8B5CF6','Польща':'#EC4899'
+  };
+  const bgColors=labels.map(l=>colors[l]||'#CCCCCC');
+
+  document.getElementById('geoSub').textContent=year;
+
+  mkChart('geoChart',{
+    type:'doughnut',
+    data:{labels,datasets:[{data,backgroundColor:bgColors,borderColor:'#fff',borderWidth:2}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11},padding:12}},tooltip:{callbacks:{label:ctx=>{const total=ctx.dataset.data.reduce((a,b)=>a+b,0);const pct=((ctx.raw/total)*100).toFixed(1);return` ${ctx.label}: ${fmtN(ctx.raw)} (${pct}%)`}}}}
+    }
+  });
+}
+
+// ── CHANNEL CHART ──────────────────────────────────────────────
+function buildChannelChart(){
+  if(!D.channel_split||!Object.keys(D.channel_split).length) return;
+  const year=filters.year!=='all'?filters.year:'2026';
+  const yearData=D.channel_split[year]||{};
+  if(!Object.keys(yearData).length) return;
+
+  const labels=Object.keys(yearData);
+  const data=Object.values(yearData);
+  const colors={
+    'Онлайн':Y,'B2B':G,'HoReCa':B,'Ритейл':'#8B5CF6','Роздріб':'#AAAAAA','Інше':'#DDDDDD'
+  };
+  const bgColors=labels.map(l=>colors[l]||'#CCCCCC');
+
+  document.getElementById('channelSub').textContent=year;
+
+  mkChart('channelChart',{
+    type:'doughnut',
+    data:{labels,datasets:[{data,backgroundColor:bgColors,borderColor:'#fff',borderWidth:2}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11},padding:12}},tooltip:{callbacks:{label:ctx=>{const total=ctx.dataset.data.reduce((a,b)=>a+b,0);const pct=((ctx.raw/total)*100).toFixed(1);return` ${ctx.label}: ${fmtN(ctx.raw)} (${pct}%)`}}}}
+    }
+  });
+}
+
+// ── COHORT CHART ──────────────────────────────────────────────
+function buildCohort(){
+  if(!D.client_cohort||!D.client_cohort.length) return;
+  const data=D.client_cohort.slice(-12);
+  const lbl=data.map(r=>r.ym);
+  const newVals=data.map(r=>r.new||0);
+  const returningVals=data.map(r=>r.returning||0);
+
+  mkChart('cohortChart',{
+    type:'bar',
+    data:{
+      labels:lbl,
+      datasets:[
+        {label:'Повторні',data:returningVals,backgroundColor:GF,borderColor:G,borderWidth:1.5,borderRadius:3,stack:'a'},
+        {label:'Нові',data:newVals,backgroundColor:YF,borderColor:Y,borderWidth:1.5,borderRadius:3,stack:'a'}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtN(ctx.raw)}`}}},
+      scales:{x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20}},y:{stacked:true,grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtN(v)}}}
+    }
+  });
+}
+
+// ── SLEEPING CLIENTS TABLE ────────────────────────────────────
+function buildSleeping(){
+  const tbody=document.getElementById('sleepingBody');
+  if(!tbody) return;
+  if(!D.sleeping_clients||!D.sleeping_clients.length){
+    tbody.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">Нема сплячих клієнтів</td></tr>';
+    return;
+  }
+  const rows=D.sleeping_clients.slice(0,50).map((c,i)=>`
+    <tr>
+      <td style="text-align:center;color:var(--muted)">${i+1}</td>
+      <td><strong>${c.name||'—'}</strong></td>
+      <td style="text-align:right">${fmtN(c.revenue||0)}</td>
+    </tr>`).join('');
+  tbody.innerHTML=rows;
+}
+
+// Sync filter button visual state to match initial filters (current year + month)
+['year','q','month'].forEach(type=>{
+  document.querySelectorAll(`.filterbar .fbtn[onclick*="setFilter('${type}'"]`).forEach(b=>{
+    const m=b.getAttribute('onclick').match(/setFilter\('[\w]+','([^']+)'/);
+    if(m) b.classList.toggle('on', m[1]===filters[type]);
+  });
+});
+// Tab 1 is active by default (DOM-only sections)
+buildFilteredKpis();
+buildAlerts();
+buildPeriodCompare();
+buildAnnualKpis();
+syncMetricControls();
+
+// === Action Items builder (v2.59 MIN) =====================================
+// Renders 4 blocks in tab-6: revival list · AR overdue · funnel · concentration.
+// All data comes from D (embedded JSON refreshed by moysklad_sync.py).
+let actionItemsChart = null, funnelChart2Inst = null;
+function buildActionItems(){
+  const nf = n => Number(n||0).toLocaleString('uk-UA');
+
+  // === 1. Revival list ===
+  const sleeping = (D.sleeping_clients || []).slice(0, 20);
+  document.getElementById('revivalCount').textContent = sleeping.length ? `· ${sleeping.length} клієнтів` : '· немає даних';
+  const sleepingTop20Sum = sleeping.reduce((a,x)=>a+(x.revenue||0), 0);
+  document.getElementById('revivalBody').innerHTML = sleeping.length
+    ? sleeping.map((c,i) => `
+        <tr>
+          <td class="rank">${i+1}</td>
+          <td>${c.name||''}</td>
+          <td style="text-align:right;font-weight:600">${nf(c.revenue)} ₴</td>
+          <td style="text-align:right;color:var(--muted)">${sleepingTop20Sum ? Math.round(c.revenue/sleepingTop20Sum*100) : 0}%</td>
+        </tr>`).join('')
+    : `<tr><td colspan="4" style="padding:24px;text-align:center;color:var(--muted)">Жодного «сплячого» клієнта — усі активні цього місяця 🎉</td></tr>`;
+
+  // === 2. Overdue AR ===
+  document.getElementById('arTotal').textContent = nf(D.ar_current || 0) + ' ₴';
+  document.getElementById('dsoDays').textContent = (D.dso_days || 0) + ' дн';
+  const arMonthly = D.ar_monthly || [];
+  const arAvg = arMonthly.length ? Math.round(arMonthly.reduce((a,x)=>a+(x.ar||x.amount||0), 0) / arMonthly.length) : 0;
+  document.getElementById('arAvgMonth').textContent = nf(arAvg) + ' ₴';
+
+  // AR chart
+  const arCtx = document.getElementById('arChart');
+  if (arCtx && arMonthly.length) {
+    if (actionItemsChart) actionItemsChart.destroy();
+    actionItemsChart = new Chart(arCtx, {
+      type: 'bar',
+      data: {
+        labels: arMonthly.map(x => x.ym || x.month),
+        datasets: [{
+          label: 'Дебіторка, ₴',
+          data: arMonthly.map(x => x.ar || x.amount || 0),
+          backgroundColor: 'rgba(232,64,64,.7)',
+          borderColor: '#E84040',
+          borderWidth: 1,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { ticks: { callback: v => (v/1000).toFixed(0) + 'K' } }
+        }
+      }
+    });
+  }
+
+  // === 3. Funnel chart (orders → shipments → payments) ===
+  const fm = (D.funnel_monthly || []).slice(-12);
+  const funnelCtx = document.getElementById('funnelChart2');
+  if (funnelCtx && fm.length) {
+    if (funnelChart2Inst) funnelChart2Inst.destroy();
+    funnelChart2Inst = new Chart(funnelCtx, {
+      type: 'line',
+      data: {
+        labels: fm.map(x => x.ym),
+        datasets: [
+          { label: 'Замовлення', data: fm.map(x => x.orders||0), borderColor:'#3B82F6', backgroundColor:'rgba(59,130,246,.1)', tension: 0.3 },
+          { label: 'Відвантаження', data: fm.map(x => x.shipments||x.shipped||0), borderColor:'#8DC63F', backgroundColor:'rgba(141,198,63,.1)', tension: 0.3 },
+          { label: 'Оплати', data: fm.map(x => x.payments||x.paid||0), borderColor:'#FCC01B', backgroundColor:'rgba(252,192,27,.1)', tension: 0.3 },
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+          y: { ticks: { callback: v => (v/1000).toFixed(0) + 'K' } }
+        }
+      }
+    });
+  } else if (funnelCtx) {
+    funnelCtx.parentElement.innerHTML = '<div class="empty-state"><div class="es-icon">📊</div><div class="es-title">Funnel дані недоступні</div><div class="es-sub">Перевір наступний sync</div></div>';
+  }
+
+  // === 4. Concentration ===
+  const tc = D.top_clients || [];
+  // top_clients може бути об'єкт {year: [...]} або array
+  let allClients = [];
+  if (Array.isArray(tc)) {
+    allClients = tc;
+  } else if (typeof tc === 'object') {
+    // Aggregate across years
+    const agg = {};
+    Object.values(tc).forEach(arr => (arr||[]).forEach(c => {
+      const n = c.name || c.client || '';
+      agg[n] = (agg[n]||0) + (c.revenue || c.sum || 0);
+    }));
+    allClients = Object.entries(agg).sort((a,b) => b[1]-a[1]).map(([name,revenue]) => ({name, revenue}));
+  }
+  const totalRev = allClients.reduce((a,c) => a + (c.revenue||0), 0);
+  const top10 = allClients.slice(0, 10).reduce((a,c) => a + (c.revenue||0), 0);
+  const top20 = allClients.slice(0, 20).reduce((a,c) => a + (c.revenue||0), 0);
+  const top10pct = totalRev ? Math.round(top10/totalRev*100) : 0;
+  const top20pct = totalRev ? Math.round(top20/totalRev*100) : 0;
+  document.getElementById('concTop10').textContent = top10pct + '%';
+  document.getElementById('concTop20').textContent = top20pct + '%';
+
+  let risk = '🟢 Низький';
+  if (top10pct > 70) risk = '🔴 Високий';
+  else if (top10pct > 55) risk = '🟡 Середній';
+  document.getElementById('concRisk').textContent = risk;
+
+  let cum = 0;
+  document.getElementById('concBody').innerHTML = allClients.slice(0, 20).length
+    ? allClients.slice(0, 20).map((c,i) => {
+        cum += c.revenue || 0;
+        const pct = totalRev ? (c.revenue/totalRev*100).toFixed(1) : '0';
+        const cumPct = totalRev ? (cum/totalRev*100).toFixed(1) : '0';
+        return `
+          <tr>
+            <td class="rank">${i+1}</td>
+            <td>${c.name||''}</td>
+            <td style="text-align:right;font-weight:600">${nf(Math.round(c.revenue||0))} ₴</td>
+            <td style="text-align:right">${pct}%</td>
+            <td style="text-align:right;color:var(--muted)">${cumPct}%</td>
+          </tr>`;
+      }).join('')
+    : `<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">Top clients дані недоступні</td></tr>`;
+}
+
+// Show tab 1 (triggers full init for tab 1 content, others load on click)
+showTab(1);
+
+// stale-data warning removed v2.78.74 — Sales dashboard now fetches live data.json
+
+// === Real last-sync badge (v2.56) — fetches /api/dashboard/last-sync ===
+(async function(){
+  const statusEl = document.getElementById('syncStatus');
+  const updateEl = document.getElementById('lastUpdate');
+  try {
+    const r = await fetch('https://sneco-auth.vg-ab6.workers.dev/api/dashboard/last-sync', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    const j = await r.json();
+    const items = j.items || [];
+    // Find latest successful sync
+    const ok = items.find(x => x.status === 'success');
+    const latest = items[0];
+    if (!latest) {
+      statusEl.textContent = '⚠ Жодного sync ще не було';
+      statusEl.className = 'badge badge-gray';
+      updateEl.textContent = '—';
+      return;
+    }
+    // Convert to ms (Worker stores Unix seconds)
+    const ts = (ok || latest).finished_at;
+    const d = new Date((ts ? ts*1000 : Date.now()));
+    const fmt = d.toLocaleString('uk-UA', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    const ageH = Math.round((Date.now() - d.getTime()) / 36e5);
+    const ageStr = ageH < 1 ? 'щойно' : ageH < 24 ? `${ageH} год тому` : `${Math.round(ageH/24)} дн. тому`;
+
+    if (ok && (Date.now() - d.getTime()) < 36*36e5) {
+      // Success and < 36h ago → green
+      statusEl.textContent = `✓ Sync: ${fmt}`;
+      statusEl.className = 'badge badge-green';
+    } else if (latest.status === 'failed') {
+      statusEl.textContent = `✗ Останній sync FAIL · ${fmt}`;
+      statusEl.style.background = 'rgba(220,38,38,0.2)';
+      statusEl.style.color = '#fca5a5';
+      statusEl.style.borderColor = 'rgba(220,38,38,0.4)';
+    } else {
+      statusEl.textContent = `⚠ Останній sync: ${fmt}`;
+      statusEl.style.background = 'rgba(252,192,27,0.2)';
+      statusEl.style.color = '#FCC01B';
+    }
+    updateEl.textContent = ageStr;
+  } catch(e) {
+    statusEl.textContent = '⚠ Не вдалося отримати статус';
+    statusEl.className = 'badge badge-gray';
+    updateEl.textContent = new Date().toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric'});
+  }
+})();
+</script>
+</body>
+</html>
