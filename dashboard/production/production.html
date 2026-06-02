@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>snEco — Production Dashboard</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --y:#FCC01B;--g:#8DC63F;--d:#1E1E1E;--bg:#F4F4EF;--card:#fff;
-  --muted:#6b6b6b;--border:#E5E5DC;--red:#dc2626;--blue:#3B82F6;
-  --yf:rgba(252,192,27,.13);--gf:rgba(141,198,63,.12);--rf:rgba(232,64,64,.10);
+  --y:#FEBF27;--g:#96C11F;--d:#1E1E1E;--bg:#F4F4EF;--card:#fff;
+  --muted:#8a8a8a;--border:#E5E5DC;--red:#E84040;--blue:#3B82F6;
+  --yf:rgba(254,191,39,.13);--gf:rgba(150,193,31,.12);--rf:rgba(232,64,64,.10);
 }
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--d);font-size:14px;min-height:100vh}
 
@@ -28,7 +28,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .nav-menu{display:flex;align-items:center;gap:2px;margin-left:18px;padding-left:18px;border-left:1px solid rgba(255,255,255,.12)}
 .nav-link{color:rgba(255,255,255,.65);text-decoration:none;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:7px;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .nav-link:hover{background:rgba(255,255,255,.08);color:#fff}
-.nav-link.active{background:rgba(252,192,27,.18);color:#FCC01B}
+.nav-link.active{background:rgba(254,191,39,.18);color:#FEBF27}
 .nav-toggle{display:none;background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:6px;margin-left:8px}
 @media(max-width:1280px){
   .nav-menu{position:fixed;top:56px;left:0;right:0;background:#1E1E1E;flex-direction:column;align-items:stretch;padding:8px 16px;gap:0;margin:0;border-left:none;border-bottom:1px solid rgba(255,255,255,.1);transform:translateY(-110%);transition:transform .25s;z-index:180;box-shadow:0 6px 20px rgba(0,0,0,.4)}
@@ -39,7 +39,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .badge{padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:600;white-space:nowrap}
 @media(max-width:900px){.badge{padding:2px 7px;font-size:10px}#lastBootBadge{display:none}}
 @media(max-width:520px){#lastUpdate{display:none}}
-.badge-green{background:rgba(141,198,63,.2);color:var(--g);border:1px solid rgba(141,198,63,.3)}
+.badge-green{background:rgba(150,193,31,.2);color:var(--g);border:1px solid rgba(150,193,31,.3)}
 .badge-gray{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.1)}
 
 /* ─── TAB NAV ─── */
@@ -116,7 +116,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .kpi-sub{font-size:11px;color:var(--muted)}
 .kpi.dark .kpi-sub{color:rgba(255,255,255,.3)}
 .pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;gap:2px}
-.pill-up{background:rgba(141,198,63,.12);color:#5a8a00}
+.pill-up{background:rgba(150,193,31,.12);color:#5a8a00}
 .pill-dn{background:rgba(232,64,64,.1);color:var(--red)}
 .pill-neu{background:var(--yf);color:#996600}
 
@@ -160,7 +160,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .mtbtn.on-b{color:var(--blue);border-color:var(--blue);background:rgba(59,130,246,.08)}
 
 /* ─── ALERT ─── */
-.alert{background:rgba(252,192,27,.08);border:1px solid rgba(252,192,27,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#806000;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.alert{background:rgba(254,191,39,.08);border:1px solid rgba(254,191,39,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#806000;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .alerts{display:grid;grid-template-columns:1.2fr .9fr .9fr;gap:10px}
 .alert-soft{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px}
 .alert-soft b{color:var(--d)}
@@ -187,12 +187,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .chart-h600{position:relative;height:600px}
 .abc-badge{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:700;font-size:12px}
 .abc-a{background:rgba(232,64,64,.13);color:#E84040}
-.abc-b{background:rgba(252,192,27,.18);color:#c48a00}
-.abc-c{background:rgba(141,198,63,.15);color:#5a8a00}
+.abc-b{background:rgba(254,191,39,.18);color:#c48a00}
+.abc-c{background:rgba(150,193,31,.15);color:#5a8a00}
 .cat-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
-.cat-gp{background:rgba(141,198,63,.15);color:#4a7000}
+.cat-gp{background:rgba(150,193,31,.15);color:#4a7000}
 .cat-sr{background:rgba(59,130,246,.12);color:#1d5fa6}
-.cat-up{background:rgba(252,192,27,.18);color:#9a6a00}
+.cat-up{background:rgba(254,191,39,.18);color:#9a6a00}
 .cat-in{background:rgba(138,138,138,.12);color:#555}
 .chart-h360{position:relative;height:360px}
 
@@ -209,53 +209,28 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 #dashauth-overlay{position:fixed;inset:0;background:#1E1E1E;z-index:9999;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 #dashauth-overlay.is-hidden{display:none}
 .dashauth-card{background:#fff;width:100%;max-width:440px;border-radius:14px;padding:36px 30px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.dashauth-logo{font-size:24px;font-weight:900;color:#FCC01B;margin-bottom:6px;letter-spacing:-0.5px;text-align:center}
+.dashauth-logo{font-size:24px;font-weight:900;color:#FEBF27;margin-bottom:6px;letter-spacing:-0.5px;text-align:center}
 .dashauth-sub{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#888;text-align:center;margin-bottom:24px}
 .dashauth-icon{font-size:36px;text-align:center;margin-bottom:16px}
 .dashauth-h1{font-size:18px;font-weight:800;text-align:center;color:#1E1E1E;margin-bottom:6px}
 .dashauth-desc{font-size:13px;color:#666;text-align:center;line-height:1.55;margin-bottom:20px}
 .dashauth-input{width:100%;padding:12px 14px;border:2px solid #E5E5DC;border-radius:8px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s}
-.dashauth-input:focus{border-color:#FCC01B}
+.dashauth-input:focus{border-color:#FEBF27}
 .dashauth-input.code{font-family:'SF Mono',Menlo,Consolas,monospace;letter-spacing:.4em;text-align:center;font-size:18px}
 .dashauth-btn{width:100%;padding:13px;background:#1E1E1E;color:#fff;border:0;border-radius:8px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;margin-top:14px;font-family:inherit;transition:background .15s}
 .dashauth-btn:hover{background:#000}
 .dashauth-btn:disabled{opacity:.5;cursor:not-allowed}
 .dashauth-msg{font-size:12.5px;line-height:1.5;margin-top:12px;text-align:center;min-height:18px}
 .dashauth-msg.is-error{color:#DC2626}
-.dashauth-msg a{color:#FCC01B;font-weight:600;text-decoration:underline}
+.dashauth-msg a{color:#FEBF27;font-weight:600;text-decoration:underline}
 .dashauth-back{display:block;text-align:center;margin-top:18px;font-size:12px;color:#888;text-decoration:none}
-.dashauth-back:hover{color:#FCC01B}
+.dashauth-back:hover{color:#FEBF27}
 /* v2.77.1: top:115px — нижче tab nav */
-.dashauth-session{position:fixed;top:115px;right:12px;z-index:10000;background:rgba(141,198,63,.18);color:#8DC63F;border:1px solid rgba(141,198,63,.35);padding:5px 12px;border-radius:14px;font-size:11px;font-family:-apple-system,sans-serif;font-weight:600;display:flex;align-items:center;gap:8px}
+.dashauth-session{position:fixed;top:115px;right:12px;z-index:10000;background:rgba(150,193,31,.18);color:#96C11F;border:1px solid rgba(150,193,31,.35);padding:5px 12px;border-radius:14px;font-size:11px;font-family:-apple-system,sans-serif;font-weight:600;display:flex;align-items:center;gap:8px}
 @media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center}}
-.dashauth-session button{background:none;border:0;color:#8DC63F;cursor:pointer;font-size:14px;padding:0;line-height:1}
+.dashauth-session button{background:none;border:0;color:#96C11F;cursor:pointer;font-size:14px;padding:0;line-height:1}
 body.dash-locked{overflow:hidden}
 </style>
-<script>
-// v2.78.91 UX: global 401 handler — JWT expired → friendly redirect screen
-(function(){
-  const _origFetch = window.fetch;
-  window.fetch = async function(...args) {
-    const r = await _origFetch.apply(this, args);
-    if (r.status === 401 && args[0] && typeof args[0] === 'string' && args[0].includes('sneco-auth')) {
-      // Show session expired overlay
-      // v2.78.116: ONLY show overlay коли native login form НЕ показано
-      // Native form має body.dash-locked + #dashauth-overlay visible
-      // Якщо вони уже showing — skip (native form handles login)
-      const _nativeLogin = document.body?.classList?.contains('dash-locked') ||
-                            document.getElementById('dashauth-overlay');
-      if (!_nativeLogin) {
-        window._snAuthBlock = 'production-dashboard';
-        if (window.snEco?.handle401) {
-          window.snEco.handle401('production-dashboard');
-        }
-      }
-    }
-    return r;
-  };
-})();
-</script>
-  <script src="../_shared/helpers.js"></script>
 </head>
 <body class="dash-locked">
 
@@ -270,9 +245,6 @@ body.dash-locked{overflow:hidden}
 </div>
 
 <script>
-
-// v2.78.88 SECURITY: XSS protection — escape user-controlled strings from MoySklad
-function escapeHtml(s){return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
 (function(){
   const WORKER = 'https://sneco-auth.vg-ab6.workers.dev';
   const BLOCK = 'production-dashboard';
@@ -556,39 +528,8 @@ const INLINE_D = {monthly:[],stock:[],stock_detail:{abc:[],critical:[],in_transi
 // v2.78.40 — Live data fetch (overrides inline stale fallback)
 let D = INLINE_D;
 window.D = D;
-// v2.78.83 UX polish: fetch state banner (loading/success/error)
-function showFetchBanner(text, type) {
-  let banner = document.getElementById('fetch-state-banner');
-  if (!type) { if (banner) banner.remove(); return; }
-  if (!banner) {
-    banner = document.createElement('div');
-    banner.id = 'fetch-state-banner';
-    banner.style.cssText = 'position:fixed;top:54px;left:0;right:0;z-index:50;padding:10px 18px;text-align:center;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.08);transition:all 0.3s';
-    document.body.appendChild(banner);
-  }
-  const styles = {
-    loading: 'background:rgba(252,192,27,0.95);color:#1E1E1E',
-    error:   'background:rgba(239,68,68,0.95);color:#fff',
-    empty:   'background:rgba(141,198,63,0.95);color:#1E1E1E'
-  };
-  banner.style.cssText += ';' + (styles[type] || styles.loading);
-  // v2.78.88 SECURITY: text comes from caller — escape якщо містить error messages (e.message може мати HTML)
-  banner.innerHTML = String(text || '').replace(/<script/gi, '&lt;script');
-}
-showFetchBanner('⏳ Завантажуємо актуальні дані…', 'loading');
-// P0-1 (10.08.2026): спершу JWT-захищений Worker-blob, fallback на публічний data.json (буде прибрано)
-(async function loadDashboardData(){
-  var _WK='https://sneco-auth.vg-ab6.workers.dev', _SK='snEco-jwt-production-dashboard';
-  try {
-    var s = JSON.parse(localStorage.getItem(_SK) || 'null');
-    if (s && s.token) {
-      var wr = await fetch(_WK + '/api/dashboard/blob', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.token}, body: JSON.stringify({name:'production'})});
-      if (wr.ok) return await wr.json();
-    }
-  } catch(e){}
-  try { var fr = await fetch('./data.json?v=' + Date.now()); if (fr.ok) return await fr.json(); } catch(e){}
-  return null;
-})()
+fetch('./data.json?v=' + Date.now())
+  .then(r => r.ok ? r.json() : null)
   .then(fresh => {
     if (fresh && fresh.generated) {
       D = fresh;
@@ -629,8 +570,8 @@ if(D.stock_detail){
   if(D.stock_detail.in_transit) D.stock_detail.in_transit = D.stock_detail.in_transit.filter(s=>!_stockEx(s));
 }
 
-const Y='#FCC01B',G='#8DC63F',R='#E84040',B='#3B82F6',DK='#1E1E1E';
-const YF='rgba(252,192,27,.13)',GF='rgba(141,198,63,.12)',RF='rgba(232,64,64,.10)',BF='rgba(59,130,246,.08)';
+const Y='#FEBF27',G='#96C11F',R='#E84040',B='#3B82F6',DK='#1E1E1E';
+const YF='rgba(254,191,39,.13)',GF='rgba(150,193,31,.12)',RF='rgba(232,64,64,.10)',BF='rgba(59,130,246,.08)';
 const MN=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
 
 Chart.defaults.font.family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
@@ -799,7 +740,7 @@ function mkChart(id,cfg){
 const baseOpts={
   responsive:true,maintainAspectRatio:false,
   interaction:{mode:'index',intersect:false},
-  plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. ₴`}}},
+  plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. грн`}}},
   scales:{
     x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20}},
     y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}
@@ -823,8 +764,8 @@ function buildCashflow(){
   const data=getFiltered();
   const lbl=data.map(r=>r.ym);
   const vals=data.map(r=>Math.round(r.net/1000));
-  const colors=vals.map(v=>v>=0?'rgba(141,198,63,.7)':'rgba(232,64,64,.65)');
-  mkChart('cashflowChart',{type:'bar',data:{labels:lbl,datasets:[{label:'Net Cash Flow',data:vals,backgroundColor:colors,borderRadius:3}]},options:{...JSON.parse(JSON.stringify(baseOpts)),plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` Cash Flow: ${fmtK(ctx.raw)} тис. ₴`}}}}});
+  const colors=vals.map(v=>v>=0?'rgba(150,193,31,.7)':'rgba(232,64,64,.65)');
+  mkChart('cashflowChart',{type:'bar',data:{labels:lbl,datasets:[{label:'Net Cash Flow',data:vals,backgroundColor:colors,borderRadius:3}]},options:{...JSON.parse(JSON.stringify(baseOpts)),plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` Cash Flow: ${fmtK(ctx.raw)} тис. грн`}}}}});
 }
 
 // ── RETURNS ────────────────────────────────────────────────
@@ -832,7 +773,7 @@ function buildReturns(){
   const data=getFiltered();
   const lbl=data.map(r=>r.ym);
   const vals=data.map(r=>Math.round(r.returns/1000));
-  mkChart('returnsChart',{type:'bar',data:{labels:lbl,datasets:[{label:'Повернення',data:vals,backgroundColor:BF,borderColor:B,borderWidth:1.5,borderRadius:3}]},options:{...JSON.parse(JSON.stringify(baseOpts)),plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` Повернення: ${fmtK(ctx.raw)} тис. ₴`}}}}});
+  mkChart('returnsChart',{type:'bar',data:{labels:lbl,datasets:[{label:'Повернення',data:vals,backgroundColor:BF,borderColor:B,borderWidth:1.5,borderRadius:3}]},options:{...JSON.parse(JSON.stringify(baseOpts)),plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` Повернення: ${fmtK(ctx.raw)} тис. грн`}}}}});
 }
 
 // ── AVG ORDER ──────────────────────────────────────────────
@@ -840,7 +781,7 @@ function buildAvgOrder(){
   const data=getFiltered().filter(r=>r.avg_order>0);
   const lbl=data.map(r=>r.ym);
   const vals=data.map(r=>r.avg_order);
-  mkChart('avgOrderChart',{type:'line',data:{labels:lbl,datasets:[{label:'Середній чек',data:vals,borderColor:Y,backgroundColor:YF,borderWidth:2.5,fill:true,tension:.4,pointRadius:0,pointHoverRadius:5}]},options:{...JSON.parse(JSON.stringify(baseOpts)),scales:{x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)+' ₴'}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` Середній чек: ${Math.round(ctx.raw).toLocaleString('uk-UA')} ₴`}}}}});
+  mkChart('avgOrderChart',{type:'line',data:{labels:lbl,datasets:[{label:'Середній чек',data:vals,borderColor:Y,backgroundColor:YF,borderWidth:2.5,fill:true,tension:.4,pointRadius:0,pointHoverRadius:5}]},options:{...JSON.parse(JSON.stringify(baseOpts)),scales:{x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)+' грн'}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` Середній чек: ${Math.round(ctx.raw).toLocaleString('uk-UA')} грн`}}}}});
 }
 
 // ── ORDERS ─────────────────────────────────────────────────
@@ -858,7 +799,7 @@ function buildQuarter(){
   mkChart('quarterChart',{type:'bar',data:{labels:lbl,datasets:[
     {label:'Доходи',data:qs.map(r=>Math.round(r.income/1000)),backgroundColor:Y,borderRadius:5,stack:'a'},
     {label:'Витрати',data:qs.map(r=>Math.round(r.expenses/1000)),backgroundColor:RF,borderColor:R,borderWidth:1,borderRadius:5,stack:'b'}
-  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. ₴`}}},scales:{x:{grid:{display:false},ticks:{maxRotation:45}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}}  });
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. грн`}}},scales:{x:{grid:{display:false},ticks:{maxRotation:45}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}}  });
 }
 
 // ── ANNUAL ─────────────────────────────────────────────────
@@ -869,7 +810,7 @@ function buildAnnual(){
     {label:'Доходи',data:rows.map(r=>Math.round(r.income/1000000*10)/10),backgroundColor:Y,borderRadius:6},
     {label:'Витрати',data:rows.map(r=>Math.round(r.expenses/1000000*10)/10),backgroundColor:RF,borderColor:R,borderWidth:1.5,borderRadius:6},
     {label:'Відвантаження',data:rows.map(r=>Math.round(r.shipments/1000000*10)/10),backgroundColor:GF,borderColor:G,borderWidth:1.5,borderRadius:6},
-  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}М ₴`}}},scales:{x:{grid:{display:false}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>v+'М'}}}  }});
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}М грн`}}},scales:{x:{grid:{display:false}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>v+'М'}}}  }});
 }
 
 
@@ -943,11 +884,11 @@ function buildHist() {
           backgroundColor: [
             YF,
             YF,
-            'rgba(252,192,27,.3)',
-            'rgba(252,192,27,.5)',
+            'rgba(254,191,39,.3)',
+            'rgba(254,191,39,.5)',
             Y,
             Y,
-            'rgba(141,198,63,.5)',
+            'rgba(150,193,31,.5)',
             G
           ],
           borderRadius: 5
@@ -1004,28 +945,28 @@ function buildFilteredKpis(){
     {
       cls:'dark cy',
       label:'Виручка у вибраному зрізі',
-      value:`${(income/1e6).toFixed(1)}<span class="kpi-unit">М ₴</span>`,
+      value:`${(income/1e6).toFixed(1)}<span class="kpi-unit">М грн</span>`,
       foot:trendPill(deltaPct(income,prevIncome),'%'),
       sub:'проти попереднього аналогічного відрізку'
     },
     {
       cls:gp>=0?'cg':'cr',
       label:'Валовий cash результат',
-      value:`${gp>=0?'':'-'}${(Math.abs(gp)/1e6).toFixed(1)}<span class="kpi-unit">М ₴</span>`,
+      value:`${gp>=0?'':'-'}${(Math.abs(gp)/1e6).toFixed(1)}<span class="kpi-unit">М грн</span>`,
       foot:trendPill(deltaPct(gp,prevGp),'%'),
       sub:'доходи мінус витрати'
     },
     {
       cls:'cy',
-      label:'Кеш-маржа',
+      label:'Маржинальність',
       value:`${margin.toFixed(1)}<span class="kpi-unit">%</span>`,
       foot:trendPill(margin-prevMargin,' п.п.'),
-      sub:'(надходження − виплати) / надходження. Це НЕ товарна маржа — її див. у блоці «Маржинальність по товарах»'
+      sub:'по вибраному періоду'
     },
     {
       cls:'cg',
       label:'Середній чек',
-      value:`${fmtN(avgOrder)}<span class="kpi-unit"> ₴</span>`,
+      value:`${fmtN(avgOrder)}<span class="kpi-unit"> грн</span>`,
       foot:trendPill(deltaPct(avgOrder,prevAvgOrder),'%'),
       sub:`${fmtN(orders)} замовлень`
     },
@@ -1034,7 +975,7 @@ function buildFilteredKpis(){
       label:'Частка повернень',
       value:`${returnRate.toFixed(2)}<span class="kpi-unit">%</span>`,
       foot:trendPill(returnRate-prevReturnRate,' п.п.'),
-      sub:`${fmtK(returns)} ₴ повернень`
+      sub:`${fmtK(returns)} грн повернень`
     }
   ];
 
@@ -1062,8 +1003,8 @@ function buildAlerts(){
   const bestShip=data.reduce((a,b)=>a.shipments>b.shipments?a:b);
   const avgRetRate=sum(data,'income')?sum(data,'returns')/sum(data,'income')*100:0;
   container.innerHTML=`
-    <div class="alert"><span>💡</span><span><b>${bestIncome.ym}</b> дав найбільшу виручку: <b>${(bestIncome.income/1e6).toFixed(2)}М ₴</b>. Найсильніше відвантаження — <b>${bestShip.ym}</b> на <b>${(bestShip.shipments/1e6).toFixed(2)}М ₴</b>.</span></div>
-    <div class="alert-soft"><b>Найслабший cash-flow</b><div style="margin-top:5px">${worstNet.ym}: <span class="tag tr">${(worstNet.net/1e6).toFixed(2)}М ₴</span></div><div class="muted">Місяць, де витрати найсильніше тиснули на результат.</div></div>
+    <div class="alert"><span>💡</span><span><b>${bestIncome.ym}</b> дав найбільшу виручку: <b>${(bestIncome.income/1e6).toFixed(2)}М грн</b>. Найсильніше відвантаження — <b>${bestShip.ym}</b> на <b>${(bestShip.shipments/1e6).toFixed(2)}М грн</b>.</span></div>
+    <div class="alert-soft"><b>Найслабший cash-flow</b><div style="margin-top:5px">${worstNet.ym}: <span class="tag tr">${(worstNet.net/1e6).toFixed(2)}М грн</span></div><div class="muted">Місяць, де витрати найсильніше тиснули на результат.</div></div>
     <div class="alert-soft"><b>Повернення під контролем</b><div style="margin-top:5px">Середній рівень: <span class="tag ${avgRetRate<=1?'tg':'tr'}">${avgRetRate.toFixed(2)}%</span></div><div class="muted">Орієнтир: чим ближче до нуля, тим чистіший продаж.</div></div>
   `;
 }
@@ -1091,14 +1032,14 @@ function buildPeriodCompare(){
       label:'Виручка',
       curr:sum(data,'income'),
       prev:sum(prev,'income'),
-      val:v=>`${(v/1e6).toFixed(2)}М ₴`,
+      val:v=>`${(v/1e6).toFixed(2)}М грн`,
       sub:'оплати за вибраний відрізок'
     },
     {
       label:'Cash result',
       curr:sum(data,'income')-sum(data,'expenses'),
       prev:sum(prev,'income')-sum(prev,'expenses'),
-      val:v=>`${v>=0?'+':'-'}${(Math.abs(v)/1e6).toFixed(2)}М ₴`,
+      val:v=>`${v>=0?'+':'-'}${(Math.abs(v)/1e6).toFixed(2)}М грн`,
       sub:'доходи мінус витрати'
     },
     {
@@ -1112,7 +1053,7 @@ function buildPeriodCompare(){
       label:'Середній чек',
       curr:sum(data,'orders')?sum(data,'shipments')/sum(data,'orders'):0,
       prev:sum(prev,'orders')?sum(prev,'shipments')/sum(prev,'orders'):0,
-      val:v=>`${fmtN(v)} ₴`,
+      val:v=>`${fmtN(v)} грн`,
       sub:'за сумою відвантаження'
     }
   ];
@@ -1153,9 +1094,9 @@ function buildAnnualKpis(){
     const partial=a.partial?' <span style="font-size:10px;color:var(--muted)">(Q1)</span>':'';
     div.innerHTML=`
       <div class="kpi-lbl">${a.year}${partial}</div>
-      <div class="kpi-val">${(a.income/1e6).toFixed(1)}<span class="kpi-unit">М ₴</span></div>
+      <div class="kpi-val">${(a.income/1e6).toFixed(1)}<span class="kpi-unit">М грн</span></div>
       <div class="kpi-foot">${yoy}</div>
-      <div class="kpi-sub" style="margin-top:6px">Замовлень: ${a.orders.toLocaleString('uk-UA')} · Сер.чек: ${fmtK(a.avg_order)} ₴</div>
+      <div class="kpi-sub" style="margin-top:6px">Замовлень: ${a.orders.toLocaleString('uk-UA')} · Сер.чек: ${fmtK(a.avg_order)} грн</div>
     `;
     container.appendChild(div);
   });
@@ -1227,16 +1168,16 @@ function buildStock(){
     const trCnt  = sd.in_transit_cnt || 0;
     kpiRow.innerHTML = `
       <div class="kpi dark"><div class="kpi-lbl">Загальна вартість складу</div>
-        <div class="kpi-val">${fmtK(Math.round(sd.total_value/1000))}<span class="kpi-unit"> тис. ₴</span></div>
+        <div class="kpi-val">${fmtK(Math.round(sd.total_value/1000))}<span class="kpi-unit"> тис. грн</span></div>
         <div class="kpi-foot"><span class="kpi-sub">${sd.total_items} активних позицій</span></div></div>
       <div class="kpi cg"><div class="kpi-lbl">Готова продукція</div>
-        <div class="kpi-val">${fmtK(Math.round(gpVal/1000))}<span class="kpi-unit"> тис. ₴</span></div>
+        <div class="kpi-val">${fmtK(Math.round(gpVal/1000))}<span class="kpi-unit"> тис. грн</span></div>
         <div class="kpi-foot"><span class="kpi-sub">${cats['Готова продукція']?.items||0} позицій</span></div></div>
       <div class="kpi cy"><div class="kpi-lbl">Сировина</div>
-        <div class="kpi-val">${fmtK(Math.round(srVal/1000))}<span class="kpi-unit"> тис. ₴</span></div>
+        <div class="kpi-val">${fmtK(Math.round(srVal/1000))}<span class="kpi-unit"> тис. грн</span></div>
         <div class="kpi-foot"><span class="kpi-sub">${cats['Сировина']?.items||0} позицій</span></div></div>
       <div class="kpi cy"><div class="kpi-lbl">Упаковка</div>
-        <div class="kpi-val">${fmtK(Math.round(upVal/1000))}<span class="kpi-unit"> тис. ₴</span></div>
+        <div class="kpi-val">${fmtK(Math.round(upVal/1000))}<span class="kpi-unit"> тис. грн</span></div>
         <div class="kpi-foot"><span class="kpi-sub">${cats['Упаковка']?.items||0} позицій</span></div></div>
       <div class="kpi ${critCnt>0?'cy':'cg'}"><div class="kpi-lbl">🔴 Критичних позицій</div>
         <div class="kpi-val">${critCnt}</div>
@@ -1251,9 +1192,9 @@ function buildStock(){
   const catNames = Object.keys(cats).filter(k=>cats[k].value>0);
   const catVals  = catNames.map(k=>Math.round(cats[k].value/1000));
   const catColors= catNames.map(k=>({
-    'Готова продукція':'rgba(141,198,63,0.8)',
+    'Готова продукція':'rgba(150,193,31,0.8)',
     'Сировина':'rgba(59,130,246,0.8)',
-    'Упаковка':'rgba(252,192,27,0.8)',
+    'Упаковка':'rgba(254,191,39,0.8)',
     'Інше':'rgba(138,138,138,0.6)',
   }[k]||'rgba(138,138,138,0.6)'));
 
@@ -1261,9 +1202,9 @@ function buildStock(){
   if(catWrap && !catWrap.querySelector('canvas')) catWrap.innerHTML='<canvas id="stockCatChart"></canvas>';
   if(catNames.length) mkChart('stockCatChart',{type:'bar',data:{
     labels:catNames,
-    datasets:[{label:'Тис. ₴',data:catVals,backgroundColor:catColors,borderRadius:6,borderSkipped:false}]
+    datasets:[{label:'Тис. грн',data:catVals,backgroundColor:catColors,borderRadius:6,borderSkipped:false}]
   },options:{responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. грн`}}},
     scales:{x:{grid:{display:false}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}}});
 
   const donutWrap = document.getElementById('stockDonutWrap');
@@ -1273,7 +1214,7 @@ function buildStock(){
     datasets:[{data:catVals,backgroundColor:catColors,borderWidth:2,borderColor:'#fff'}]
   },options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
     plugins:{legend:{position:'bottom',labels:{font:{size:12}}},
-    tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${fmtK(ctx.raw)} тис. ₴`}}}}});
+    tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${fmtK(ctx.raw)} тис. грн`}}}}});
 
   // ── Critical items ─────────────────────────────────────
   const critBody = document.getElementById('stockCriticalBody');
@@ -1351,9 +1292,9 @@ function buildABC(){
     labels:['A — критичні (80%)','B — важливі (15%)','C — решта (5%)'],
     datasets:[
       {label:'Вартість',data:[Math.round((summary.A?.value||0)/1000),Math.round((summary.B?.value||0)/1000),Math.round((summary.C?.value||0)/1000)],
-        backgroundColor:['rgba(232,64,64,0.75)','rgba(252,192,27,0.75)','rgba(141,198,63,0.75)'],borderRadius:6,borderSkipped:false}]
+        backgroundColor:['rgba(232,64,64,0.75)','rgba(254,191,39,0.75)','rgba(150,193,31,0.75)'],borderRadius:6,borderSkipped:false}]
   },options:{responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. грн`}}},
     scales:{x:{grid:{display:false}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}}});
 
   // Summary block
@@ -1368,7 +1309,7 @@ function buildABC(){
           <div><div style="font-weight:700">${s.items||0} позицій</div>
           <div style="font-size:11px;color:var(--muted)">${s.share||0}% від вартості складу</div></div>
         </div>
-        <div style="font-weight:700;font-size:15px">${fmtK(Math.round((s.value||0)/1000))} тис. ₴</div>
+        <div style="font-weight:700;font-size:15px">${fmtK(Math.round((s.value||0)/1000))} тис. грн</div>
       </div>`;
     }).join('');
   }
@@ -1400,7 +1341,7 @@ function buildStockHistory(){
     return;
   }
   if(wrap && !wrap.querySelector('canvas')) wrap.innerHTML='<canvas id="stockHistChart"></canvas>';
-  const palette=['#FCC01B','#8DC63F','#3B82F6','#E84040','#8B5CF6'];
+  const palette=['#FEBF27','#96C11F','#3B82F6','#E84040','#8B5CF6'];
   const datasets = sh.series.map((s,i)=>({
     label:s.name.length>30?s.name.substring(0,30)+'…':s.name,
     data:s.data, borderColor:palette[i%palette.length],
@@ -1428,7 +1369,7 @@ function buildAnnualTable(){
       <td><span class="tag ${cfClass}">${cf>=0?'+':''}${(cf/1e6).toFixed(2)}М</span></td>
       <td>${(a.shipments/1e6).toFixed(2)}М</td>
       <td>${a.orders.toLocaleString('uk-UA')}</td>
-      <td>${a.avg_order.toLocaleString('uk-UA')}₴</td>
+      <td>${a.avg_order.toLocaleString('uk-UA')}грн</td>
       <td><span class="tag tr">${(a.returns/1000).toFixed(1)}К</span></td>
       <td>${yoyHtml}</td>
     </tr>`;
@@ -1475,7 +1416,7 @@ function buildTopClients(){
     labels:top50.map(r=>r.name.length>28?r.name.substring(0,28)+'…':r.name),
     datasets:[{label:'Виручка',data:top50.map(r=>Math.round(r.revenue/1000)),backgroundColor:Y,borderRadius:4,borderSkipped:false}]
   },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. грн`}}},
     scales:{x:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}},y:{grid:{display:false},ticks:{font:{size:10},color:'#444'}}}}});
   const allMaxRev=items[0]?.revenue||1;
   tbody.innerHTML=items.map((r,i)=>`
@@ -1521,7 +1462,7 @@ function buildTopProducts(){
     labels:top50p.map(r=>r.name.length>30?r.name.substring(0,30)+'…':r.name),
     datasets:[{label:'Виручка',data:top50p.map(r=>Math.round(r.revenue/1000)),backgroundColor:G,borderRadius:4,borderSkipped:false}]
   },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. грн`}}},
     scales:{x:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}},y:{grid:{display:false},ticks:{font:{size:10},color:'#444'}}}}});
   const allMaxRev=items[0]?.revenue||1;
   tbody.innerHTML=items.map((r,i)=>`
@@ -1556,7 +1497,7 @@ function buildTopClientsMargin(){
   if(wrap && !wrap.querySelector('canvas')){
     wrap.innerHTML='<canvas id="clientsMarginChart"></canvas>';
   }
-  const colors=sorted.map(r=>r.margin>=0?'rgba(141,198,63,0.75)':'rgba(232,64,64,0.75)');
+  const colors=sorted.map(r=>r.margin>=0?'rgba(150,193,31,0.75)':'rgba(232,64,64,0.75)');
   mkChart('clientsMarginChart',{type:'bar',data:{
     labels:sorted.map(r=>r.name.length>28?r.name.substring(0,28)+'…':r.name),
     datasets:[{label:'Маржа, %',data:sorted.map(r=>r.margin),backgroundColor:colors,borderRadius:4,borderSkipped:false}]
@@ -1636,12 +1577,12 @@ function buildTopClientsAbsMargin(){
     wrap.innerHTML='<canvas id="clientsAbsMarginChart"></canvas>';
   }
   const maxAbs = withAbs[0].absMargin || 1;
-  const colors = withAbs.map(r=>r.absMargin>=0?'rgba(252,192,27,0.80)':'rgba(232,64,64,0.75)');
+  const colors = withAbs.map(r=>r.absMargin>=0?'rgba(254,191,39,0.80)':'rgba(232,64,64,0.75)');
   mkChart('clientsAbsMarginChart',{type:'bar',data:{
     labels:withAbs.map(r=>r.name.length>28?r.name.substring(0,28)+'…':r.name),
-    datasets:[{label:'Прибуток, ₴',data:withAbs.map(r=>Math.round(r.absMargin/1000)),backgroundColor:colors,borderRadius:4,borderSkipped:false}]
+    datasets:[{label:'Прибуток, грн',data:withAbs.map(r=>Math.round(r.absMargin/1000)),backgroundColor:colors,borderRadius:4,borderSkipped:false}]
   },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. грн`}}},
     scales:{x:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}},y:{grid:{display:false},ticks:{font:{size:10},color:'#444'}}}}});
   tbody.innerHTML=withAbs.map((r,i)=>`
     <tr>
@@ -1679,12 +1620,12 @@ function buildTopProductsAbsMargin(){
     wrap.innerHTML='<canvas id="productsAbsMarginChart"></canvas>';
   }
   const maxAbs = withAbs[0].absMargin || 1;
-  const colors = withAbs.map(r=>r.absMargin>=0?'rgba(141,198,63,0.80)':'rgba(232,64,64,0.75)');
+  const colors = withAbs.map(r=>r.absMargin>=0?'rgba(150,193,31,0.80)':'rgba(232,64,64,0.75)');
   mkChart('productsAbsMarginChart',{type:'bar',data:{
     labels:withAbs.map(r=>r.name.length>30?r.name.substring(0,30)+'…':r.name),
-    datasets:[{label:'Прибуток, ₴',data:withAbs.map(r=>Math.round(r.absMargin/1000)),backgroundColor:colors,borderRadius:4,borderSkipped:false}]
+    datasets:[{label:'Прибуток, грн',data:withAbs.map(r=>Math.round(r.absMargin/1000)),backgroundColor:colors,borderRadius:4,borderSkipped:false}]
   },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. грн`}}},
     scales:{x:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}},y:{grid:{display:false},ticks:{font:{size:10},color:'#444'}}}}});
   tbody.innerHTML=withAbs.map((r,i)=>`
     <tr>
@@ -1765,24 +1706,24 @@ function buildOverviewCurrentMonth(){
   cont.innerHTML=`
     <div class="kpi dark cy">
       <div class="kpi-lbl">Виручка (оплати)</div>
-      <div class="kpi-val">${(curr.income/1e6).toFixed(2)}<span class="kpi-unit">М ₴</span></div>
+      <div class="kpi-val">${(curr.income/1e6).toFixed(2)}<span class="kpi-unit">М грн</span></div>
       <div class="kpi-foot">${momR!==null?trendPill(momR,'%')+' vs поперед.':'<span class="kpi-sub">—</span>'}</div>
       <div class="kpi-sub" style="margin-top:4px">YoY: ${trendPill(yoyR,'%')}</div>
     </div>
     <div class="kpi cg">
       <div class="kpi-lbl">Відвантаження</div>
-      <div class="kpi-val">${(curr.shipments/1e6).toFixed(2)}<span class="kpi-unit">М ₴</span></div>
+      <div class="kpi-val">${(curr.shipments/1e6).toFixed(2)}<span class="kpi-unit">М грн</span></div>
       <div class="kpi-foot"><span class="kpi-sub">${fmtN(curr.orders)} замовлень</span></div>
     </div>
     <div class="kpi cy">
       <div class="kpi-lbl">Середній чек</div>
-      <div class="kpi-val">${fmtN(avgCk)}<span class="kpi-unit"> ₴</span></div>
+      <div class="kpi-val">${fmtN(avgCk)}<span class="kpi-unit"> грн</span></div>
       <div class="kpi-foot">${prevAvgCk?trendPill(deltaPct(avgCk,prevAvgCk),'%'):'<span class="kpi-sub">—</span>'}</div>
     </div>
     <div class="kpi ${retR<=1?'cy':'cb'}">
       <div class="kpi-lbl">Повернення</div>
       <div class="kpi-val">${retR.toFixed(2)}<span class="kpi-unit">%</span></div>
-      <div class="kpi-foot"><span class="kpi-sub">${fmtN(curr.returns)} ₴</span></div>
+      <div class="kpi-foot"><span class="kpi-sub">${fmtN(curr.returns)} грн</span></div>
     </div>`;
 }
 
@@ -1801,10 +1742,10 @@ function buildSparkline(){
     mkChart('sparklineChart',{type:'line',data:{
       labels:last12.map(r=>r.ym.slice(5)),
       datasets:[{label:'Виручка',data:last12.map(r=>Math.round(r.income/1000)),
-        borderColor:Y,backgroundColor:'rgba(252,192,27,.15)',
+        borderColor:Y,backgroundColor:'rgba(254,191,39,.15)',
         fill:true,tension:.4,pointRadius:3,pointHoverRadius:6,borderWidth:2,pointBackgroundColor:Y}]
     },options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. ₴`}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${fmtK(ctx.raw)} тис. грн`}}},
       scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#888'}},
               y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v),font:{size:10},color:'#888'}}}}});
     return;
@@ -1823,7 +1764,7 @@ function buildSparkline(){
       {
         label: dd.curr_label||'Поточні 30 днів',
         data: dd.curr.map(v=>Math.round(v/1000)),
-        borderColor:Y, backgroundColor:'rgba(252,192,27,.12)',
+        borderColor:Y, backgroundColor:'rgba(254,191,39,.12)',
         fill:true, tension:.35, pointRadius:2, pointHoverRadius:5,
         borderWidth:2.5, pointBackgroundColor:Y
       },
@@ -1849,7 +1790,7 @@ function buildSparkline(){
       legend:{display:true, position:'top',
         labels:{font:{size:10}, boxWidth:18, padding:10, color:'#555'}},
       tooltip:{callbacks:{
-        label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. ₴`
+        label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. грн`
       }}
     },
     scales:{
@@ -1875,7 +1816,7 @@ function buildOverviewTopClients(){
   cont.innerHTML=`<table class="dt" style="width:100%"><tbody>${top10.map((c,i)=>`
     <tr>
       <td class="rank" style="width:24px">${i+1}</td>
-      <td style="word-break:break-word"><strong>${escapeHtml(c.name)}</strong></td>
+      <td style="word-break:break-word"><strong>${c.name}</strong></td>
       <td style="text-align:right;white-space:nowrap;padding-left:8px"><strong>${fmtN(c.revenue)}</strong></td>
       <td style="min-width:55px"><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(c.revenue/maxRev*100)}%;background:var(--y)"></div></div></td>
     </tr>`).join('')}</tbody></table>`;
@@ -1897,7 +1838,7 @@ function buildOverviewTopProducts(){
   cont.innerHTML=`<table class="dt" style="width:100%"><tbody>${top10.map((p,i)=>`
     <tr>
       <td class="rank" style="width:24px">${i+1}</td>
-      <td style="word-break:break-word"><strong>${escapeHtml(p.name)}</strong></td>
+      <td style="word-break:break-word"><strong>${p.name}</strong></td>
       <td style="text-align:right;white-space:nowrap;padding-left:8px"><strong>${fmtN(p.revenue)}</strong></td>
       <td style="min-width:55px"><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(p.revenue/maxRev*100)}%;background:var(--g)"></div></div></td>
     </tr>`).join('')}</tbody></table>`;
@@ -1951,7 +1892,7 @@ function buildOverviewMetrics(){
           <span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${covColor}22;color:${covColor};font-weight:700">${covLabel}</span>
         </div>
         <div style="margin-top:6px;font-size:12px;color:var(--muted)">
-          Склад: ${fmtN(Math.round((sd.total_value||0)/1000))} тис. ₴ &nbsp;·&nbsp; Серед. відвантаження: ${fmtN(Math.round(avgMonthShip/1000))} тис./міс.
+          Склад: ${fmtN(Math.round((sd.total_value||0)/1000))} тис. грн &nbsp;·&nbsp; Серед. відвантаження: ${fmtN(Math.round(avgMonthShip/1000))} тис./міс.
         </div>
       </div>
     </div>`;
@@ -1976,7 +1917,7 @@ function buildOverviewStock(){
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
       <div style="text-align:center;padding:12px;background:#F9F9F5;border-radius:10px">
         <div style="font-size:11px;color:var(--muted);margin-bottom:2px">Загальна вартість</div>
-        <div style="font-size:20px;font-weight:700">${fmtK(Math.round((sd.total_value||0)/1000))}<span style="font-size:11px;font-weight:400"> тис. ₴</span></div>
+        <div style="font-size:20px;font-weight:700">${fmtK(Math.round((sd.total_value||0)/1000))}<span style="font-size:11px;font-weight:400"> тис. грн</span></div>
         <div style="font-size:11px;color:var(--muted)">${sd.total_items||0} позицій</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:7px;justify-content:center">
@@ -2060,10 +2001,10 @@ function buildSupplyChart(){
     },
     options:{
       responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.raw} тис. ₴`}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.raw} тис. грн`}}},
       scales:{
         x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:12}},
-        y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)+' тис. ₴'}}
+        y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)+' тис. грн'}}
       }
     }
   });
@@ -2093,11 +2034,11 @@ function buildTurnover(){
       </div>
       <div class="kpi" style="grid-column:1/-1">
         <div class="kpi-lbl">Вартість запасів на складі</div>
-        <div class="kpi-val">${fmtN(stockValue)}<span class="kpi-unit">₴</span></div>
+        <div class="kpi-val">${fmtN(stockValue)}<span class="kpi-unit">грн</span></div>
       </div>
       <div class="kpi" style="grid-column:1/-1">
         <div class="kpi-lbl">Сировина на складі</div>
-        <div class="kpi-val">${fmtN(rawMatValue)}<span class="kpi-unit">₴</span></div>
+        <div class="kpi-val">${fmtN(rawMatValue)}<span class="kpi-unit">грн</span></div>
       </div>
     </div>`;
   document.getElementById('turnoverContent').innerHTML=html;
@@ -2117,7 +2058,7 @@ function buildRawMaterial(){
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:12px 0">
       <div class="kpi cy">
         <div class="kpi-lbl">Вартість сировини</div>
-        <div class="kpi-val">${fmtN(rawMat.value)}<span class="kpi-unit">₴</span></div>
+        <div class="kpi-val">${fmtN(rawMat.value)}<span class="kpi-unit">грн</span></div>
       </div>
       <div class="kpi cy">
         <div class="kpi-lbl">Кількість позицій</div>
@@ -2228,7 +2169,7 @@ function buildDriedMomChart(){
       datasets:[{
         label:'MoM зміна, %',
         data:momData,
-        backgroundColor:momData.map(v=>v>=0?'rgba(141,198,63,.7)':'rgba(232,64,64,.7)'),
+        backgroundColor:momData.map(v=>v>=0?'rgba(150,193,31,.7)':'rgba(232,64,64,.7)'),
         borderRadius:4
       }]
     },
@@ -2253,7 +2194,7 @@ function buildDriedByProductChart(){
   const prodSet=new Set();
   dm.forEach(m=>(m.products||[]).forEach(p=>prodSet.add(p.name)));
   const products=[...prodSet];
-  const colors=['#F5C518','#8DC63F','#3B82F6','#EF4444','#A855F7','#F97316','#06B6D4','#EC4899','#84CC16','#6366F1'];
+  const colors=['#F5C518','#96C11F','#3B82F6','#EF4444','#A855F7','#F97316','#06B6D4','#EC4899','#84CC16','#6366F1'];
 
   const datasets=products.map((pName,i)=>({
     label:pName.replace(/Сушен(ий|ый) (Сир|сыр) SnEco /i,'').replace(/"/g,''),
@@ -2351,10 +2292,10 @@ function buildOverviewMargin(){
   const lbl=data.map(r=>r.ym.slice(2));
   const revVals=data.map(r=>Math.round((r.revenue||0)/1000));
   // Маржа показується тільки де є собівартість (profit > 0 або cogs > 0)
-  const marginVals=data.map(r=>(r.cogs>0)?r.margin_pct:null);   // v2.78.82: без COGS маржа невідома, не 100%
+  const marginVals=data.map(r=>(r.cogs>0||r.profit>0)?r.margin_pct:null);
   const hasAnyMargin=marginVals.some(v=>v!==null);
   const datasets=[
-    {label:'Виручка (тис.₴)',data:revVals,backgroundColor:YF,borderColor:Y,borderWidth:1.5,borderRadius:4,yAxisID:'y',order:2}
+    {label:'Виручка (тис.грн)',data:revVals,backgroundColor:YF,borderColor:Y,borderWidth:1.5,borderRadius:4,yAxisID:'y',order:2}
   ];
   if(hasAnyMargin){
     datasets.push({label:'Маржа %',data:marginVals,borderColor:G,backgroundColor:'transparent',borderWidth:2.5,
@@ -2371,7 +2312,7 @@ function buildOverviewMargin(){
         tooltip:{callbacks:{label:ctx=>{
           if(ctx.raw===null) return null;
           if(ctx.dataset.yAxisID==='y1') return ` Маржа: ${ctx.raw.toFixed(1)}%`;
-          return ` Виручка: ${fmtN(ctx.raw)} тис. ₴`;}}}
+          return ` Виручка: ${fmtN(ctx.raw)} тис. грн`;}}}
       },
       scales:{
         x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20,font:{size:10}}},
@@ -2402,7 +2343,7 @@ function buildOverviewAR(){
         <div style="padding:12px;background:#F9F9F5;border-radius:10px;text-align:center">
           <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Всього AR</div>
           <div style="font-size:18px;font-weight:700">${fmtK(Math.round(arTotal/1000))} тис.</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:2px">₴</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">грн</div>
         </div>
         <div style="padding:12px;background:#F9F9F5;border-radius:10px;text-align:center">
           <div style="font-size:11px;color:var(--muted);margin-bottom:4px">DSO (днів)</div>
@@ -2412,7 +2353,7 @@ function buildOverviewAR(){
         <div style="padding:12px;background:#F9F9F5;border-radius:10px;text-align:center">
           <div style="font-size:11px;color:var(--muted);margin-bottom:4px">EBITDA (місяц.)</div>
           <div style="font-size:18px;font-weight:700;color:${ebitdaEst>=0?'var(--green)':'var(--red)'}">${fmtK(Math.round(ebitdaEst/1000))}</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:2px">тис. ₴</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">тис. грн</div>
         </div>
       </div>
       <div style="border-top:1px solid var(--border);padding-top:10px;font-size:12px;color:var(--muted);margin-bottom:8px">Тренд AR (останні 6 місяців)</div>
@@ -2424,7 +2365,7 @@ function buildOverviewAR(){
         data:{labels:arChartLabels,datasets:[{label:'AR',data:arChartVals,backgroundColor:BF,borderColor:B,borderWidth:1.5,borderRadius:3}]},
         options:{
           responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-          plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` AR: ${fmtK(ctx.raw)} тис. ₴`}}},
+          plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` AR: ${fmtK(ctx.raw)} тис. грн`}}},
           scales:{x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}
         }
       });
@@ -2455,7 +2396,7 @@ function buildFunnel(){
     },
     options:{
       responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-      plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. ₴`}}},
+      plugins:{legend:{labels:{usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtK(ctx.raw)} тис. грн`}}},
       scales:{x:{grid:{display:false},ticks:{maxRotation:45,maxTicksLimit:20}},y:{grid:{color:'#F0F0E8'},ticks:{callback:v=>fmtK(v)}}}
     }
   });
@@ -2618,8 +2559,8 @@ showTab(5);
       statusEl.style.color = '#fca5a5';
     } else {
       statusEl.textContent = `⚠ Останній sync: ${fmt}`;
-      statusEl.style.background = 'rgba(252,192,27,0.2)';
-      statusEl.style.color = '#FCC01B';
+      statusEl.style.background = 'rgba(254,191,39,0.2)';
+      statusEl.style.color = '#FEBF27';
     }
     updateEl.textContent = ageStr;
   } catch(e) {
