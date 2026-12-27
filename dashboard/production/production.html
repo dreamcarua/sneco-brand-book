@@ -460,10 +460,7 @@ function escapeHtml(s){return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp
 <div class="filterbar">
   <span class="flabel">Рік:</span>
   <button class="fbtn on" onclick="setFilter('year','all',this)">Всі</button>
-  <button class="fbtn" onclick="setFilter('year','2023',this)">2023</button>
-  <button class="fbtn" onclick="setFilter('year','2024',this)">2024</button>
-  <button class="fbtn" onclick="setFilter('year','2025',this)">2025</button>
-  <button class="fbtn" onclick="setFilter('year','2026',this)">2026</button>
+  <span id="yearBtns" style="display:contents"></span>
   <div class="fsep"></div>
   <span class="flabel">Квартал:</span>
   <button class="fbtn on" onclick="setFilter('q','all',this)">Всі</button>
@@ -640,6 +637,14 @@ Chart.defaults.color='#999';
 let charts={};
 const _initNow=new Date();
 let filters={year:String(_initNow.getFullYear()),q:'all',month:String(_initNow.getMonth()+1)};
+// 27.12.2026: кнопки років будуються від 2023 до поточного року, рік більше ніде не зашито.
+const FIRST_YEAR=2023, CUR_YEAR=_initNow.getFullYear();
+(function renderYearButtons(){
+  const box=document.getElementById('yearBtns');
+  if(box) for(let y=FIRST_YEAR;y<=CUR_YEAR;y++) box.insertAdjacentHTML('beforeend',`<button class="fbtn" onclick="setFilter('year','${y}',this)">${y}</button>`);
+  const rng=document.getElementById('yearRange');
+  if(rng) rng.textContent=FIRST_YEAR+'–'+CUR_YEAR;
+})();
 let visible={income:true,expenses:true,shipments:true,returns:true};
 let currentTab=1;
 
@@ -690,25 +695,11 @@ function getFilteredItems(byYear, byQuarter, byMonth, allItems){
   // Нічого не вибрано — all-time
   if(y==='all' && q==='all' && m==='all') return allItems||[];
 
-  // Найточніший зріз: рік + місяць
-  if(y!=='all' && m!=='all'){
-    const key = `${y}_${String(m).padStart(2,'0')}`;
-    const r = byMonth && byMonth[key];
-    if(r && r.length) return r;
-  }
-
-  // Рік + квартал
-  if(y!=='all' && q!=='all'){
-    const key = `${y}_${q}`;
-    const r = byQuarter && byQuarter[key];
-    if(r && r.length) return r;
-  }
-
-  // Тільки рік
-  if(y!=='all'){
-    const r = byYear && byYear[y];
-    if(r && r.length) return r;
-  }
+  // 27.12.2026: зріз без даних повертає порожній список. Раніше порожній місяць мовчки
+  // підмінявся роком або всім періодом, а підпис лишався «рік / місяць».
+  if(y!=='all' && m!=='all') return (byMonth && byMonth[`${y}_${String(m).padStart(2,'0')}`]) || [];
+  if(y!=='all' && q!=='all') return (byQuarter && (byQuarter[`${y}${q}`] || byQuarter[`${y}_${q}`])) || []; // у даних ключ «2026Q4»
+  if(y!=='all') return (byYear && byYear[y]) || [];
 
   // Fallback — all-time
   return allItems||[];
@@ -863,8 +854,8 @@ function buildQuarter(){
 
 // ── ANNUAL ─────────────────────────────────────────────────
 function buildAnnual(){
-  const rows=D.annual.filter(r=>!r.partial||r.year===2026);
-  const lbl=rows.map(r=>r.year+(r.partial?' (Q1)':''));
+  const rows=D.annual;
+  const lbl=rows.map(r=>r.year+(r.partial?' (з початку року)':''));
   mkChart('annualChart',{type:'bar',data:{labels:lbl,datasets:[
     {label:'Доходи',data:rows.map(r=>Math.round(r.income/1000000*10)/10),backgroundColor:Y,borderRadius:6},
     {label:'Витрати',data:rows.map(r=>Math.round(r.expenses/1000000*10)/10),backgroundColor:RF,borderColor:R,borderWidth:1.5,borderRadius:6},
@@ -1150,7 +1141,7 @@ function buildAnnualKpis(){
     const div=document.createElement('div');
     div.className='kpi cy';
     const yoy=a.yoy!=null?`<span class="pill ${a.yoy>0?'pill-up':'pill-dn'}">${a.yoy>0?'↑':'↓'} ${Math.abs(a.yoy)}% YoY</span>`:'<span class="kpi-sub">Базовий рік</span>';
-    const partial=a.partial?' <span style="font-size:10px;color:var(--muted)">(Q1)</span>':'';
+    const partial=a.partial?' <span style="font-size:10px;color:var(--muted)">(з початку року)</span>':'';
     div.innerHTML=`
       <div class="kpi-lbl">${a.year}${partial}</div>
       <div class="kpi-val">${(a.income/1e6).toFixed(1)}<span class="kpi-unit">М ₴</span></div>
@@ -2480,7 +2471,7 @@ function filterByPeriod(arr){
 // ── GEO CHART ──────────────────────────────────────────────────
 function buildGeoChart(){
   if(!D.geo_split||!Object.keys(D.geo_split).length) return;
-  const year=filters.year!=='all'?filters.year:'2026';
+  const year=filters.year!=='all'?filters.year:String(CUR_YEAR);
   const yearData=D.geo_split[year]||{};
   if(!Object.keys(yearData).length) return;
 
@@ -2506,7 +2497,7 @@ function buildGeoChart(){
 // ── CHANNEL CHART ──────────────────────────────────────────────
 function buildChannelChart(){
   if(!D.channel_split||!Object.keys(D.channel_split).length) return;
-  const year=filters.year!=='all'?filters.year:'2026';
+  const year=filters.year!=='all'?filters.year:String(CUR_YEAR);
   const yearData=D.channel_split[year]||{};
   if(!Object.keys(yearData).length) return;
 
