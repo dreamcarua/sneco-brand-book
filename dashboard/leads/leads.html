@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>snEco · Ліди з сайту</title>
@@ -247,34 +248,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .dashauth-back:hover{color:#FCC01B}
 /* v2.77.1: top:115px — нижче period-bar (sticky top:56px, висота ~55px) щоб не overlap'ило granularity toggle */
 .dashauth-session{position:fixed;top:115px;right:12px;z-index:10000;background:rgba(141,198,63,.18);color:#8DC63F;border:1px solid rgba(141,198,63,.35);padding:5px 12px;border-radius:14px;font-size:11px;font-family:-apple-system,sans-serif;font-weight:600;display:flex;align-items:center;gap:8px}
-@media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center}}
+@media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center;background:#F0F7E6;color:#3F5F14}.dashauth-session button{min-width:32px;min-height:32px}}
 .dashauth-session button{background:none;border:0;color:#8DC63F;cursor:pointer;font-size:14px;padding:0;line-height:1}
 body.dash-locked{overflow:hidden}
 </style>
-<script>
-// v2.78.91 UX: global 401 handler — JWT expired → friendly redirect screen
-(function(){
-  const _origFetch = window.fetch;
-  window.fetch = async function(...args) {
-    const r = await _origFetch.apply(this, args);
-    if (r.status === 401 && args[0] && typeof args[0] === 'string' && args[0].includes('sneco-auth')) {
-      // Show session expired overlay
-      // v2.78.116: ONLY show overlay коли native login form НЕ показано
-      // Native form має body.dash-locked + #dashauth-overlay visible
-      // Якщо вони уже showing — skip (native form handles login)
-      const _nativeLogin = document.body?.classList?.contains('dash-locked') ||
-                            document.getElementById('dashauth-overlay');
-      if (!_nativeLogin) {
-        window._snAuthBlock = 'leads-dashboard';
-        if (window.snEco?.handle401) {
-          window.snEco.handle401('leads-dashboard');
-        }
-      }
-    }
-    return r;
-  };
-})();
-</script>
   <script src="../_shared/helpers.js"></script>
 </head>
 <body class="dash-locked">
@@ -303,16 +280,15 @@ body.dash-locked{overflow:hidden}
     document.body.classList.remove('dash-locked');
     overlay.classList.add('is-hidden');
     showSessionBadge(em, exp);
+    window.ME = em;
     if (typeof window.bootLeads === 'function') window.bootLeads(token);
   }
   function showSessionBadge(em, exp){
     const b = document.createElement('div');
     b.className = 'dashauth-session';
-    const totalMins = Math.max(0, Math.floor((exp*1000 - Date.now())/60000));
-    const timeLabel = totalMins >= 60
-      ? Math.floor(totalMins/60) + 'h ' + (totalMins%60 ? (totalMins%60) + 'm' : '')
-      : totalMins + 'min';
-    b.innerHTML = '✓ ' + em + ' · ' + timeLabel.trim() + ' <button title="Lock">🔒</button>';
+    const hours = Math.max(0, Math.floor((exp*1000 - Date.now())/3600000));
+    const timeLabel = 'вхід діє ще ' + (hours >= 24 ? Math.floor(hours/24) + ' дн.' : hours + ' год');
+    b.innerHTML = '✓ ' + String(em || '').replace(/[<>&"]/g, '') + ' · ' + timeLabel + ' <button title="Вийти">🔒</button>';
     b.querySelector('button').onclick = () => { localStorage.removeItem(STORAGE_KEY); location.reload(); };
     document.body.appendChild(b);
   }
@@ -362,7 +338,7 @@ body.dash-locked{overflow:hidden}
         if (!r.ok) {
           const j = await r.json().catch(()=>({}));
           if (j.error === 'not_in_whitelist') {
-            msg.innerHTML = `❌ Цього email немає у whitelist. <a href="mailto:vg@sneco.ua?subject=Leads%20Dashboard%20whitelist">✉ Запит до vg@sneco.ua</a>`;
+            msg.innerHTML = `❌ Цієї пошти немає у списку доступу. <a href="mailto:vg@sneco.ua?subject=Leads%20Dashboard%20whitelist">✉ Запит до vg@sneco.ua</a>`;
           } else {
             msg.textContent = 'Помилка: ' + (j.error || r.status);
           }
@@ -459,6 +435,22 @@ tr:hover td{background:#FEFCF7}
 .del:hover{border-color:var(--red);color:var(--red);background:#FFF5F5}
 .del:disabled{opacity:.4;cursor:wait}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.hide-m{display:none}}
+.late{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#ffebee;border:1px solid #f3b4b4;border-radius:10px;padding:12px 16px;margin:0 0 14px;font-size:14px}
+#ordersbox,.tscroll{overflow-x:auto}
+@media(min-width:861px){.sg,.st,.rj,.nx,.cmsave,.del{min-height:32px}}
+.nav{display:flex;flex-wrap:wrap;gap:4px 16px}.nav a{margin-left:0;padding:6px 2px}.nav a[style]{padding:6px 12px!important;border-radius:6px}
+/* Телефон: рядок таблиці стає карткою з підписами */
+@media(max-width:860px){
+  .wrap{padding:0 12px}.top+.wrap{padding-top:12px}
+  .bar>*{max-width:100%}.bar .sp{display:none}.bar select,.bar input{flex:1 1 140px;min-width:0!important}
+  table.cards,table.cards tbody,table.cards tr{display:block}
+  table.cards{background:none;border:0}table.cards thead{display:none}
+  table.cards tr{background:#fff;border:1px solid var(--ln);border-radius:10px;margin-bottom:12px;padding:6px 0;overflow:hidden}
+  table.cards td{display:block;border:0;padding:6px 12px;max-width:none;text-align:left;white-space:normal!important;overflow-wrap:anywhere}
+  table.cards td.hide-m{display:none}
+  table.cards td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut);margin-bottom:2px}
+  table.cards select,table.cards button,table.cards input,.cmt button{min-height:36px}table.cards .mail{display:inline-block;padding:5px 0}
+}
 </style>
 
 <div class="top"><div class="wrap">
@@ -470,9 +462,9 @@ tr:hover td{background:#FEFCF7}
        target="_blank" rel="noopener"
        style="background:#FCC01B;color:#1E1E1E;font-weight:700"
        title="Як вести заявки + як влаштовано (PDF, 3 стор.)">📄 Довідка</a>
-    <a href="../customer-360/customer-360.html">Customer 360</a>
-    <a href="../finance/finance.html">Finance</a>
-    <a href="../dashboard.html">Sales</a>
+    <a href="../">Усі дашборди</a>
+    <a href="../customer-360/customer-360.html">Клієнти 360</a>
+    <a href="../dashboard.html">Продажі</a>
     <a href="https://brand.sneco.ua/">Brand Bible</a>
   </div>
 </div></div>
@@ -543,6 +535,7 @@ tr.stale-red td{background:#ffebee}
 
   <p class="hint-src">Оборот і прибуток — з МійСклад: відвантаження мінус повернення, прибуток за звітом собівартості (FIFO, рахує сам МійСклад). Клієнт визначається за поштою або телефоном, тому кілька карток одного клієнта рахуються разом. Дублікати й спам у підсумки не входять.</p>
 
+  <div id="alertbox"></div>
   <div id="analytics"></div>
 
   <div class="bar">
@@ -558,6 +551,7 @@ tr.stale-red td{background:#ffebee}
       <option value="7">Без контакту 7+ днів</option>
       <option value="14">Без контакту 14+ днів</option>
       <option value="due">Контакт на сьогодні або прострочено</option>
+      <option value="noans">Без відповіді понад добу</option>
     </select>
     <select id="f-deal">
       <option value="">Замовлення: будь-які</option>
@@ -616,6 +610,12 @@ function staleClass(l){
   if(d>=7) return 'stale-yellow';
   return '';
 }
+/** Дата у форматі РРРР-ММ-ДД за місцевим часом: toISOString() біля півночі дає попередній день. */
+function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+/** Заявка без відповіді понад добу: статус досі «Новий» (те саме правило, що в нагадуваннях бота). */
+function noAnswer(l){return (l.status||'new')==='new'&&Date.now()-ts(l.created_at)>864e5;}
+/** Контакт на сьогодні або раніше. Час контакту зберігається як 12:00, тому порівнюємо з кінцем дня. */
+function contactDue(l){return !!l.next_contact_at&&FINAL.indexOf(l.status)<0&&l.next_contact_at*1000<=new Date().setHours(23,59,59,999);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function dt(v){if(!v)return '';var d=new Date(typeof v==='number'?v*1000:v);if(isNaN(d))return esc(v);
  return d.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});}
@@ -623,7 +623,7 @@ function ts(v){if(!v)return 0;var d=new Date(typeof v==='number'?v*1000:v);retur
 
 async function api(path,body){
   var r=await fetch(WORKER+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify(body||{})});
-  if(!r.ok) throw new Error('HTTP '+r.status);
+  if(!r.ok){ var er=new Error(r.status===401?'сесія закінчилась, увійдіть ще раз':r.status===403?'немає доступу':'сервер відповів '+r.status); er.status=r.status; throw er; }
   return r.json();
 }
 
@@ -703,7 +703,7 @@ function kpis(rows){
 function renderAnalytics(rows){
   var box=document.getElementById('analytics');
   if(!rows.length){box.innerHTML='';return;}
-  var cnt=function(arr,key){var m={};arr.forEach(function(l){var k=l[key]||'__none';m[k]=(m[k]||0)+1;});return m;};
+  var cnt=function(arr,key){var m=Object.create(null);arr.forEach(function(l){var k=l[key]||'__none';m[k]=(m[k]||0)+1;});return m;};
 
   // Воронка: скільки лідів дійшли ЩОНАЙМЕНШЕ до кожного етапу.
   // Через це вона монотонна — «відкотів» назад не показує навіть для відмов.
@@ -801,17 +801,17 @@ function render(){
   var sg=document.getElementById('f-segment').value;
   var agEl=document.getElementById('f-age'), dlEl=document.getElementById('f-deal');
   var ag=agEl?agEl.value:'', dl=dlEl?dlEl.value:'';
-  var rows=inPer.filter(function(l){
+  // Фільтри «без відповіді» і «без контакту» шукають забуті заявки, а вони якраз старші за період.
+  var rows=(ag?LEADS:inPer).filter(function(l){
     if(st && (l.status||'new')!==st) return false;
     if(sr && l.source!==sr) return false;
     if(sg==='__none'){ if(l.segment) return false; }
     else if(sg && l.segment!==sg) return false;
     if(q){var hay=[l.name,l.company,l.email,l.phone,l.message].join(' ').toLowerCase();if(hay.indexOf(q)<0)return false;}
     if(ag){
-      if(ag==='due'){
-        if(!l.next_contact_at||l.next_contact_at>Date.now()/1000) return false;
-        if(FINAL.indexOf(l.status)>=0) return false;
-      }else{
+      if(ag==='noans'){ if(!noAnswer(l)) return false; }
+      else if(ag==='due'){ if(!contactDue(l)) return false; }
+      else{
         if(FINAL.indexOf(l.status)>=0) return false;
         var dd=staleDays(l); if(dd===null||dd<parseInt(ag)) return false;
       }
@@ -824,9 +824,14 @@ function render(){
     }
     return true;
   });
+  if(ag==='noans') rows.sort(function(a,b){return ts(a.created_at)-ts(b.created_at);});
+  renderAlert();
   var box=document.getElementById('tablebox');
-  if(!rows.length){box.innerHTML='<div class="empty">Лідів не знайдено.<br><span style="font-size:13px">Заявки з лендингу <b>/dystrybyutor/</b> зʼявляться тут автоматично.</span></div>';return;}
-  var h='<table><thead><tr><th>Дата</th><th>Хто</th><th>Контакти</th><th>Контакт</th><th class="hide-m">Джерело / UTM</th><th class="num">Замовл.</th><th class="num">Оборот</th><th class="num">Прибуток</th><th>Сегмент</th><th>Статус</th><th>Коментарі менеджера</th><th></th></tr></thead><tbody>';
+  // Недописані коментарі переживають перемальовування таблиці.
+  var drafts={};
+  box.querySelectorAll('.cm').forEach(function(x){if(x.value.trim())drafts[x.dataset.id]=x.value;});
+  if(!rows.length){box.innerHTML='<div class="empty">Лідів за цими умовами немає.<br><span style="font-size:13px">'+(LEADS.length?'Усього в базі '+LEADS.length+'. Змініть період або фільтри.':'Заявки з лендингу <b>/dystrybyutor/</b> зʼявляться тут автоматично.')+'</span></div>';return;}
+  var h='<div class="tscroll"><table class="cards"><thead><tr><th>Дата</th><th>Хто</th><th>Контакти</th><th>Контакт</th><th class="hide-m">Джерело / UTM</th><th class="num">Замовл.</th><th class="num">Оборот</th><th class="num">Прибуток</th><th>Сегмент</th><th>Статус</th><th>Коментарі менеджера</th><th></th></tr></thead><tbody>';
   rows.forEach(function(l){
     var nm=l.company||l.name||'—';
     var M=money(l.id), D=staleDays(l), cls=staleClass(l);
@@ -835,13 +840,14 @@ function render(){
     else if(D===null) ageTxt='<span class="age r"><b>немає</b><br>коментарів</span>';
     else ageTxt='<span class="age '+(D>=14?'r':(D>=7?'y':''))+'"><b>'+D+'</b> дн.</span>';
     if(l.next_contact_at){
-      var nd=new Date(l.next_contact_at*1000), over=l.next_contact_at<=Date.now()/1000;
+      var nd=new Date(l.next_contact_at*1000), over=contactDue(l);
       ageTxt+='<div class="meta" style="'+(over?'color:#c62828;font-weight:600':'')+'">→ '
-             +nd.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit'})+(over?' (!)':'')+'</div>';
+             +nd.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',year:'2-digit'})+(over?' (!)':'')+'</div>';
     }
     var cl=COMMENTS[l.id]||[], last=cl[0];
     h+='<tr class="'+cls+'">'
-     +'<td style="white-space:nowrap;font-size:13px">'+dt(l.created_at)+'</td>'
+     +'<td style="white-space:nowrap;font-size:13px">'+dt(l.created_at)
+        +(noAnswer(l)?'<div class="noans"><span class="no-deal" title="Статус досі «Новий». Відповіли: поставте «В роботі»">без відповіді '+Math.floor((Date.now()-ts(l.created_at))/864e5)+' дн.</span></div>':'')+'</td>'
      +'<td><div class="who">'+esc(nm)+'</div>'+(l.company&&l.name?'<div class="meta">'+esc(l.name)+'</div>':'')
         +(l.message?'<div class="meta" title="'+esc(l.message)+'">'+esc(l.message.slice(0,60))+(l.message.length>60?'…':'')+'</div>':'')+'</td>'
      +'<td><a class="mail" href="mailto:'+esc(l.email)+'">'+esc(l.email)+'</a>'+(l.phone?'<div class="meta"><a class="mail" href="tel:'+esc(l.phone)+'">'+esc(l.phone)+'</a></div>':'')+'</td>'
@@ -864,12 +870,15 @@ function render(){
              +(cl.length>1?' · <a href="#" class="more" data-id="'+l.id+'">ще '+(cl.length-1)+'</a>':'')+'</div></div>'
             :'<div class="last" style="color:#bbb">коментарів ще немає</div>')
         +'<textarea class="cm" data-id="'+l.id+'" rows="2" placeholder="Що зробили, про що домовились…"></textarea>'
-        +'<div class="row2"><input type="date" class="nx" data-id="'+l.id+'" value="'+(l.next_contact_at?isoDay(new Date(l.next_contact_at*1000)):'')+'" title="Наступний контакт. Зберігається одразу">'
+        +'<div class="row2"><input type="date" class="nx" data-id="'+l.id+'" value="'+(l.next_contact_at?localISO(new Date(l.next_contact_at*1000)):'')+'" title="Наступний контакт">'
         +'<button class="cmsave" data-id="'+l.id+'">Додати</button><span class="st2" data-for="'+l.id+'"></span></div></td>'
      +'<td><button class="del" data-id="'+l.id+'" title="Видалити лід">✕</button></td>'
      +'</tr>';
   });
-  box.innerHTML=h+'</tbody></table>';
+  box.innerHTML=h+'</tbody></table></div>';
+  var names=[].map.call(box.querySelectorAll('thead th'),function(x){return x.textContent;});
+  box.querySelectorAll('tbody tr').forEach(function(tr){[].forEach.call(tr.children,function(td,i){if(names[i])td.dataset.l=names[i];});});
+  Object.keys(drafts).forEach(function(id){var x=box.querySelector('.cm[data-id="'+id+'"]');if(x)x.value=drafts[id];});
   // Коментар — окремий запис з автором і часом, а не перезапис одного поля.
   // Ctrl+Enter зберігає: менеджер пише багато і не тягнеться до миші.
   box.querySelectorAll('.cmsave').forEach(function(b){
@@ -879,22 +888,30 @@ function render(){
       var nx=box.querySelector('.nx[data-id="'+id+'"]');
       var st=box.querySelector('.st2[data-for="'+id+'"]');
       var txt=(ta.value||'').trim();
-      if(!txt){ ta.focus(); return; }
       var L=LEADS.find(function(x){return String(x.id)===String(id);});
-      // Розділ 7 ТЗ, з 01.01.2027 і для «В роботі»: дата
+      var nxTs=nx.value?Math.floor(new Date(nx.value+'T12:00:00').getTime()/1000):null;
+      if(!txt){
+        // Змінили тільки дату: зберігаємо її, коментар не обовʼязковий.
+        if(!L||nx.value===(L.next_contact_at?localISO(new Date(L.next_contact_at*1000)):'')){ st.textContent='напишіть коментар'; ta.focus(); return; }
+        this.disabled=true; st.textContent='збереження…';
+        try{ await api('/api/leads/update',{id:parseInt(id),next_contact_at:nxTs}); L.next_contact_at=nxTs; render(); }
+        catch(e){ st.textContent='✕ помилка'; this.disabled=false; }
+        return;
+      }
+      // Розділ 7 ТЗ: для «В очікуванні рішення» і «Зразки надіслані» дата
       // наступного контакту обовʼязкова — інакше лід нікуди не потрапляє.
       if(L&&NEED_NEXT.indexOf(L.status)>=0&&!nx.value&&!L.next_contact_at){
         st.textContent='вкажіть дату наступного контакту'; nx.focus(); return;
       }
       this.disabled=true; st.textContent='збереження…';
       var payload={lead_id:parseInt(id),body:txt};
-      if(nx.value) payload.next_contact_at=noonTs(nx.value);
+      if(nxTs) payload.next_contact_at=nxTs;
       try{
         var r=await api('/api/leads/comment',payload);
         if(r&&r.lead&&L){ L.last_comment_at=r.lead.last_comment_at; L.next_contact_at=r.lead.next_contact_at; }
         if(!COMMENTS[id]) COMMENTS[id]=[];
         COMMENTS[id].unshift({body:txt,author_email:(window.ME||''),created_at:Math.floor(Date.now()/1000)});
-        st.textContent='✓ додано';
+        ta.value='';
         render();
       }catch(e){ st.textContent='✕ помилка'; this.disabled=false; }
     });
@@ -931,21 +948,21 @@ function render(){
   });
   box.querySelectorAll('.st').forEach(function(sel){
     sel.addEventListener('change',async function(){
-      var id=this.dataset.id,v=this.value,el=this;el.disabled=true;
-      var L=LEADS.find(function(x){return String(x.id)===String(id);});
-      var nx=box.querySelector('.nx[data-id="'+id+'"]'), st=box.querySelector('.st2[data-for="'+id+'"]');
-      var p={id:parseInt(id),status:v}, auto=NEED_NEXT.indexOf(v)>=0&&L&&!L.next_contact_at, d=nx.value||plusWork(3);
-      // Відкритий лід без дати зникає з контролю: ставимо +3 робочі дні й просимо поправити.
-      if(auto) p.next_contact_at=noonTs(d);
-      try{await api('/api/leads/update',p);
+      var id=this.dataset.id,v=this.value,el=this;
+      var L=LEADS.find(function(x){return String(x.id)===String(id);}), was=(L&&L.status)||'new';
+      el.disabled=true;
+      try{await api('/api/leads/update',{id:parseInt(id),status:v});
         if(L)L.status=v;
-        if(auto){ L.next_contact_at=p.next_contact_at; if(!nx.value){ nx.value=d; st.textContent='дату поставлено на +3 робочі дні, змініть за потреби'; } }
-        // Поле причини зʼявляється/зникає одразу, без перезавантаження таблиці —
-        // інакше менеджер втратив би фокус і місце в довгому списку.
-        var w=box.querySelector('.rj-wrap[data-for="'+id+'"]');
-        if(w) w.style.display = (v==='lost') ? '' : 'none';
-        refreshTop();
-      }catch(e){alert('Не вдалося оновити статус: '+e.message);}
+        // Таблицю не перемальовуємо: менеджер втратив би місце в довгому списку.
+        var w=box.querySelector('.rj-wrap[data-for="'+id+'"]'); if(w) w.style.display=v==='lost'?'':'none';
+        var na=el.closest('tr').querySelector('.noans'); if(na&&v!=='new') na.remove();
+        refreshTop(); renderAlert();
+        // Для цих статусів дата наступного контакту обовʼязкова, інакше заявка зависає.
+        if(NEED_NEXT.indexOf(v)>=0&&L&&!L.next_contact_at){
+          var h=box.querySelector('.st2[data-for="'+id+'"]'), n=box.querySelector('.nx[data-id="'+id+'"]');
+          if(h) h.textContent='вкажіть дату наступного контакту'; if(n) n.focus();
+        }
+      }catch(e){ el.value=was; alert('Не вдалося оновити статус: '+e.message); }
       el.disabled=false;
     });
   });
@@ -966,7 +983,7 @@ function render(){
       try{await api('/api/leads/update',{id:parseInt(id),segment:v||null});
         var L=LEADS.find(function(x){return String(x.id)===String(id);});if(L)L.segment=v||null;
         refreshTop();
-      }catch(e){alert('Не вдалося оновити сегмент: '+e.message);}
+      }catch(e){var O=LEADS.find(function(x){return String(x.id)===String(id);});el.value=(O&&O.segment)||'';alert('Не вдалося оновити сегмент: '+e.message);}
       el.disabled=false;
     });
   });
@@ -976,12 +993,24 @@ function render(){
       try{await api('/api/leads/update',{id:parseInt(id),reject_reason:v||null});
         var L=LEADS.find(function(x){return String(x.id)===String(id);});if(L)L.reject_reason=v||null;
         refreshTop();
-      }catch(e){alert('Не вдалося зберегти причину: '+e.message);}
+      }catch(e){var O=LEADS.find(function(x){return String(x.id)===String(id);});el.value=(O&&O.reject_reason)||'';alert('Не вдалося зберегти причину: '+e.message);}
       el.disabled=false;
     });
   });
 }
 
+// Забуті заявки видно завжди, хоч би який період обрано: типові «30 днів» ховали старіші.
+function renderAlert(){
+  var box=document.getElementById('alertbox'), late=LEADS.filter(noAnswer);
+  if(!late.length){ box.innerHTML=''; return; }
+  var oldest=Math.min.apply(null,late.map(function(l){return ts(l.created_at);}));
+  box.innerHTML='<div class="late"><span><b>Без відповіді понад добу: '+late.length+'</b>. Найстаріша чекає '+Math.floor((Date.now()-oldest)/864e5)+' дн., з '+new Date(oldest).toLocaleDateString('uk-UA')+'.</span><button class="btn" id="late-show">Показати</button></div>';
+  document.getElementById('late-show').onclick=function(){
+    ['f-status','f-deal','f-source','f-segment','f-q'].forEach(function(id){document.getElementById(id).value='';});
+    document.getElementById('f-age').value='noans'; render();
+    document.getElementById('tablebox').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+}
 // Перерахунок верхньої частини без перемальовування таблиці.
 function refreshTop(){
   var R=periodRange();
@@ -1006,7 +1035,10 @@ async function load(){
     var u2=document.getElementById('upd2'); if(u2) u2.textContent=stamp;
     render();
   }catch(e){
-    document.getElementById('tablebox').innerHTML='<div class="empty">Помилка завантаження: '+esc(e.message)+'</div>';
+    document.getElementById('upd').textContent='дані не завантажено';
+    document.getElementById('tablebox').innerHTML='<div class="empty"></div>';
+    if(e.status===403) SnecoAuth.showDenied(document.querySelector('#tablebox .empty'),TOKEN);
+    else document.querySelector('#tablebox .empty').textContent='Помилка завантаження: '+e.message;
   }
 }
 
@@ -1018,8 +1050,8 @@ document.getElementById('f-period').addEventListener('change',function(){
   ['f-from','f-to'].forEach(function(id){document.getElementById(id).style.display=custom?'':'none';});
   if(custom&&!document.getElementById('f-from').value){
     var d=new Date(); d.setDate(d.getDate()-30);
-    document.getElementById('f-from').value=d.toISOString().slice(0,10);
-    document.getElementById('f-to').value=new Date().toISOString().slice(0,10);
+    document.getElementById('f-from').value=localISO(d);
+    document.getElementById('f-to').value=localISO(new Date());
   }
   render();
 });
@@ -1037,10 +1069,12 @@ document.getElementById('purge').addEventListener('click',async function(){
 });
 document.getElementById('csv').addEventListener('click',function(){
   var cols=['created_at','status','source','name','company','email','phone','message','utm_source','utm_medium','utm_campaign','ms_counterparty_id'];
-  var csv=[cols.join(',')].concat(LEADS.map(function(l){return cols.map(function(c){return '"'+String(l[c]==null?'':l[c]).replace(/"/g,'""')+'"';}).join(',');})).join('\n');
+  // Поля пише будь-хто з публічної форми: значення, що починається як формула, Excel виконав би.
+  var cell=function(v){v=String(v==null?'':v);if(/^[=@\t\r]|^[+-](?![\d\s()-]+$)/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+  var csv=[cols.join(',')].concat(LEADS.map(function(l){return cols.map(function(c){return cell(l[c]);}).join(',');})).join('\n');
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:'text/csv;charset=utf-8'}));
-  a.download='sneco-leads-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  a.download='sneco-leads-'+localISO(new Date())+'.csv';a.click();
 });
 
 window.bootLeads=function(token){TOKEN=token;load();};

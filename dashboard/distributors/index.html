@@ -215,7 +215,7 @@ footer{margin-top:28px; font-size:11.5px; color:var(--muted); line-height:1.6}
 .dashauth-back{display:block;text-align:center;margin-top:18px;font-size:12px;color:#888;text-decoration:none}
 .dashauth-back:hover{color:#FCC01B}
 .dashauth-session{position:fixed;top:12px;right:12px;z-index:10000;background:rgba(141,198,63,.18);color:#8DC63F;border:1px solid rgba(141,198,63,.35);padding:5px 12px;border-radius:14px;font-size:11px;font-family:-apple-system,sans-serif;font-weight:600;display:flex;align-items:center;gap:8px}
-@media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center}}
+@media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center;background:#F0F7E6;color:#3F5F14}.dashauth-session button{min-width:32px;min-height:32px}}
 .dashauth-session button{background:none;border:0;color:#8DC63F;cursor:pointer;font-size:14px;padding:0;line-height:1}
 body.dash-locked{overflow:hidden}
 .load-hero{padding:70px 20px;text-align:center;color:var(--muted)}
@@ -223,26 +223,11 @@ body.dash-locked{overflow:hidden}
 @keyframes dspin{to{transform:rotate(360deg)}}
 </style>
 
-<script>
-// v2.78.91 UX: global 401 handler — JWT expired → friendly redirect screen
-(function(){
-  const _origFetch = window.fetch;
-  window.fetch = async function(...args) {
-    const r = await _origFetch.apply(this, args);
-    if (r.status === 401 && args[0] && typeof args[0] === 'string' && args[0].includes('sneco-auth')) {
-      const _nativeLogin = document.body?.classList?.contains('dash-locked') ||
-                            document.getElementById('dashauth-overlay');
-      if (!_nativeLogin) {
-        window._snAuthBlock = 'dashboard';
-        if (window.snEco?.handle401) { window.snEco.handle401('dashboard'); }
-      }
-    }
-    return r;
-  };
-})();
-</script>
 <script src="../_shared/helpers.js"></script>
 
+<style>
+@media(max-width:760px){button,select,input,.tab,.theme-btn,.flt .chip{min-height:32px} .flt .chip,.chips .chip{display:inline-flex;align-items:center} a.theme-btn{display:inline-flex;align-items:center}}
+</style>
 </head>
 <body class="dash-locked">
 
@@ -275,11 +260,9 @@ body.dash-locked{overflow:hidden}
   function showSessionBadge(em, exp){
     const b = document.createElement('div');
     b.className = 'dashauth-session';
-    const totalMins = Math.max(0, Math.floor((exp*1000 - Date.now())/60000));
-    const timeLabel = totalMins >= 60
-      ? Math.floor(totalMins/60) + 'h ' + (totalMins%60 ? (totalMins%60) + 'm' : '')
-      : totalMins + 'min';
-    b.innerHTML = '✓ ' + em + ' · ' + timeLabel.trim() + ' <button title="Lock">🔒</button>';
+    const hours = Math.max(0, Math.floor((exp*1000 - Date.now())/3600000));
+    const timeLabel = 'вхід діє ще ' + (hours >= 24 ? Math.floor(hours/24) + ' дн.' : hours + ' год');
+    b.innerHTML = '✓ ' + String(em || '').replace(/[<>&"]/g, '') + ' · ' + timeLabel + ' <button title="Вийти">🔒</button>';
     b.querySelector('button').onclick = () => { localStorage.removeItem(STORAGE_KEY); location.reload(); };
     document.body.appendChild(b);
   }
@@ -327,7 +310,7 @@ body.dash-locked{overflow:hidden}
         if (!r.ok) {
           const j = await r.json().catch(()=>({}));
           if (j.error === 'not_in_whitelist') {
-            msg.innerHTML = `❌ Цього email немає у whitelist. <a href="mailto:vg@sneco.ua?subject=Distributors%20Dashboard%20whitelist">✉ Запит до vg@sneco.ua</a>`;
+            msg.innerHTML = `❌ Цієї пошти немає у списку доступу. <a href="mailto:vg@sneco.ua?subject=Distributors%20Dashboard%20whitelist">✉ Запит до vg@sneco.ua</a>`;
           } else {
             msg.textContent = 'Помилка: ' + (j.error || r.status);
           }
@@ -392,6 +375,7 @@ body.dash-locked{overflow:hidden}
   </div>
   <a class="theme-btn" href="../distributors-tz/" style="text-decoration:none;margin-right:6px">База за ТЗ →</a><button class="theme-btn" id="themeBtn" type="button">◐ Тема</button>
 </header>
+<nav style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:13px;line-height:32px"><b>Україна: скоринг</b><a href="../distributors-tz/">Україна: база за ТЗ</a><a href="../distributors-reg/">Україна: регіональні</a><a href="../distributors-sk/">Словаччина</a><a href="../">Усі дашборди</a></nav>
 
 <div class="load-hero" id="loadHero"><div class="sp"></div><div>Завантаження даних…</div></div>
 <div class="kpis" id="kpis"></div>
@@ -447,7 +431,7 @@ body.dash-locked{overflow:hidden}
 </section>
 
 <footer>
-  Дані: CRM-таблиця (Google Sheets) · відкриті реєстри (YouControl, Opendatabot, Clarity Project, ua-region) · сайти компаній · вакансії Work.ua / Robota.ua · 38 дослідницьких агентів, 54 верифікаційні перевірки. Дата аналізу: 18.08.2026. Фінансові показники — з відкритої звітності за 2025 рік. Самозаявлені цифри покриття (ТТ) позначені у профілях. Перед контрактом — повна платна перевірка контрагента (YouControl / Vkursi).
+  Дані: CRM-таблиця (Google Sheets) · відкриті реєстри (YouControl, Opendatabot, Clarity Project, ua-region) · сайти компаній · вакансії Work.ua / Robota.ua · 38 дослідницьких агентів, 54 верифікаційні перевірки. Фінансові показники — з відкритої звітності за 2025 рік. Самозаявлені цифри покриття (ТТ) позначені у профілях. Перед контрактом — повна платна перевірка контрагента (YouControl / Vkursi).
 </footer>
 </div>
 
@@ -490,6 +474,7 @@ window.bootDistributors = async function(token){
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
       body: JSON.stringify({ name: 'distributors' })
     });
+    if (r.status === 403) { SnecoAuth.showDenied(document.getElementById('loadHero'), token); return; }
     if (!r.ok) throw new Error('HTTP ' + r.status);
     DATA = await r.json();
     const lh = document.getElementById('loadHero');
@@ -512,6 +497,7 @@ $('#themeBtn').addEventListener('click', () => {
 
 /* subline */
 $('#subline').textContent = `7 контрагентів із таблиці + ${DATA.meta.new} нових знайдених · оцінка за 10 зваженими критеріями · ${DATA.meta.date}`;
+snEco.showDataDate(document.getElementById('subline'), DATA.meta.date);
 
 /* KPI */
 const kpis = [

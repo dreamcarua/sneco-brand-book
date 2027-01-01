@@ -2,11 +2,100 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="refresh" content="0;url=dashboard.html">
-<title>snEco · Sales Dashboard</title>
-<script>location.replace('dashboard.html');</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>snEco · Усі дашборди</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f3f0;color:#1E1E1E;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.5}
+header{background:#1E1E1E;color:#fff;padding:22px 20px 16px}
+.in{max-width:1120px;margin:0 auto}
+.logo{font-weight:900;font-size:19px}.logo span{color:#FCC01B}
+h1{font-size:28px;line-height:1.2;margin:8px 0 6px}
+header p{margin:0;color:#cfcfcf;max-width:720px;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+nav a{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+nav a:hover,nav a:focus-visible{background:#FCC01B;color:#1E1E1E}
+main{padding:20px 0 60px}@media(max-width:1160px){main{padding:20px 20px 60px}}
+#fresh{background:#fff;border:1px solid #e0e0d8;border-left:5px solid #b5b5aa;border-radius:10px;padding:11px 15px;font-size:14px}
+#fresh.ok{border-left-color:#8DC63F}#fresh.old{border-left-color:#E5484D;background:#fff5f4}
+section{scroll-margin-top:12px}
+h2{font-size:20px;margin:28px 0 0}
+.who{margin:0 0 12px;color:#62625c;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
+.card{display:flex;gap:13px;background:#fff;border:1px solid #e0e0d8;border-radius:12px;padding:16px;text-decoration:none;color:inherit;min-width:0}
+.card:hover,.card:focus-visible{border-color:#FCC01B;box-shadow:0 4px 14px rgba(0,0,0,.07);outline:0}
+.ic{font-size:24px;line-height:1.2;flex:0 0 30px}
+.tx{min-width:0}.tx b{display:block;font-size:16px}
+.d{display:block;font-size:13.5px;color:#444;margin-top:3px}
+.f{display:block;font-size:12px;color:#62625c;margin-top:8px}
+footer{font-size:13px;color:#62625c;margin-top:30px}
+</style>
 </head>
 <body>
-<p>Redirecting to <a href="dashboard.html">Sales Analytics Dashboard</a>…</p>
+<header><div class="in">
+<div class="logo">sn<span>Eco</span></div>
+<h1>Усі дашборди</h1>
+<p>Оберіть сторінку. Кожна питає вхід окремо: Google або код на робочу пошту, вхід діє 30 днів. Якщо доступу немає, напишіть адміністратору.</p>
+<nav aria-label="Розділи"><a href="#sales">Продажі</a><a href="#stock">Виробництво і склад</a><a href="#money">Гроші</a><a href="#marketing">Маркетинг</a><a href="#people">Люди</a><a href="#ref">Довідка</a></nav>
+</div></header>
+<main class="in">
+<div id="fresh" role="status">Перевіряємо, коли оновились дані МойСкладу…</div>
+<section id="sales"><h2>Продажі</h2><p class="who">Менеджерам з продажу та керівнику</p><div class="grid">
+<a class="card" href="dashboard.html"><span class="ic" aria-hidden="true">📊</span><span class="tx"><b>Продажі</b><span class="d">Виручка, клієнти й товари за обраний період, динаміка по місяцях, хто давно не купував.</span><span class="f">Дані МойСкладу, оновлення щодня</span></span></a>
+<a class="card" href="customer-360/customer-360.html"><span class="ic" aria-hidden="true">👥</span><span class="tx"><b>Картка клієнта</b><span class="d">Один клієнт на одній сторінці: покупки, оплати, борг, історія подій, нотатки.</span><span class="f">Дані МойСкладу, оновлення щодня</span></span></a>
+<a class="card" href="clients/"><span class="ic" aria-hidden="true">🎯</span><span class="tx"><b>Клієнти</b><span class="d">Компанії, яким варто подзвонити: причина, контакти, готовий текст. Берете компанію і записуєте результат.</span><span class="f">Живі записи, видно одразу</span></span></a>
+<a class="card" href="leads/leads.html"><span class="ic" aria-hidden="true">📥</span><span class="tx"><b>Заявки дистриб’юторів</b><span class="d">Заявки з форм на сайті: статус, коментарі, дата наступного контакту, хто чекає без відповіді.</span><span class="f">Живі записи, видно одразу</span></span></a>
+<a class="card" href="distributors/"><span class="ic" aria-hidden="true">🧭</span><span class="tx"><b>Дистриб’ютори України</b><span class="d">Список компаній з оцінкою за критеріями: кому телефонувати першим.</span><span class="f">Довідкові дані: дата вказана на сторінці</span></span></a>
+<a class="card" href="distributors-reg/"><span class="ic" aria-hidden="true">🗺️</span><span class="tx"><b>Дистриб’ютори, регіональні</b><span class="d">Регіональні та місцеві компанії по областях.</span><span class="f">Довідкові дані: дата вказана на сторінці</span></span></a>
+<a class="card" href="distributors-tz/"><span class="ic" aria-hidden="true">📋</span><span class="tx"><b>Дистриб’ютори за технічним завданням</b><span class="d">База, зібрана за окремим завданням, з оцінкою.</span><span class="f">Довідкові дані: дата вказана на сторінці</span></span></a>
+<a class="card" href="distributors-sk/"><span class="ic" aria-hidden="true">🇸🇰</span><span class="tx"><b>Дистриб’ютори Словаччини</b><span class="d">Компанії Словаччини з оцінкою за критеріями.</span><span class="f">Довідкові дані: дата вказана на сторінці</span></span></a>
+</div></section>
+<section id="stock"><h2>Виробництво і склад</h2><p class="who">Виробництву, закупівлям, логістиці</p><div class="grid">
+<a class="card" href="inventory/inventory.html"><span class="ic" aria-hidden="true">📦</span><span class="tx"><b>Склад</b><span class="d">Скільки й на яку суму лежить сировини, упаковки та готової продукції, що в дорозі, як швидко обертається.</span><span class="f">Дані МойСкладу, оновлення щодня</span></span></a>
+<a class="card" href="production/production.html"><span class="ic" aria-hidden="true">🏭</span><span class="tx"><b>Виробництво</b><span class="d">Випуск по місяцях і за смаками, кількість виробничих операцій.</span><span class="f">Дані МойСкладу, оновлення щодня</span></span></a>
+<a class="card" href="procurement/procurement.html"><span class="ic" aria-hidden="true">🛒</span><span class="tx"><b>Закупівлі</b><span class="d">Закупівлі за постачальниками й місяцями, відкриті замовлення, неоплачені приймання.</span><span class="f">Дані МойСкладу, оновлення щодня</span></span></a>
+</div></section>
+<section id="money"><h2>Гроші</h2><p class="who">Власникам і фінансам</p><div class="grid">
+<a class="card" href="finance/finance.html"><span class="ic" aria-hidden="true">💰</span><span class="tx"><b>Фінанси</b><span class="d">Надходження й витрати по місяцях, хто нам винен і на скільки прострочив.</span><span class="f">Дані МойСкладу, оновлення щодня</span></span></a>
+<a class="card" href="expenses/expenses.html"><span class="ic" aria-hidden="true">💸</span><span class="tx"><b>Витрати та окупність</b><span class="d">Скільки валового прибутку повертаємо мережам маркетингом, база мереж з умовами й журналом.</span><span class="f">Дані МойСкладу, оновлення щодня</span></span></a>
+<a class="card" href="book/"><span class="ic" aria-hidden="true">📖</span><span class="tx"><b>Книга бізнесу</b><span class="d">Підсумки місяців для власників: виручка, маржа, клієнти, гроші. Доступ обмежений.</span><span class="f">Оновлюється після закриття місяця</span></span></a>
+</div></section>
+<section id="marketing"><h2>Маркетинг</h2><p class="who">Маркетингу та роботі з блогерами</p><div class="grid">
+<a class="card" href="creators/creators.html"><span class="ic" aria-hidden="true">🎬</span><span class="tx"><b>Заявки блогерів</b><span class="d">Заявки авторів, оцінка, статус, промокоди та продажі за ними.</span><span class="f">Живі записи, видно одразу</span></span></a>
+<a class="card" href="creators/guide.html"><span class="ic" aria-hidden="true">📘</span><span class="tx"><b>Інструкція для роботи з блогерами</b><span class="d">Що робити щодня, як рахується бал заявки, які листи йдуть авторам.</span><span class="f">Інструкція</span></span></a>
+<a class="card" href="competitors/"><span class="ic" aria-hidden="true">⚔️</span><span class="tx"><b>Конкуренти</b><span class="d">Бренди, ціни на полиці, реклама й позиціонування, досьє по кожному бренду.</span><span class="f">Довідкові дані: дата вказана на сторінці</span></span></a>
+</div></section>
+<section id="people"><h2>Люди</h2><p class="who">HR і керівникам</p><div class="grid">
+<a class="card" href="hr/"><span class="ic" aria-hidden="true">🧑‍🤝‍🧑</span><span class="tx"><b>Команда і найм</b><span class="d">Співробітники, кандидати, вакансії. Суми зарплат бачать лише люди з окремим доступом.</span><span class="f">Живі записи, видно одразу</span></span></a>
+</div></section>
+<section id="ref"><h2>Довідка</h2><p class="who">Усім</p><div class="grid">
+<a class="card" href="ask/"><span class="ic" aria-hidden="true">🤖</span><span class="tx"><b>Запитати дані</b><span class="d">Ставите запитання звичайними словами, отримуєте відповідь з таблицею. Цифри для рішень звіряйте з дашбордом.</span><span class="f">Дані МойСкладу, оновлення щодня</span></span></a>
+<a class="card" href="tt-guide/"><span class="ic" aria-hidden="true">🤝</span><span class="tx"><b>Посібник торгової команди</b><span class="d">Для торгових представників дистриб’юторів: продукт, аргументи, заперечення.</span><span class="f">Довідкові матеріали</span></span></a>
+<a class="card" href="../"><span class="ic" aria-hidden="true">📗</span><span class="tx"><b>Brand Bible</b><span class="d">Бренд, продукт, правила, інструкції для команди.</span><span class="f">Довідкові матеріали</span></span></a>
+</div></section>
+<footer>На цій сторінці немає цифр компанії: вони відкриваються лише після входу.</footer>
+</main>
+<script>
+// Свіжість бази з МойСкладу: публічна адреса, віддає лише журнал запусків.
+(function(){
+  var box=document.getElementById('fresh');
+  function put(cls,text){ box.className=cls; box.textContent=text; }
+  var ctl=new AbortController(), t=setTimeout(function(){ctl.abort();},12000);
+  fetch('https://sneco-auth.vg-ab6.workers.dev/api/dashboard/last-sync',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:ctl.signal})
+  .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function(j){
+    var items=(j&&j.items)||[], ok=null;
+    for(var i=0;i<items.length;i++){ if(items[i].status==='success'&&items[i].finished_at>0){ ok=items[i]; break; } }
+    if(!ok) return put('old','Серед останніх оновлень бази МойСкладу немає жодного успішного. Цифри можуть бути старими.');
+    var d=new Date(ok.finished_at*1000), h=(Date.now()-d.getTime())/36e5;
+    var when=d.toLocaleString('uk-UA',{timeZone:'Europe/Kyiv',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    if(h<36) put('ok','Дані МойСкладу оновлено '+when+' за Києвом.');
+    else put('old','Дані МойСкладу востаннє оновлено '+when+' за Києвом, це понад півтори доби тому. Цифри можуть бути неповними.');
+  })
+  .catch(function(){ put('','Не вдалося дізнатись час оновлення даних МойСкладу. Дату дивіться на самій сторінці.'); })
+  .then(function(){ clearTimeout(t); });
+})();
+</script>
 </body>
 </html>

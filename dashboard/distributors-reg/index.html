@@ -260,7 +260,7 @@ table.t-call th{white-space:normal} table.t-call th:nth-child(1){width:3%} table
 .dashauth-back{display:block;text-align:center;margin-top:18px;font-size:12px;color:#888;text-decoration:none}
 .dashauth-back:hover{color:#FEBF27}
 .dashauth-session{position:fixed;top:12px;right:12px;z-index:10000;background:rgba(150,193,31,.18);color:#96C11F;border:1px solid rgba(150,193,31,.35);padding:5px 12px;border-radius:14px;font-size:11px;font-family:-apple-system,sans-serif;font-weight:600;display:flex;align-items:center;gap:8px}
-@media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center}}
+@media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center;background:#F0F7E6;color:#3F5F14}.dashauth-session button{min-width:32px;min-height:32px}}
 .dashauth-session button{background:none;border:0;color:#96C11F;cursor:pointer;font-size:14px;padding:0;line-height:1}
 body.dash-locked{overflow:hidden}
 .load-hero{padding:70px 20px;text-align:center;color:var(--muted)}
@@ -268,26 +268,11 @@ body.dash-locked{overflow:hidden}
 @keyframes dspin{to{transform:rotate(360deg)}}
 </style>
 
-<script>
-// v2.78.91 UX: global 401 handler — JWT expired → friendly redirect screen
-(function(){
-  const _origFetch = window.fetch;
-  window.fetch = async function(...args) {
-    const r = await _origFetch.apply(this, args);
-    if (r.status === 401 && args[0] && typeof args[0] === 'string' && args[0].includes('sneco-auth')) {
-      const _nativeLogin = document.body?.classList?.contains('dash-locked') ||
-                            document.getElementById('dashauth-overlay');
-      if (!_nativeLogin) {
-        window._snAuthBlock = 'dashboard';
-        if (window.snEco?.handle401) { window.snEco.handle401('dashboard'); }
-      }
-    }
-    return r;
-  };
-})();
-</script>
 <script src="../_shared/helpers.js"></script>
 
+<style>
+@media(max-width:760px){.flt select{max-width:100%}button,select,input,.tab,.theme-btn,.flt .chip{min-height:32px} .flt .chip,.chips .chip{display:inline-flex;align-items:center} a.theme-btn{display:inline-flex;align-items:center}}
+</style>
 </head>
 <body class="dash-locked">
 
@@ -320,11 +305,9 @@ body.dash-locked{overflow:hidden}
   function showSessionBadge(em, exp){
     const b = document.createElement('div');
     b.className = 'dashauth-session';
-    const totalMins = Math.max(0, Math.floor((exp*1000 - Date.now())/60000));
-    const timeLabel = totalMins >= 60
-      ? Math.floor(totalMins/60) + 'h ' + (totalMins%60 ? (totalMins%60) + 'm' : '')
-      : totalMins + 'min';
-    b.innerHTML = '✓ ' + em + ' · ' + timeLabel.trim() + ' <button title="Lock">🔒</button>';
+    const hours = Math.max(0, Math.floor((exp*1000 - Date.now())/3600000));
+    const timeLabel = 'вхід діє ще ' + (hours >= 24 ? Math.floor(hours/24) + ' дн.' : hours + ' год');
+    b.innerHTML = '✓ ' + String(em || '').replace(/[<>&"]/g, '') + ' · ' + timeLabel + ' <button title="Вийти">🔒</button>';
     b.querySelector('button').onclick = () => { localStorage.removeItem(STORAGE_KEY); location.reload(); };
     document.body.appendChild(b);
   }
@@ -372,7 +355,7 @@ body.dash-locked{overflow:hidden}
         if (!r.ok) {
           const j = await r.json().catch(()=>({}));
           if (j.error === 'not_in_whitelist') {
-            msg.innerHTML = `❌ Цього email немає у whitelist. <a href="mailto:vg@sneco.ua?subject=Distributors%20Dashboard%20whitelist">✉ Запит до vg@sneco.ua</a>`;
+            msg.innerHTML = `❌ Цієї пошти немає у списку доступу. <a href="mailto:vg@sneco.ua?subject=Distributors%20Dashboard%20whitelist">✉ Запит до vg@sneco.ua</a>`;
           } else {
             msg.textContent = 'Помилка: ' + (j.error || r.status);
           }
@@ -439,11 +422,12 @@ body.dash-locked{overflow:hidden}
     <button class="theme-btn" onclick="tgTheme()">Тема</button>
   </div>
 </header>
+<nav style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:13px;line-height:32px"><a href="../distributors/">Україна: скоринг</a><a href="../distributors-tz/">Україна: база за ТЗ</a><b>Україна: регіональні</b><a href="../distributors-sk/">Словаччина</a><a href="../">Усі дашборди</a></nav>
 <div class="load-hero" id="loadHero"><div class="sp"></div><div>Завантаження даних…</div></div>
 <div class="kpis" id="kpis"></div>
 <div class="tabs" id="tabs"></div>
 <div id="panes"></div>
-<div class="card small mut" style="margin-top:22px">Структура — за ТЗ «Дослідження та систематизація дистрибʼюторів для snEco» (вересень 2026, з урахуванням побажань Анни). Джерела — ЄДР, Clarity Project, Opendatabot, YouControl, сайти компаній, work.ua/robota.ua. Ризики — лише за надійними публічними джерелами. Де даних немає — «Не знайдено у відкритих джерелах».</div>
+<div class="card small mut" style="margin-top:22px">Структура — за ТЗ «Дослідження та систематизація дистрибʼюторів для snEco». Джерела — ЄДР, Clarity Project, Opendatabot, YouControl, сайти компаній, work.ua/robota.ua. Ризики — лише за надійними публічними джерелами. Де даних немає — «Не знайдено у відкритих джерелах».</div>
 </div>
 
 <script>
@@ -454,6 +438,7 @@ function tgTheme(){const r=document.documentElement; r.setAttribute('data-theme'
 window.bootDistributors = async function(token){
   try {
     const r = await fetch(WORKER_URL + '/api/dashboard/blob', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body: JSON.stringify({name:'distributors-reg'})});
+    if (r.status === 403) { SnecoAuth.showDenied(document.getElementById('loadHero'), token); return; }
     if (!r.ok) throw new Error('HTTP ' + r.status);
     DATA = await r.json();
     const lh = document.getElementById('loadHero'); if (lh) lh.remove();
@@ -474,6 +459,7 @@ const F100=[['geo','Географія покриття',15],['team','Торго
 
 const C=DATA.companies;
 document.getElementById('subline').textContent=C.length+' компаній · '+C.filter(c=>c.grade==='A').length+' у групі A · '+DATA.meta.contacts+' контактів для прозвону · станом на '+DATA.meta.date;
+snEco.showDataDate(document.getElementById('subline'), DATA.meta.date);
 
 /* helpers */
 function card(p,t,s){const c=el('div','card'); if(t)c.append(el('h2',null,t)); if(s)c.append(el('div','sub',s)); p.append(c); return c}
