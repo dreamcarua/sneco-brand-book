@@ -594,7 +594,11 @@ var ST={'new':'Новий','contacted':'В роботі','pending':'В очік�
 // Фінальні статуси не контролюємо на прострочення: там уже нічого не чекаємо.
 var FINAL=['won','lost','duplicate','spam'];
 // Для цих статусів дата наступного контакту обовʼязкова — інакше лід зависає.
-var NEED_NEXT=['pending','sample-sent'];
+var NEED_NEXT=['contacted','pending','sample-sent'];
+function isoDay(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function noonTs(iso){return Math.floor(new Date(iso+'T12:00:00').getTime()/1000);}
+/** Дата через n робочих днів: пропозиція, менеджер може її змінити. */
+function plusWork(n){var d=new Date();while(n>0){d.setDate(d.getDate()+1);if(d.getDay()%6)n--;}return isoDay(d);}
 var MONEY={},COMMENTS={};
 function money(id){return MONEY[id]||{orders:0,ltv:0,profit:0,repeat_orders:0,first_at:null,last_at:null,cp_count:0};}
 function uah(v){return (Math.round(v||0)).toLocaleString('uk-UA')+' ₴';}
@@ -860,7 +864,7 @@ function render(){
              +(cl.length>1?' · <a href="#" class="more" data-id="'+l.id+'">ще '+(cl.length-1)+'</a>':'')+'</div></div>'
             :'<div class="last" style="color:#bbb">коментарів ще немає</div>')
         +'<textarea class="cm" data-id="'+l.id+'" rows="2" placeholder="Що зробили, про що домовились…"></textarea>'
-        +'<div class="row2"><input type="date" class="nx" data-id="'+l.id+'" value="'+(l.next_contact_at?new Date(l.next_contact_at*1000).toISOString().slice(0,10):'')+'" title="Наступний контакт">'
+        +'<div class="row2"><input type="date" class="nx" data-id="'+l.id+'" value="'+(l.next_contact_at?isoDay(new Date(l.next_contact_at*1000)):'')+'" title="Наступний контакт. Зберігається одразу">'
         +'<button class="cmsave" data-id="'+l.id+'">Додати</button><span class="st2" data-for="'+l.id+'"></span></div></td>'
      +'<td><button class="del" data-id="'+l.id+'" title="Видалити лід">✕</button></td>'
      +'</tr>';
@@ -877,21 +881,21 @@ function render(){
       var txt=(ta.value||'').trim();
       if(!txt){ ta.focus(); return; }
       var L=LEADS.find(function(x){return String(x.id)===String(id);});
-      // Розділ 7 ТЗ: для «В очікуванні рішення» і «Зразки надіслані» дата
+      // Розділ 7 ТЗ, з 01.01.2027 і для «В роботі»: дата
       // наступного контакту обовʼязкова — інакше лід нікуди не потрапляє.
       if(L&&NEED_NEXT.indexOf(L.status)>=0&&!nx.value&&!L.next_contact_at){
         st.textContent='вкажіть дату наступного контакту'; nx.focus(); return;
       }
       this.disabled=true; st.textContent='збереження…';
       var payload={lead_id:parseInt(id),body:txt};
-      if(nx.value) payload.next_contact_at=Math.floor(new Date(nx.value+'T12:00:00').getTime()/1000);
+      if(nx.value) payload.next_contact_at=noonTs(nx.value);
       try{
         var r=await api('/api/leads/comment',payload);
         if(r&&r.lead&&L){ L.last_comment_at=r.lead.last_comment_at; L.next_contact_at=r.lead.next_contact_at; }
         if(!COMMENTS[id]) COMMENTS[id]=[];
         COMMENTS[id].unshift({body:txt,author_email:(window.ME||''),created_at:Math.floor(Date.now()/1000)});
         st.textContent='✓ додано';
-        kpis(LEADS); render();
+        render();
       }catch(e){ st.textContent='✕ помилка'; this.disabled=false; }
     });
   });
@@ -921,15 +925,21 @@ function render(){
       try{
         await api('/api/leads/delete',{id:parseInt(id)});
         LEADS=LEADS.filter(function(x){return String(x.id)!==String(id);});
-        kpis();render();
+        render();
       }catch(e){alert('Не вдалося видалити: '+e.message);this.disabled=false;}
     });
   });
   box.querySelectorAll('.st').forEach(function(sel){
     sel.addEventListener('change',async function(){
       var id=this.dataset.id,v=this.value,el=this;el.disabled=true;
-      try{await api('/api/leads/update',{id:parseInt(id),status:v});
-        var L=LEADS.find(function(x){return String(x.id)===String(id);});if(L)L.status=v;
+      var L=LEADS.find(function(x){return String(x.id)===String(id);});
+      var nx=box.querySelector('.nx[data-id="'+id+'"]'), st=box.querySelector('.st2[data-for="'+id+'"]');
+      var p={id:parseInt(id),status:v}, auto=NEED_NEXT.indexOf(v)>=0&&L&&!L.next_contact_at, d=nx.value||plusWork(3);
+      // Відкритий лід без дати зникає з контролю: ставимо +3 робочі дні й просимо поправити.
+      if(auto) p.next_contact_at=noonTs(d);
+      try{await api('/api/leads/update',p);
+        if(L)L.status=v;
+        if(auto){ L.next_contact_at=p.next_contact_at; if(!nx.value){ nx.value=d; st.textContent='дату поставлено на +3 робочі дні, змініть за потреби'; } }
         // Поле причини зʼявляється/зникає одразу, без перезавантаження таблиці —
         // інакше менеджер втратив би фокус і місце в довгому списку.
         var w=box.querySelector('.rj-wrap[data-for="'+id+'"]');
@@ -937,6 +947,17 @@ function render(){
         refreshTop();
       }catch(e){alert('Не вдалося оновити статус: '+e.message);}
       el.disabled=false;
+    });
+  });
+  box.querySelectorAll('.nx').forEach(function(nx){
+    nx.addEventListener('change',async function(){
+      var id=this.dataset.id, v=this.value, st=box.querySelector('.st2[data-for="'+id+'"]');
+      var L=LEADS.find(function(x){return String(x.id)===String(id);});
+      if(v&&v<'2020') return; // рік ще набирають з клавіатури
+      if(!v&&L&&NEED_NEXT.indexOf(L.status)>=0){ st.textContent='відкритому ліду потрібна дата'; if(L.next_contact_at) this.value=isoDay(new Date(L.next_contact_at*1000)); return; }
+      var ts=v?noonTs(v):null;
+      try{ await api('/api/leads/update',{id:parseInt(id),next_contact_at:ts}); if(L)L.next_contact_at=ts; st.textContent='✓ дату збережено'; refreshTop(); }
+      catch(e){ st.textContent='✕ дату не збережено'; }
     });
   });
   box.querySelectorAll('.sg').forEach(function(sel){
