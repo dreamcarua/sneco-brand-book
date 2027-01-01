@@ -23,6 +23,24 @@ snEco.fmtDate = function(d){
   return dt.toLocaleDateString('uk-UA', {day:'2-digit', month:'2-digit', year:'numeric'});
 };
 
+// Плашка «Дані станом на …» для довідкових сторінок, які не оновлюються щодня.
+// date: 'ДД.ММ.РРРР' з самих даних. Старше 90 днів показуємо як застаріле.
+snEco.showDataDate = function(afterEl, date){
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(date || '').trim());
+  const box = document.createElement('div');
+  box.id = 'data-date';
+  let old = true, text = 'Дата даних невідома';
+  if (m) {
+    const days = Math.floor((Date.now() - new Date(+m[3], +m[2] - 1, +m[1]).getTime()) / 864e5);
+    old = days > 90;
+    const ago = days < 1 ? 'сьогодні' : days < 60 ? days + ' дн. тому' : Math.floor(days / 30.4) + ' міс. тому';
+    text = 'Дані станом на ' + m[0] + ' (' + ago + ')' + (old ? '. Відтоді не оновлювались: ціни, контакти й ризики перевірте перед використанням' : '');
+  }
+  box.textContent = text;
+  box.style.cssText = 'display:inline-block;margin-top:8px;padding:5px 12px;border-radius:8px;font-size:12.5px;line-height:1.4;font-weight:600;color:#1E1E1E;background:' + (old ? '#FFD966' : '#DCEFC4');
+  afterEl.insertAdjacentElement('afterend', box);
+};
+
 snEco.fmtPct = function(n, decimals=1){
   return (n || 0).toFixed(decimals) + '%';
 };
@@ -59,6 +77,9 @@ snEco.handle401 = function(block){
              location.pathname.includes('inventory') ? 'inventory-dashboard' :
              location.pathname.includes('production') ? 'production-dashboard' :
              location.pathname.includes('attribution') ? 'attribution-dashboard' :
+             location.pathname.includes('leads') ? 'leads-dashboard' :
+             location.pathname.includes('creators') ? 'creators-dashboard' :
+             location.pathname.includes('competitors') ? 'competitors-dashboard' :
              'dashboard');
   }
   const o = document.createElement('div');
@@ -68,10 +89,10 @@ snEco.handle401 = function(block){
     <div style="background:#FCC01B;color:#1E1E1E;padding:30px 32px;border-radius:12px;text-align:center;max-width:420px;box-shadow:0 12px 48px rgba(0,0,0,0.5)">
       <div style="font-size:42px;margin-bottom:8px">🔒</div>
       <h2 style="margin:0 0 6px;font-size:19px">Сесія закінчилась</h2>
-      <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#3a3a3a">Увійдіть знову — через Google (1 клік) або email-OTP</p>
+      <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#3a3a3a">Увійдіть знову: через Google або за кодом на пошту</p>
       <div id="sn401-google-btn" style="display:flex;justify-content:center;margin-bottom:12px;min-height:42px"></div>
-      <div style="font-size:11px;color:#5a5a5a;margin:8px 0">— або —</div>
-      <button onclick="localStorage.removeItem('snEco-jwt-${block}'); location.reload();" style="background:#1E1E1E;color:#FCC01B;border:none;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;width:100%">Увійти через email-OTP</button>
+      <div style="font-size:11px;color:#5a5a5a;margin:8px 0">або</div>
+      <button onclick="localStorage.removeItem('snEco-jwt-${block}'); location.reload();" style="background:#1E1E1E;color:#FCC01B;border:none;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;width:100%">Увійти за кодом на пошту</button>
       <div id="sn401-msg" style="font-size:12px;color:#dc2626;margin-top:10px;min-height:14px"></div>
     </div>`;
   document.body.appendChild(o);
@@ -94,7 +115,7 @@ snEco.handle401 = function(block){
       setTimeout(tryStartGoogle, 200);  // wait for auth-google.js
     } else {
       const msg = document.getElementById('sn401-msg');
-      if (msg) msg.textContent = 'Google auth недоступний — використайте OTP';
+      if (msg) msg.textContent = 'Вхід через Google недоступний. Увійдіть за кодом на пошту';
     }
   }
   tryStartGoogle();

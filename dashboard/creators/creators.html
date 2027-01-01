@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <!-- 18.11.2026: копія leads.html для заявок зі сторінки sneco.ua/blogeram/ (блок creators-dashboard, scope=creators). Оновлювати разом з leads.html. -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -248,34 +249,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .dashauth-back:hover{color:#FCC01B}
 /* v2.77.1: top:115px — нижче period-bar (sticky top:56px, висота ~55px) щоб не overlap'ило granularity toggle */
 .dashauth-session{position:fixed;top:115px;right:12px;z-index:10000;background:rgba(141,198,63,.18);color:#8DC63F;border:1px solid rgba(141,198,63,.35);padding:5px 12px;border-radius:14px;font-size:11px;font-family:-apple-system,sans-serif;font-weight:600;display:flex;align-items:center;gap:8px}
-@media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center}}
+@media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center;background:#F0F7E6;color:#3F5F14}.dashauth-session button{min-width:32px;min-height:32px}}
 .dashauth-session button{background:none;border:0;color:#8DC63F;cursor:pointer;font-size:14px;padding:0;line-height:1}
 body.dash-locked{overflow:hidden}
 </style>
-<script>
-// v2.78.91 UX: global 401 handler — JWT expired → friendly redirect screen
-(function(){
-  const _origFetch = window.fetch;
-  window.fetch = async function(...args) {
-    const r = await _origFetch.apply(this, args);
-    if (r.status === 401 && args[0] && typeof args[0] === 'string' && args[0].includes('sneco-auth')) {
-      // Show session expired overlay
-      // v2.78.116: ONLY show overlay коли native login form НЕ показано
-      // Native form має body.dash-locked + #dashauth-overlay visible
-      // Якщо вони уже showing — skip (native form handles login)
-      const _nativeLogin = document.body?.classList?.contains('dash-locked') ||
-                            document.getElementById('dashauth-overlay');
-      if (!_nativeLogin) {
-        window._snAuthBlock = 'creators-dashboard';
-        if (window.snEco?.handle401) {
-          window.snEco.handle401('creators-dashboard');
-        }
-      }
-    }
-    return r;
-  };
-})();
-</script>
   <script src="../_shared/helpers.js"></script>
 <style id="creators-hide-b2b">#tablebox th:nth-child(9),#tablebox td:nth-child(9),#f-segment{display:none!important}.hint-src,#ordersbox,h2:has(+.sub+#ordersbox),.sub:has(+#ordersbox){display:none!important}</style><style id="creators-score">.sc{display:inline-block;min-width:34px;padding:3px 6px;border-radius:8px;font-weight:700;text-align:center}.sc-hi{background:#e3f4d0;color:#2f6b0f}.sc-mid{background:#fff1cc;color:#7a5a00}.sc-lo{background:#fde2e2;color:#9b1c1c}.cpn,.cpnew{font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}.cpn{background:#1F1C1C;color:#FEBB30;border:0;letter-spacing:.04em}.cpnew{background:#fff;border:1px dashed #bbb;color:#444}.cpnew:disabled{opacity:.5}</style><style id="creators-relabel">/* 21.11.2026: для блогерів немає замовлень у МійСклад */#k-nodeal{display:none}.k:has(#k-nodeal){display:none}.no-deal{display:none!important}select:has(option[value="repeat"]){display:none}</style></head>
 <body class="dash-locked">
@@ -285,7 +262,7 @@ body.dash-locked{overflow:hidden}
 <div id="dashauth-overlay">
   <div class="dashauth-card">
     <div class="dashauth-logo">snEco</div>
-    <div class="dashauth-sub">Ліди з сайту · Confidential</div>
+    <div class="dashauth-sub">Заявки блогерів · лише для команди</div>
     <div id="dashauth-stage"></div>
   </div>
 </div>
@@ -304,16 +281,15 @@ body.dash-locked{overflow:hidden}
     document.body.classList.remove('dash-locked');
     overlay.classList.add('is-hidden');
     showSessionBadge(em, exp);
+    window.ME = em;
     if (typeof window.bootLeads === 'function') window.bootLeads(token);
   }
   function showSessionBadge(em, exp){
     const b = document.createElement('div');
     b.className = 'dashauth-session';
-    const totalMins = Math.max(0, Math.floor((exp*1000 - Date.now())/60000));
-    const timeLabel = totalMins >= 60
-      ? Math.floor(totalMins/60) + 'h ' + (totalMins%60 ? (totalMins%60) + 'm' : '')
-      : totalMins + 'min';
-    b.innerHTML = '✓ ' + em + ' · ' + timeLabel.trim() + ' <button title="Lock">🔒</button>';
+    const hours = Math.max(0, Math.floor((exp*1000 - Date.now())/3600000));
+    const timeLabel = 'вхід діє ще ' + (hours >= 24 ? Math.floor(hours/24) + ' дн.' : hours + ' год');
+    b.innerHTML = '✓ ' + String(em || '').replace(/[<>&"]/g, '') + ' · ' + timeLabel + ' <button title="Вийти">🔒</button>';
     b.querySelector('button').onclick = () => { localStorage.removeItem(STORAGE_KEY); location.reload(); };
     document.body.appendChild(b);
   }
@@ -330,7 +306,7 @@ body.dash-locked{overflow:hidden}
     stage.innerHTML = `
       <div class="dashauth-icon">🛒</div>
       <div class="dashauth-h1">Введіть email</div>
-      <div class="dashauth-desc">Ліди з сайту — заявки дистриб’юторів, статуси, UTM-джерела. Якщо ваш email у whitelist — на нього надійде 6-значний код. Авторизація через Google (швидко) або OTP-код. Сесія діє 30 днів.</div>
+      <div class="dashauth-desc">Програма блогерів snEco: заявки, статуси, промокоди. Вхід через Google або за кодом на пошту, якщо ваша пошта у списку доступу. Сесія діє 30 днів.</div>
       <div id="google-signin-btn" style="display:flex;justify-content:center;margin:18px 0 8px"></div>
       <div style="font-size:11px;color:#777;text-align:center;margin:8px 0 4px">— або через email-код —</div>
       <input class="dashauth-input" type="email" id="auth-em" placeholder="ім'я@sneco.ua" autocomplete="email" autofocus>
@@ -363,7 +339,7 @@ body.dash-locked{overflow:hidden}
         if (!r.ok) {
           const j = await r.json().catch(()=>({}));
           if (j.error === 'not_in_whitelist') {
-            msg.innerHTML = `❌ Цього email немає у whitelist. <a href="mailto:vg@sneco.ua?subject=Leads%20Dashboard%20whitelist">✉ Запит до vg@sneco.ua</a>`;
+            msg.innerHTML = `❌ Цієї пошти немає у списку доступу. <a href="mailto:vg@sneco.ua?subject=Leads%20Dashboard%20whitelist">✉ Запит до vg@sneco.ua</a>`;
           } else {
             msg.textContent = 'Помилка: ' + (j.error || r.status);
           }
@@ -460,6 +436,22 @@ tr:hover td{background:#FEFCF7}
 .del:hover{border-color:var(--red);color:var(--red);background:#FFF5F5}
 .del:disabled{opacity:.4;cursor:wait}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.hide-m{display:none}}
+.late{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#ffebee;border:1px solid #f3b4b4;border-radius:10px;padding:12px 16px;margin:0 0 14px;font-size:14px}
+#ordersbox,.tscroll{overflow-x:auto}
+@media(min-width:861px){.sg,.st,.rj,.nx,.cmsave,.del{min-height:32px}}
+.nav{display:flex;flex-wrap:wrap;gap:4px 16px}.nav a{margin-left:0;padding:6px 2px}.nav a[style]{padding:6px 12px!important;border-radius:6px}
+/* Телефон: рядок таблиці стає карткою з підписами */
+@media(max-width:860px){
+  .wrap{padding:0 12px}.top+.wrap{padding-top:12px}
+  .bar>*{max-width:100%}.bar .sp{display:none}.bar select,.bar input{flex:1 1 140px;min-width:0!important}
+  table.cards,table.cards tbody,table.cards tr{display:block}
+  table.cards{background:none;border:0}table.cards thead{display:none}
+  table.cards tr{background:#fff;border:1px solid var(--ln);border-radius:10px;margin-bottom:12px;padding:6px 0;overflow:hidden}
+  table.cards td{display:block;border:0;padding:6px 12px;max-width:none;text-align:left;white-space:normal!important;overflow-wrap:anywhere}
+  table.cards td.hide-m{display:none}
+  table.cards td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut);margin-bottom:2px}
+  table.cards select,table.cards button,table.cards input,.cmt button{min-height:36px}table.cards .mail{display:inline-block;padding:5px 0}
+}
 </style>
 
 <div class="top"><div class="wrap">
@@ -468,9 +460,7 @@ tr:hover td{background:#FEFCF7}
     <!-- Довідка першою і виділена: питання «а що тут заповнювати» виникає
          частіше, ніж потреба перейти в інший дашборд. -->
     <a href="guide.html" style="background:#FCC01B;color:#1E1E1E;font-weight:700" title="Як працює програма блогерів">📘 Інструкція</a>
-    <a href="../customer-360/customer-360.html">Customer 360</a>
-    <a href="../finance/finance.html">Finance</a>
-    <a href="../dashboard.html">Sales</a>
+    <a href="../">Усі дашборди</a>
     <a href="https://brand.sneco.ua/">Brand Bible</a>
   </div>
 </div></div>
@@ -536,11 +526,12 @@ tr.stale-red td{background:#ffebee}
     <div class="k"><div class="n" id="k-prof">0 ₴</div><div class="l">Продажі за кодами</div></div>
     <div class="k"><div class="n" id="k-o7">0</div><div class="l">Без контакту 7+ днів</div></div>
     <div class="k"><div class="n" id="k-o14">0</div><div class="l">Без контакту 14+ днів</div></div>
-    <div class="k"><div class="n" id="k-nodeal">0</div><div class="l">«Замовили» без відвантаження</div></div>
+    <div class="k"><div class="n" id="k-nodeal">0</div><div class="l">Контент є, промокоду немає</div></div>
   </div>
 
-  <p class="hint-src">Оборот і прибуток — з МійСклад: відвантаження мінус повернення, прибуток за звітом собівартості (FIFO, рахує сам МійСклад). Клієнт визначається за поштою або телефоном, тому кілька карток одного клієнта рахуються разом. Дублікати й спам у підсумки не входять.</p>
+  <p class="hint-src" id="cpnHint">Продажі за кодами: оплачені замовлення на sneco.ua з промокодом автора, за весь час дії коду. Плитки рахують авторів, які подали заявку в обраному періоді.</p>
 
+  <div id="alertbox"></div>
   <div id="analytics"></div>
 
   <div class="bar">
@@ -556,12 +547,13 @@ tr.stale-red td{background:#ffebee}
       <option value="7">Без контакту 7+ днів</option>
       <option value="14">Без контакту 14+ днів</option>
       <option value="due">Контакт на сьогодні або прострочено</option>
+      <option value="noans">Без відповіді понад добу</option>
     </select>
     <select id="f-deal">
-      <option value="">Замовлення: будь-які</option>
-      <option value="yes">Є замовлення</option>
-      <option value="repeat">Є повторне</option>
-      <option value="no">Без замовлень</option>
+      <option value="">Промокод: будь-який</option>
+      <option value="yes">Є продажі за кодом</option>
+      <option value="no">Код є, продажів немає</option>
+      <option value="nocode">Без промокоду</option>
     </select>
     <select id="f-source"><option value="">Усі джерела</option></select>
     <select id="f-segment">
@@ -571,23 +563,22 @@ tr.stale-red td{background:#ffebee}
       <option value="online">Онлайн / маркетплейс</option><option value="other">Інше</option>
       <option value="__none">Без сегмента</option>
     </select>
-    <input id="f-q" placeholder="Пошук: імʼя, компанія, email, телефон…" style="min-width:220px">
+    <input id="f-q" placeholder="Пошук: імʼя, профіль, пошта, телефон…" style="min-width:220px">
     <div class="sp"></div>
-    <button class="btn gh" id="purge" title="Видалити тестові записи (example.com, smoke-*)">🧹 Тестові</button>
     <button class="btn gh" id="csv">↓ CSV</button>
     <button class="btn" id="reload">Оновити</button>
   </div>
 
   <div id="tablebox"></div>
 
-  <h2 style="margin:34px 0 6px;font-size:17px">🛒 Клієнти, що зробили замовлення</h2>
-  <div class="sub" style="margin-bottom:10px;font-size:13px;color:#666">Ліди, які дійшли до угоди. Історія замовлень підтягується з МойСкладу через картку контрагента.</div>
+  <h2 style="margin:34px 0 6px;font-size:17px">🎟 Продажі за промокодами</h2>
+  <div class="sub" style="margin-bottom:10px;font-size:13px;color:#666">Автори з заявками за обраний період, у яких є оплачені замовлення за кодом.</div>
   <div id="ordersbox"></div>
   <div style="height:40px"></div>
 </div>
 
 <script>
-var WORKER='https://sneco-auth.vg-ab6.workers.dev', TOKEN=null, LEADS=[], ORDERS=[], COUPONS={};
+var WORKER='https://sneco-auth.vg-ab6.workers.dev', TOKEN=null, LEADS=[], ORDERS=[], COUPONS={}, COUPONS_OK=true;
 // 21.11.2026 influencer-director: той самий бал, що у сповіщенні Worker (creatorScore у sneco-auth). Підказка, кому відповісти першим.
 function cField(msg,label){var m=String(msg||'').match(new RegExp('^'+label+':\\s*(.+)$','m'));return m?m[1].trim():'';}
 function creatorScore(r){var msg=r.message||'',why=[],flags=[],s=0,host='';
@@ -599,7 +590,8 @@ function creatorScore(r){var msg=r.message||'',why=[],flags=[],s=0,host='';
   else if(host){s+=12;why.push('сайт '+host);if(/^(bit\.ly|tinyurl\.com|linktr\.ee|taplink\.cc)$/.test(host))flags.push('коротке посилання');}
   else flags.push('немає посилання на профіль');
   if(cField(msg,'Приклад відео')){s+=15;why.push('є приклад відео');}
-  s+=({'lt5k':10,'5-20k':15,'20-100k':20,'100-500k':20,'500k+':15,'ugc':15})[r.monthly_volume_est]||5;
+  var AUD={'lt5k':10,'5-20k':15,'20-100k':20,'100-500k':20,'500k+':15,'ugc':15},au=r.monthly_volume_est;
+  s+=Object.prototype.hasOwnProperty.call(AUD,au)?AUD[au]:5;
   var c=String(r.country||'').toUpperCase(); if(['UA','PL','SK','CZ','DE'].indexOf(c)>=0)s+=10; else if(c&&c!=='ZZ')s+=5;
   if((cField(msg,'Коментар')||'').length>=40){s+=10;why.push('є ідея');}
   if(cField(msg,'Тематика')||cField(msg,'Формати'))s+=5; if(r.phone)s+=5;
@@ -628,6 +620,12 @@ function staleClass(l){
   if(d>=7) return 'stale-yellow';
   return '';
 }
+/** Дата у форматі РРРР-ММ-ДД за місцевим часом: toISOString() біля півночі дає попередній день. */
+function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+/** Заявка без відповіді понад добу: статус досі «Новий» (те саме правило, що в нагадуваннях бота). */
+function noAnswer(l){return (l.status||'new')==='new'&&Date.now()-ts(l.created_at)>864e5;}
+/** Контакт на сьогодні або раніше. Час контакту зберігається як 12:00, тому порівнюємо з кінцем дня. */
+function contactDue(l){return !!l.next_contact_at&&FINAL.indexOf(l.status)<0&&l.next_contact_at*1000<=new Date().setHours(23,59,59,999);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function dt(v){if(!v)return '';var d=new Date(typeof v==='number'?v*1000:v);if(isNaN(d))return esc(v);
  return d.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});}
@@ -635,7 +633,7 @@ function ts(v){if(!v)return 0;var d=new Date(typeof v==='number'?v*1000:v);retur
 
 async function api(path,body){
   var r=await fetch(WORKER+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify(body||{})});
-  if(!r.ok) throw new Error('HTTP '+r.status);
+  if(!r.ok){ var er=new Error(r.status===401?'сесія закінчилась, увійдіть ще раз':r.status===403?'немає доступу':'сервер відповів '+r.status); er.status=r.status; throw er; }
   return r.json();
 }
 
@@ -670,7 +668,8 @@ function inPeriod(l,R){ var t=ts(l.created_at); return t>=R.from && t<=R.to; }
 
 // 21.11.2026: для блогерів гроші — це продажі за їхніми промокодами (WooCommerce), а не відвантаження МійСклад.
 function creatorsKpis(rows){var n=0,o=0,rev=0;rows.forEach(function(l){var c=COUPONS[l.id];if(c){n++;o+=c.orders||0;rev+=c.revenue||0;}});
-  document.getElementById('k-rep').textContent=n;document.getElementById('k-ltv').textContent=o;document.getElementById('k-prof').textContent=uah(rev);}
+  var v=function(id,x){document.getElementById(id).textContent=COUPONS_OK?x:'—';};
+  v('k-rep',n);v('k-ltv',o);v('k-prof',uah(rev));if(!COUPONS_OK)document.getElementById('k-nodeal').textContent='—';}
 function kpis(rows){
   var f=function(fn){return rows.filter(fn).length;};
   var won=f(function(l){return l.status==='won';});
@@ -711,14 +710,14 @@ function kpis(rows){
   document.getElementById('k-o7').textContent=o7;
   document.getElementById('k-o14').textContent=o14;
   document.getElementById('k-nodeal').textContent=
-    rows.filter(function(l){return l.status==='won'&&!money(l.id).orders;}).length;
+    rows.filter(function(l){return l.status==='won'&&!COUPONS[l.id];}).length;
 }
 
 // ── аналітика: воронка, причини відмов, сегменти, джерела ──────────────────
 function renderAnalytics(rows){
   var box=document.getElementById('analytics');
   if(!rows.length){box.innerHTML='';return;}
-  var cnt=function(arr,key){var m={};arr.forEach(function(l){var k=l[key]||'__none';m[k]=(m[k]||0)+1;});return m;};
+  var cnt=function(arr,key){var m=Object.create(null);arr.forEach(function(l){var k=l[key]||'__none';m[k]=(m[k]||0)+1;});return m;};
 
   // Воронка: скільки лідів дійшли ЩОНАЙМЕНШЕ до кожного етапу.
   // Через це вона монотонна — «відкотів» назад не показує навіть для відмов.
@@ -759,7 +758,7 @@ function renderAnalytics(rows){
   var srcs=Object.keys(bySrc).sort(function(a,b){return bySrc[b]-bySrc[a];}).slice(0,8).map(function(k){
     var w=rows.filter(function(l){return (l.source||'__none')===k&&l.status==='won';}).length;
     return '<div class="fn-row"><span class="fn-l">'+(k==='__none'?'—':esc(k))+'</span>'
-      +'<b class="fn-n">'+bySrc[k]+'</b><span class="fn-p">'+(w?'→ '+w+' 🛒':'')+'</span></div>';
+      +'<b class="fn-n">'+bySrc[k]+'</b><span class="fn-p">'+(w?'→ '+w+' 🎬':'')+'</span></div>';
   }).join('');
 
   box.innerHTML='<div class="an-grid">'
@@ -770,35 +769,15 @@ function renderAnalytics(rows){
     +'</div>';
 }
 
-// ── клієнти із замовленнями ───────────────────────────────────────────────
+// ── продажі за промокодами ────────────────────────────────────────────────
 function renderOrders(rows){
   var box=document.getElementById('ordersbox');
-  var byAgent={};
-  (ORDERS||[]).forEach(function(o){ (byAgent[o.agent_id]=byAgent[o.agent_id]||[]).push(o); });
-  var withOrders=rows.filter(function(l){return l.ms_counterparty_id&&byAgent[l.ms_counterparty_id];});
-  if(!withOrders.length){
-    box.innerHTML='<div class="empty">Замовлень від лідів за цей період ще немає.<br>'
-      +'<span style="font-size:13px">Щойно клієнт із заявки оформить замовлення в МойСкладі, воно зʼявиться тут автоматично.</span></div>';
-    return;
-  }
-  var h='<table><thead><tr><th>Клієнт</th><th>Сегмент</th><th>Джерело</th>'
-    +'<th class="num">Замовлень</th><th>Перше</th><th>Останнє</th><th class="num">Сума, ₴</th></tr></thead><tbody>';
-  withOrders.map(function(l){
-    var os=byAgent[l.ms_counterparty_id].slice().sort(function(a,b){return String(a.moment).localeCompare(String(b.moment));});
-    var sum=os.reduce(function(s,o){return s+(+o.sum_kop||0);},0)/100;
-    return {l:l,os:os,sum:sum};
-  }).sort(function(a,b){return b.sum-a.sum;}).forEach(function(x){
-    var l=x.l, os=x.os;
-    h+='<tr><td><div class="who">'+esc(l.company||l.name||l.email)+'</div>'
-      +'<div class="meta">'+esc(l.email||'')+'</div></td>'
-      +'<td>'+(l.segment?esc(SEGMENT[l.segment]||l.segment):'<span style="color:#bbb">—</span>')+'</td>'
-      +'<td><span class="tag src">'+esc(l.source||'—')+'</span></td>'
-      +'<td class="num"><b>'+os.length+'</b>'+(os.length>1?' <span title="повторні">🔁</span>':'')+'</td>'
-      +'<td style="white-space:nowrap;font-size:13px">'+esc(String(os[0].moment||'').slice(0,10))+'</td>'
-      +'<td style="white-space:nowrap;font-size:13px">'+esc(String(os[os.length-1].moment||'').slice(0,10))+'</td>'
-      +'<td class="num">'+x.sum.toLocaleString('uk-UA',{maximumFractionDigits:0})+'</td></tr>';
-  });
-  box.innerHTML=h+'</tbody></table>';
+  var list=rows.filter(function(l){return COUPONS[l.id]&&COUPONS[l.id].orders>0;})
+    .sort(function(a,b){return (COUPONS[b.id].revenue||0)-(COUPONS[a.id].revenue||0);});
+  if(!list.length){ box.innerHTML='<div class="empty">'+(COUPONS_OK?'Оплачених замовлень за кодами цих авторів ще немає.':'Промокоди зараз не завантажились, продажі невідомі.')+'</div>'; return; }
+  box.innerHTML='<table><thead><tr><th>Автор</th><th>Промокод</th><th class="num">Замовлень</th><th class="num">Сума, ₴</th></tr></thead><tbody>'
+    +list.map(function(l){var c=COUPONS[l.id];return '<tr><td><div class="who">'+esc(l.name||l.company||l.email)+'</div><div class="meta">'+esc(l.email||'')+'</div></td><td>'+esc(c.code)+'</td><td class="num"><b>'+(+c.orders||0)+'</b></td><td class="num">'+Math.round(+c.revenue||0).toLocaleString('uk-UA')+'</td></tr>';}).join('')
+    +'</tbody></table>';
 }
 
 function render(){
@@ -816,32 +795,37 @@ function render(){
   var sg=document.getElementById('f-segment').value;
   var agEl=document.getElementById('f-age'), dlEl=document.getElementById('f-deal');
   var ag=agEl?agEl.value:'', dl=dlEl?dlEl.value:'';
-  var rows=inPer.filter(function(l){
+  // Фільтри «без відповіді» і «без контакту» шукають забуті заявки, а вони якраз старші за період.
+  var rows=(ag?LEADS:inPer).filter(function(l){
     if(st && (l.status||'new')!==st) return false;
     if(sr && l.source!==sr) return false;
     if(sg==='__none'){ if(l.segment) return false; }
     else if(sg && l.segment!==sg) return false;
     if(q){var hay=[l.name,l.company,l.email,l.phone,l.message].join(' ').toLowerCase();if(hay.indexOf(q)<0)return false;}
     if(ag){
-      if(ag==='due'){
-        if(!l.next_contact_at||l.next_contact_at>Date.now()/1000) return false;
-        if(FINAL.indexOf(l.status)>=0) return false;
-      }else{
+      if(ag==='noans'){ if(!noAnswer(l)) return false; }
+      else if(ag==='due'){ if(!contactDue(l)) return false; }
+      else{
         if(FINAL.indexOf(l.status)>=0) return false;
         var dd=staleDays(l); if(dd===null||dd<parseInt(ag)) return false;
       }
     }
     if(dl){
-      var mm=money(l.id);
-      if(dl==='yes'&&mm.orders<1) return false;
-      if(dl==='repeat'&&mm.repeat_orders<1) return false;
-      if(dl==='no'&&mm.orders>0) return false;
+      var cc=COUPONS[l.id];
+      if(dl==='yes'&&!(cc&&cc.orders>0)) return false;
+      if(dl==='no'&&(!cc||cc.orders>0)) return false;
+      if(dl==='nocode'&&cc) return false;
     }
     return true;
   });
+  if(ag==='noans') rows.sort(function(a,b){return creatorScore(b).score-creatorScore(a).score||ts(a.created_at)-ts(b.created_at);});
+  renderAlert();
   var box=document.getElementById('tablebox');
-  if(!rows.length){box.innerHTML='<div class="empty">Лідів не знайдено.<br><span style="font-size:13px">Заявки зі сторінки <b>/blogeram/</b> зʼявляться тут автоматично.</span></div>';return;}
-  var h='<table><thead><tr><th>Дата</th><th>Хто</th><th>Контакти</th><th>Контакт</th><th class="hide-m">Джерело / UTM</th><th class="num" title="Попередній бал 0-100 за полями заявки: профіль, приклад відео, аудиторія, країна, ідея">Бал</th><th>Промокод</th><th class="num" title="Оплачені замовлення за промокодом на sneco.ua">Продажі</th><th>Сегмент</th><th>Статус</th><th>Коментарі менеджера</th><th></th></tr></thead><tbody>';
+  // Недописані коментарі переживають перемальовування таблиці.
+  var drafts={};
+  box.querySelectorAll('.cm').forEach(function(x){if(x.value.trim())drafts[x.dataset.id]=x.value;});
+  if(!rows.length){box.innerHTML='<div class="empty">Заявок за цими умовами немає.<br><span style="font-size:13px">'+(LEADS.length?'Усього в базі '+LEADS.length+'. Змініть період або фільтри.':'Заявки зі сторінки <b>/blogeram/</b> зʼявляться тут автоматично.')+'</span></div>';return;}
+  var h='<div class="tscroll"><table class="cards"><thead><tr><th>Дата</th><th>Хто</th><th>Контакти</th><th>Контакт</th><th class="hide-m">Джерело / UTM</th><th class="num" title="Попередній бал 0-100 за полями заявки: профіль, приклад відео, аудиторія, країна, ідея">Бал</th><th>Промокод</th><th class="num" title="Оплачені замовлення за промокодом на sneco.ua">Продажі</th><th>Сегмент</th><th>Статус</th><th>Коментарі менеджера</th><th></th></tr></thead><tbody>';
   rows.forEach(function(l){
     var nm=l.company||l.name||'—';
     var M=money(l.id), D=staleDays(l), cls=staleClass(l);
@@ -850,19 +834,20 @@ function render(){
     else if(D===null) ageTxt='<span class="age r"><b>немає</b><br>коментарів</span>';
     else ageTxt='<span class="age '+(D>=14?'r':(D>=7?'y':''))+'"><b>'+D+'</b> дн.</span>';
     if(l.next_contact_at){
-      var nd=new Date(l.next_contact_at*1000), over=l.next_contact_at<=Date.now()/1000;
+      var nd=new Date(l.next_contact_at*1000), over=contactDue(l);
       ageTxt+='<div class="meta" style="'+(over?'color:#c62828;font-weight:600':'')+'">→ '
-             +nd.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit'})+(over?' (!)':'')+'</div>';
+             +nd.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',year:'2-digit'})+(over?' (!)':'')+'</div>';
     }
     var cl=COMMENTS[l.id]||[], last=cl[0];
     h+='<tr class="'+cls+'">'
-     +'<td style="white-space:nowrap;font-size:13px">'+dt(l.created_at)+'</td>'
+     +'<td style="white-space:nowrap;font-size:13px">'+dt(l.created_at)
+        +(noAnswer(l)?'<div class="noans"><span class="no-deal" title="Статус досі «Новий». Відповіли: поставте «В роботі»">без відповіді '+Math.floor((Date.now()-ts(l.created_at))/864e5)+' дн.</span></div>':'')+'</td>'
      +'<td><div class="who">'+esc(nm)+'</div>'+(l.company&&l.name?'<div class="meta">'+esc(l.name)+'</div>':'')
         +(l.message?'<div class="meta" title="'+esc(l.message)+'">'+esc(l.message.slice(0,60))+(l.message.length>60?'…':'')+'</div>':'')+'</td>'
      +'<td><a class="mail" href="mailto:'+esc(l.email)+'">'+esc(l.email)+'</a>'+(l.phone?'<div class="meta"><a class="mail" href="tel:'+esc(l.phone)+'">'+esc(l.phone)+'</a></div>':'')+'</td>'
      +'<td>'+ageTxt+'</td>'
      +'<td class="hide-m"><span class="tag src">'+esc(l.source||'—')+'</span>'+(l.utm_source?'<div class="meta">'+esc(l.utm_source)+' / '+esc(l.utm_medium||'-')+' / '+esc(l.utm_campaign||'-')+'</div>':'')+'</td>'
-     +(function(){var S=creatorScore(l),C=COUPONS[l.id];return '<td class="mny" title="'+esc(S.why.concat(S.flags.map(function(x){return '⚠ '+x;})).join(', '))+'"><b class="sc sc-'+S.cls+'">'+S.score+'</b>'+(S.flags.length?'<div class="sub2">⚠ '+esc(S.flags[0])+'</div>':'')+'</td>'+'<td>'+(C?'<button class="cpn" data-code="'+esc(C.code)+'" title="Скопіювати">'+esc(C.code)+'</button>':'<button class="cpnew" data-id="'+l.id+'" title="Створити персональний промокод 10% на sneco.ua">+ код 10%</button>')+'</td>'+'<td class="mny">'+(C&&C.orders?C.orders+' зам.<div class="sub2">'+uah(C.revenue)+'</div>':'—')+'</td>';})()
+     +(function(){var S=creatorScore(l),C=COUPONS[l.id];return '<td class="mny" title="'+esc(S.why.concat(S.flags.map(function(x){return '⚠ '+x;})).join(', '))+'"><b class="sc sc-'+S.cls+'">'+S.score+'</b>'+(S.flags.length?'<div class="sub2">⚠ '+esc(S.flags[0])+'</div>':'')+'</td>'+'<td>'+(C?'<button class="cpn" data-code="'+esc(C.code)+'" title="Скопіювати">'+esc(C.code)+'</button>':!COUPONS_OK?'<span class="meta">не завантажилось</span>':'<button class="cpnew" data-id="'+l.id+'" title="Створити персональний промокод 10% на sneco.ua">+ код 10%</button>')+'</td>'+'<td class="mny">'+(C&&C.orders?(+C.orders||0)+' зам.<div class="sub2">'+uah(C.revenue)+'</div>':'—')+'</td>';})()
      +'<td><select class="sg" data-id="'+l.id+'"><option value="">— сегмент —</option>'
         +Object.keys(SEGMENT).map(function(k){return '<option value="'+k+'"'+(l.segment===k?' selected':'')+'>'+SEGMENT[k]+'</option>';}).join('')+'</select></td>'
      +'<td><select class="st" data-id="'+l.id+'">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+((l.status||'new')===k?' selected':'')+'>'+ST[k]+'</option>';}).join('')+'</select>'
@@ -870,19 +855,22 @@ function render(){
         +'<div class="rj-wrap" data-for="'+l.id+'" style="'+(l.status==='lost'?'':'display:none')+'">'
         +'<select class="rj" data-id="'+l.id+'"><option value="">— причина —</option>'
         +Object.keys(REASON).map(function(k){return '<option value="'+k+'"'+(l.reject_reason===k?' selected':'')+'>'+REASON[k]+'</option>';}).join('')+'</select></div>'
-        +(l.status==='won'&&!M.orders?'<div class="no-deal" title="Статус «Замовили», але в МійСклад немає жодного відвантаження цього клієнта">без відвантаження</div>':'')+'</td>'
+        +'</td>'
      +'<td class="cmt">'
         +(last?'<div class="last">'+esc(last.body).replace(/\n/g,'<br>')
              +'<div class="who">'+esc((last.author_email||'').split('@')[0])+' · '+dt(last.created_at)
              +(cl.length>1?' · <a href="#" class="more" data-id="'+l.id+'">ще '+(cl.length-1)+'</a>':'')+'</div></div>'
             :'<div class="last" style="color:#bbb">коментарів ще немає</div>')
         +'<textarea class="cm" data-id="'+l.id+'" rows="2" placeholder="Що зробили, про що домовились…"></textarea>'
-        +'<div class="row2"><input type="date" class="nx" data-id="'+l.id+'" value="'+(l.next_contact_at?new Date(l.next_contact_at*1000).toISOString().slice(0,10):'')+'" title="Наступний контакт">'
+        +'<div class="row2"><input type="date" class="nx" data-id="'+l.id+'" value="'+(l.next_contact_at?localISO(new Date(l.next_contact_at*1000)):'')+'" title="Наступний контакт">'
         +'<button class="cmsave" data-id="'+l.id+'">Додати</button><span class="st2" data-for="'+l.id+'"></span></div></td>'
-     +'<td><button class="del" data-id="'+l.id+'" title="Видалити лід">✕</button></td>'
+     +'<td><button class="del" data-id="'+l.id+'" title="Видалити заявку">✕</button></td>'
      +'</tr>';
   });
-  box.innerHTML=h+'</tbody></table>';
+  box.innerHTML=h+'</tbody></table></div>';
+  var names=[].map.call(box.querySelectorAll('thead th'),function(x){return x.textContent;});
+  box.querySelectorAll('tbody tr').forEach(function(tr){[].forEach.call(tr.children,function(td,i){if(names[i])td.dataset.l=names[i];});});
+  Object.keys(drafts).forEach(function(id){var x=box.querySelector('.cm[data-id="'+id+'"]');if(x)x.value=drafts[id];});
   // Коментар — окремий запис з автором і часом, а не перезапис одного поля.
   // Ctrl+Enter зберігає: менеджер пише багато і не тягнеться до миші.
   // 21.11.2026: промокод блогера. Клік по коду копіює його; «+ код 10%» створює купон у WooCommerce (Worker → mu-plugin).
@@ -900,8 +888,16 @@ function render(){
       var nx=box.querySelector('.nx[data-id="'+id+'"]');
       var st=box.querySelector('.st2[data-for="'+id+'"]');
       var txt=(ta.value||'').trim();
-      if(!txt){ ta.focus(); return; }
       var L=LEADS.find(function(x){return String(x.id)===String(id);});
+      var nxTs=nx.value?Math.floor(new Date(nx.value+'T12:00:00').getTime()/1000):null;
+      if(!txt){
+        // Змінили тільки дату: зберігаємо її, коментар не обовʼязковий.
+        if(!L||nx.value===(L.next_contact_at?localISO(new Date(L.next_contact_at*1000)):'')){ st.textContent='напишіть коментар'; ta.focus(); return; }
+        this.disabled=true; st.textContent='збереження…';
+        try{ await api('/api/leads/update',{id:parseInt(id),next_contact_at:nxTs}); L.next_contact_at=nxTs; render(); }
+        catch(e){ st.textContent='✕ помилка'; this.disabled=false; }
+        return;
+      }
       // Розділ 7 ТЗ: для «В очікуванні рішення» і «Зразки надіслані» дата
       // наступного контакту обовʼязкова — інакше лід нікуди не потрапляє.
       if(L&&NEED_NEXT.indexOf(L.status)>=0&&!nx.value&&!L.next_contact_at){
@@ -909,14 +905,14 @@ function render(){
       }
       this.disabled=true; st.textContent='збереження…';
       var payload={lead_id:parseInt(id),body:txt};
-      if(nx.value) payload.next_contact_at=Math.floor(new Date(nx.value+'T12:00:00').getTime()/1000);
+      if(nxTs) payload.next_contact_at=nxTs;
       try{
         var r=await api('/api/leads/comment',payload);
         if(r&&r.lead&&L){ L.last_comment_at=r.lead.last_comment_at; L.next_contact_at=r.lead.next_contact_at; }
         if(!COMMENTS[id]) COMMENTS[id]=[];
         COMMENTS[id].unshift({body:txt,author_email:(window.ME||''),created_at:Math.floor(Date.now()/1000)});
-        st.textContent='✓ додано';
-        kpis(LEADS); render();
+        ta.value='';
+        render();
       }catch(e){ st.textContent='✕ помилка'; this.disabled=false; }
     });
   });
@@ -941,26 +937,37 @@ function render(){
     b.addEventListener('click',async function(){
       var id=this.dataset.id;
       var L=LEADS.find(function(x){return String(x.id)===String(id);});
-      if(!confirm('Видалити лід'+(L?' «'+(L.company||L.name||L.email)+'»':'')+'?\n\nДію не можна скасувати.')) return;
+      if(!confirm('Видалити заявку'+(L?' «'+(L.company||L.name||L.email)+'»':'')+'?\n\nДію не можна скасувати.')) return;
       this.disabled=true;
       try{
         await api('/api/leads/delete',{id:parseInt(id)});
         LEADS=LEADS.filter(function(x){return String(x.id)!==String(id);});
-        kpis();render();
+        render();
       }catch(e){alert('Не вдалося видалити: '+e.message);this.disabled=false;}
     });
   });
   box.querySelectorAll('.st').forEach(function(sel){
     sel.addEventListener('change',async function(){
-      var id=this.dataset.id,v=this.value,el=this;el.disabled=true;
-      try{await api('/api/leads/update',{id:parseInt(id),status:v});
-        var L=LEADS.find(function(x){return String(x.id)===String(id);});if(L)L.status=v;
-        // Поле причини зʼявляється/зникає одразу, без перезавантаження таблиці —
-        // інакше менеджер втратив би фокус і місце в довгому списку.
-        var w=box.querySelector('.rj-wrap[data-for="'+id+'"]');
-        if(w) w.style.display = (v==='lost') ? '' : 'none';
-        refreshTop();
-      }catch(e){alert('Не вдалося оновити статус: '+e.message);}
+      var id=this.dataset.id,v=this.value,el=this;
+      var L=LEADS.find(function(x){return String(x.id)===String(id);}), was=(L&&L.status)||'new';
+      if(v==='sample-sent'&&!confirm('Поставити «Продукт надіслано»?\n\nАвтору одразу піде лист із памʼяткою і промокодом.')){ el.value=was; return; }
+      el.disabled=true;
+      try{var r=await api('/api/leads/update',{id:parseInt(id),status:v});
+        if(L)L.status=v;
+        if(v==='sample-sent'&&r.mail){
+          if(r.mail.sent&&r.mail.code&&!COUPONS[id]) { COUPONS[id]={lead_id:+id,code:r.mail.code,orders:0,revenue:0}; var cb=el.closest('tr').querySelector('.cpnew'); if(cb) cb.outerHTML='<span class="meta">'+esc(r.mail.code)+'</span>'; }
+          if(r.mail.error) alert('Статус збережено, але лист автору не надіслано. Напишіть автору самі.');
+        }
+        // Таблицю не перемальовуємо: менеджер втратив би місце в довгому списку.
+        var w=box.querySelector('.rj-wrap[data-for="'+id+'"]'); if(w) w.style.display=v==='lost'?'':'none';
+        var na=el.closest('tr').querySelector('.noans'); if(na&&v!=='new') na.remove();
+        refreshTop(); renderAlert();
+        // Для цих статусів дата наступного контакту обовʼязкова, інакше заявка зависає.
+        if(NEED_NEXT.indexOf(v)>=0&&L&&!L.next_contact_at){
+          var h=box.querySelector('.st2[data-for="'+id+'"]'), n=box.querySelector('.nx[data-id="'+id+'"]');
+          if(h) h.textContent='вкажіть дату наступного контакту'; if(n) n.focus();
+        }
+      }catch(e){ el.value=was; alert('Не вдалося оновити статус: '+e.message); }
       el.disabled=false;
     });
   });
@@ -970,7 +977,7 @@ function render(){
       try{await api('/api/leads/update',{id:parseInt(id),segment:v||null});
         var L=LEADS.find(function(x){return String(x.id)===String(id);});if(L)L.segment=v||null;
         refreshTop();
-      }catch(e){alert('Не вдалося оновити сегмент: '+e.message);}
+      }catch(e){var O=LEADS.find(function(x){return String(x.id)===String(id);});el.value=(O&&O.segment)||'';alert('Не вдалося оновити сегмент: '+e.message);}
       el.disabled=false;
     });
   });
@@ -980,12 +987,24 @@ function render(){
       try{await api('/api/leads/update',{id:parseInt(id),reject_reason:v||null});
         var L=LEADS.find(function(x){return String(x.id)===String(id);});if(L)L.reject_reason=v||null;
         refreshTop();
-      }catch(e){alert('Не вдалося зберегти причину: '+e.message);}
+      }catch(e){var O=LEADS.find(function(x){return String(x.id)===String(id);});el.value=(O&&O.reject_reason)||'';alert('Не вдалося зберегти причину: '+e.message);}
       el.disabled=false;
     });
   });
 }
 
+// Забуті заявки видно завжди, хоч би який період обрано: типові «30 днів» ховали старіші.
+function renderAlert(){
+  var box=document.getElementById('alertbox'), late=LEADS.filter(noAnswer);
+  if(!late.length){ box.innerHTML=''; return; }
+  var oldest=Math.min.apply(null,late.map(function(l){return ts(l.created_at);}));
+  box.innerHTML='<div class="late"><span><b>Без відповіді понад добу: '+late.length+'</b>. Найстаріша чекає '+Math.floor((Date.now()-oldest)/864e5)+' дн., з '+new Date(oldest).toLocaleDateString('uk-UA')+'.</span><button class="btn" id="late-show">Показати</button></div>';
+  document.getElementById('late-show').onclick=function(){
+    ['f-status','f-deal','f-source','f-segment','f-q'].forEach(function(id){document.getElementById(id).value='';});
+    document.getElementById('f-age').value='noans'; render();
+    document.getElementById('tablebox').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+}
 // Перерахунок верхньої частини без перемальовування таблиці.
 function refreshTop(){
   var R=periodRange();
@@ -1001,7 +1020,7 @@ async function load(){
     LEADS=d.leads||[];
     ORDERS=d.orders||[];
     MONEY=d.money||{}; COMMENTS=d.comments||{};
-    try{var cp=await api('/api/creators/coupons',{});COUPONS={};(cp.coupons||[]).forEach(function(c){COUPONS[c.lead_id]=c;});}catch(e){console.warn('coupons',e);}
+    try{var cp=await api('/api/creators/coupons',{});COUPONS={};(cp.coupons||[]).forEach(function(c){COUPONS[c.lead_id]=c;});COUPONS_OK=true;}catch(e){COUPONS_OK=false;console.warn('coupons',e);}
     var srcs=[...new Set(LEADS.map(function(l){return l.source;}).filter(Boolean))].sort();
     var sel=document.getElementById('f-source'),cur=sel.value;
     sel.innerHTML='<option value="">Усі джерела</option>'+srcs.map(function(s){return '<option value="'+esc(s)+'">'+esc(s)+'</option>';}).join('');
@@ -1011,7 +1030,10 @@ async function load(){
     var u2=document.getElementById('upd2'); if(u2) u2.textContent=stamp;
     render();
   }catch(e){
-    document.getElementById('tablebox').innerHTML='<div class="empty">Помилка завантаження: '+esc(e.message)+'</div>';
+    document.getElementById('upd').textContent='дані не завантажено';
+    document.getElementById('tablebox').innerHTML='<div class="empty"></div>';
+    if(e.status===403) SnecoAuth.showDenied(document.querySelector('#tablebox .empty'),TOKEN);
+    else document.querySelector('#tablebox .empty').textContent='Помилка завантаження: '+e.message;
   }
 }
 
@@ -1023,29 +1045,21 @@ document.getElementById('f-period').addEventListener('change',function(){
   ['f-from','f-to'].forEach(function(id){document.getElementById(id).style.display=custom?'':'none';});
   if(custom&&!document.getElementById('f-from').value){
     var d=new Date(); d.setDate(d.getDate()-30);
-    document.getElementById('f-from').value=d.toISOString().slice(0,10);
-    document.getElementById('f-to').value=new Date().toISOString().slice(0,10);
+    document.getElementById('f-from').value=localISO(d);
+    document.getElementById('f-to').value=localISO(new Date());
   }
   render();
 });
 document.getElementById('f-q').addEventListener('input',render);
 document.getElementById('reload').addEventListener('click',load);
-document.getElementById('purge').addEventListener('click',async function(){
-  if(!confirm('Видалити всі ТЕСТОВІ ліди?\n\n(email на @example.com, @test.*, smoke-*, джерела test/unittest)\nСправжні заявки не зачіпаються.')) return;
-  this.disabled=true;
-  try{
-    var r=await api('/api/leads/delete',{purge_test:true});
-    alert('Видалено тестових: '+(r.deleted!=null?r.deleted:'?'));
-    await load();
-  }catch(e){alert('Помилка: '+e.message);}
-  this.disabled=false;
-});
 document.getElementById('csv').addEventListener('click',function(){
   var cols=['created_at','status','source','name','company','email','phone','message','utm_source','utm_medium','utm_campaign','ms_counterparty_id'];
-  var csv=[cols.join(',')].concat(LEADS.map(function(l){return cols.map(function(c){return '"'+String(l[c]==null?'':l[c]).replace(/"/g,'""')+'"';}).join(',');})).join('\n');
+  // Поля пише будь-хто з публічної форми: значення, що починається як формула, Excel виконав би.
+  var cell=function(v){v=String(v==null?'':v);if(/^[=@\t\r]|^[+-](?![\d\s()-]+$)/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+  var csv=[cols.join(',')].concat(LEADS.map(function(l){return cols.map(function(c){return cell(l[c]);}).join(',');})).join('\n');
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:'text/csv;charset=utf-8'}));
-  a.download='sneco-leads-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  a.download='sneco-blogery-'+localISO(new Date())+'.csv';a.click();
 });
 
 window.bootLeads=function(token){TOKEN=token;load();};
