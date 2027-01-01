@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <!-- 18.11.2026: копія leads.html для заявок зі сторінки sneco.ua/blogeram/ (блок creators-dashboard, scope=creators). Оновлювати разом з leads.html. -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -247,34 +248,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .dashauth-back:hover{color:#FCC01B}
 /* v2.77.1: top:115px — нижче period-bar (sticky top:56px, висота ~55px) щоб не overlap'ило granularity toggle */
 .dashauth-session{position:fixed;top:115px;right:12px;z-index:10000;background:rgba(141,198,63,.18);color:#8DC63F;border:1px solid rgba(141,198,63,.35);padding:5px 12px;border-radius:14px;font-size:11px;font-family:-apple-system,sans-serif;font-weight:600;display:flex;align-items:center;gap:8px}
-@media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center}}
+@media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center;background:#F0F7E6;color:#3F5F14}.dashauth-session button{min-width:32px;min-height:32px}}
 .dashauth-session button{background:none;border:0;color:#8DC63F;cursor:pointer;font-size:14px;padding:0;line-height:1}
 body.dash-locked{overflow:hidden}
 </style>
-<script>
-// v2.78.91 UX: global 401 handler — JWT expired → friendly redirect screen
-(function(){
-  const _origFetch = window.fetch;
-  window.fetch = async function(...args) {
-    const r = await _origFetch.apply(this, args);
-    if (r.status === 401 && args[0] && typeof args[0] === 'string' && args[0].includes('sneco-auth')) {
-      // Show session expired overlay
-      // v2.78.116: ONLY show overlay коли native login form НЕ показано
-      // Native form має body.dash-locked + #dashauth-overlay visible
-      // Якщо вони уже showing — skip (native form handles login)
-      const _nativeLogin = document.body?.classList?.contains('dash-locked') ||
-                            document.getElementById('dashauth-overlay');
-      if (!_nativeLogin) {
-        window._snAuthBlock = 'creators-dashboard';
-        if (window.snEco?.handle401) {
-          window.snEco.handle401('creators-dashboard');
-        }
-      }
-    }
-    return r;
-  };
-})();
-</script>
   <script src="../_shared/helpers.js"></script>
 <style id="creators-hide-b2b">#tablebox th:nth-child(9),#tablebox td:nth-child(9),#f-segment{display:none!important}.hint-src,#ordersbox,h2:has(+.sub+#ordersbox),.sub:has(+#ordersbox){display:none!important}</style><style id="creators-score">.sc{display:inline-block;min-width:34px;padding:3px 6px;border-radius:8px;font-weight:700;text-align:center}.sc-hi{background:#e3f4d0;color:#2f6b0f}.sc-mid{background:#fff1cc;color:#7a5a00}.sc-lo{background:#fde2e2;color:#9b1c1c}.cpn,.cpnew{font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}.cpn{background:#1F1C1C;color:#FEBB30;border:0;letter-spacing:.04em}.cpnew{background:#fff;border:1px dashed #bbb;color:#444}.cpnew:disabled{opacity:.5}</style><style id="creators-relabel">/* 21.11.2026: для блогерів немає замовлень у МійСклад */#k-nodeal{display:none}.k:has(#k-nodeal){display:none}.no-deal{display:none!important}select:has(option[value="repeat"]){display:none}</style></head>
 <body class="dash-locked">
@@ -308,11 +285,9 @@ body.dash-locked{overflow:hidden}
   function showSessionBadge(em, exp){
     const b = document.createElement('div');
     b.className = 'dashauth-session';
-    const totalMins = Math.max(0, Math.floor((exp*1000 - Date.now())/60000));
-    const timeLabel = totalMins >= 60
-      ? Math.floor(totalMins/60) + 'h ' + (totalMins%60 ? (totalMins%60) + 'm' : '')
-      : totalMins + 'min';
-    b.innerHTML = '✓ ' + em + ' · ' + timeLabel.trim() + ' <button title="Lock">🔒</button>';
+    const hours = Math.max(0, Math.floor((exp*1000 - Date.now())/3600000));
+    const timeLabel = 'вхід діє ще ' + (hours >= 24 ? Math.floor(hours/24) + ' дн.' : hours + ' год');
+    b.innerHTML = '✓ ' + String(em || '').replace(/[<>&"]/g, '') + ' · ' + timeLabel + ' <button title="Вийти">🔒</button>';
     b.querySelector('button').onclick = () => { localStorage.removeItem(STORAGE_KEY); location.reload(); };
     document.body.appendChild(b);
   }
@@ -329,7 +304,7 @@ body.dash-locked{overflow:hidden}
     stage.innerHTML = `
       <div class="dashauth-icon">🛒</div>
       <div class="dashauth-h1">Введіть email</div>
-      <div class="dashauth-desc">Ліди з сайту — заявки дистриб’юторів, статуси, UTM-джерела. Якщо ваш email у whitelist — на нього надійде 6-значний код. Авторизація через Google (швидко) або OTP-код. Сесія діє 30 днів.</div>
+      <div class="dashauth-desc">Програма блогерів snEco: заявки, статуси, промокоди. Вхід через Google або за кодом на пошту, якщо ваша пошта у списку доступу. Сесія діє 30 днів.</div>
       <div id="google-signin-btn" style="display:flex;justify-content:center;margin:18px 0 8px"></div>
       <div style="font-size:11px;color:#777;text-align:center;margin:8px 0 4px">— або через email-код —</div>
       <input class="dashauth-input" type="email" id="auth-em" placeholder="ім'я@sneco.ua" autocomplete="email" autofocus>
@@ -362,7 +337,7 @@ body.dash-locked{overflow:hidden}
         if (!r.ok) {
           const j = await r.json().catch(()=>({}));
           if (j.error === 'not_in_whitelist') {
-            msg.innerHTML = `❌ Цього email немає у whitelist. <a href="mailto:vg@sneco.ua?subject=Leads%20Dashboard%20whitelist">✉ Запит до vg@sneco.ua</a>`;
+            msg.innerHTML = `❌ Цієї пошти немає у списку доступу. <a href="mailto:vg@sneco.ua?subject=Leads%20Dashboard%20whitelist">✉ Запит до vg@sneco.ua</a>`;
           } else {
             msg.textContent = 'Помилка: ' + (j.error || r.status);
           }
@@ -515,6 +490,8 @@ table.mt{width:100%;border-collapse:collapse;background:#fff;border:1px solid va
 .rv.in{opacity:1;transform:none}
 .upd{font-size:12px;color:var(--mut);margin:40px 0 60px}
 @media(max-width:980px){.grid2,.grid3,.calc,.pdet{grid-template-columns:1fr}.pipe{grid-template-columns:repeat(3,1fr)}.clock,.never{grid-template-columns:1fr 1fr}.code{grid-template-columns:1fr}.code .arrow{transform:rotate(90deg);justify-self:center}.hero{padding:28px}}
+@media(max-width:620px){.clock,.never{grid-template-columns:1fr}.mt{table-layout:fixed;overflow-wrap:anywhere}.mt td,.mt th{padding:9px 10px}}
+@media(max-width:760px){.calc>*,.opts>*,.opt>*{min-width:0}.opt select{max-width:58%}.g-top nav{display:flex;flex-wrap:wrap;gap:0 16px}.g-top nav a{margin-left:0;display:inline-flex;align-items:center;min-height:32px}}
 @media(prefers-reduced-motion:reduce){.rv{transform:none;transition:opacity 200ms ease}}
 </style>
 
@@ -604,11 +581,11 @@ table.mt{width:100%;border-collapse:collapse;background:#fff;border:1px solid va
 
  <section class="s" id="letter">
   <div class="eb rv">6 · Листи авторам</div>
-  <h2 class="rv">Лист «Продукт надіслано» <span class="state off" id="lstate">вимкнено</span></h2>
-  <p class="lead rv">Йде автоматично, коли ставиш статус «Продукт надіслано», мовою сторінки автора. Увімкнеться після погодження Вадима.</p>
+  <h2 class="rv">Лист «Продукт надіслано» <span class="state on" id="lstate">увімкнено</span></h2>
+  <p class="lead rv">Йде автоматично, коли ставиш статус «Продукт надіслано», мовою сторінки автора. Сторінка спершу перепитає: після підтвердження лист іде одразу, скасувати його не можна.</p>
   <div class="mail rv"><div class="hd"><span>Твій набір snEco вже в дорозі</span><span>від snEco</span></div><div class="bd">
    <p>Ми надіслали тобі набір snEco. Номер відправлення прийде окремо від перевізника.</p>
-   <ol><li>Знімай чесно і як тобі зручно: огляд, рецепт, UGC, розіграш.</li><li>Якщо публікуєш в Instagram, зроби спільний пост (співавторство) з @sneco.ua: додай нас як співавтора, ми підтвердимо.</li><li>Якщо хочеш згадати нагороду: snEco першими серед українських компаній отримали SIAL INNOVATIONS 2024.</li><li>Надішли посилання на публікацію на bohdanaprystypa@gmail.com.</li></ol>
+   <ol><li>Знімай чесно і як тобі зручно: огляд, рецепт, UGC, розіграш.</li><li>Якщо публікуєш в Instagram, зроби спільний пост (співавторство) з @sneco.ua: додай нас як співавтора, ми підтвердимо.</li><li>Якщо хочеш згадати нагороду: snEco першими серед українських компаній отримали SIAL INNOVATIONS 2024.</li><li>Надішли посилання на публікацію на пошту менеджера програми.</li></ol>
    <div class="code10">Твій промокод для аудиторії: MISSM2510 (−10% на sneco.ua).</div></div></div>
  </section>
 
@@ -617,7 +594,7 @@ table.mt{width:100%;border-collapse:collapse;background:#fff;border:1px solid va
   <h2 class="rv">Як відправити набір <span class="state dev">у розробці</span></h2>
   <div class="grid2">
    <div class="card rv"><b>Зараз</b><p class="lead" style="margin:6px 0 0">Відправка вручну, як звичайне замовлення. Після відправки постав статус «Продукт надіслано» і дату наступного контакту.</p></div>
-   <div class="card rv"><b>Скоро</b><p class="lead" style="margin:6px 0 0">У картці заявки обираєш будь-які товари й набори, тиснеш «Відправити». Система створює документ у МойСклад від ФОП Макарової з тегом «Блогер UGC», ТТН Нової Пошти, а собівартість набору з'являється в картці. Без натискання Вадима або Богдани нічого не їде; за кордон лише після погодження.</p></div>
+   <div class="card rv"><b>Скоро</b><p class="lead" style="margin:6px 0 0">У картці заявки обираєш будь-які товари й набори, тиснеш «Відправити». Система створює документ у МойСклад з тегом «Блогер UGC», ТТН Нової Пошти, а собівартість набору з'являється в картці. Без натискання Вадима або Богдани нічого не їде; за кордон лише після погодження.</p></div>
   </div>
  </section>
 
@@ -654,7 +631,7 @@ table.mt{width:100%;border-collapse:collapse;background:#fff;border:1px solid va
   <details class="rv"><summary>Автор з Польщі чи Словаччини</summary><p>Відправка за кордон лише після погодження з Вадимом. Відповідай мовою автора.</p></details>
   <details class="rv"><summary>Пост вийшов, що далі?</summary><p>Встав посилання в коментар, статус «Контент вийшов». Перевір, чи є спільний пост з @sneco.ua, і запропонуй наступний крок: нові смаки, розіграш, UGC.</p></details>
  </section>
- <div class="upd">Оновлено 21.11.2026 · система influencer-director</div>
+ <div class="upd">Оновлено 01.01.2027 · система influencer-director</div>
 </div>
 
 <script>
@@ -663,7 +640,7 @@ var P=[
  ['Новий','new','Автор заповнив форму. Бот уже написав у чат, автор отримав лист.',['Відкрий профіль і приклад відео','Подивись бал і причини','Напиши автору на email протягом доби'],'Наступний статус: «В роботі»'],
  ['В роботі','contacted','Ти написала автору і погоджуєте формат і смаки.',['Запитай адресу і улюблені смаки','Дай пам’ятку блогеру','Поясни про спільний пост з @sneco.ua'],'Заявка зникає з ранкового нагадування'],
  ['Чекаємо відповіді','pending','Автор ще не відповів або думає.',['Обов’язково дата наступного контакту','Одне нагадування через 5 днів','Немає відповіді: «Відмова» з причиною'],'Фільтр «Контакт на сьогодні» підкаже'],
- ['Продукт надіслано','sample-sent','Набір у дорозі.',['Постав дату контакту через 7–14 днів','Автор отримає лист з промокодом (коли увімкнено)','Код з’явиться в колонці «Промокод»'],'Через 48 год після доставки: коротке «як смакує?»'],
+ ['Продукт надіслано','sample-sent','Набір у дорозі.',['Постав дату контакту через 7–14 днів','Автор одразу отримає лист з промокодом і пам’яткою','Код з’явиться в колонці «Промокод»'],'Через 48 год після доставки: коротке «як смакує?»'],
  ['Контент вийшов','won','Публікація є.',['Встав посилання на пост у коментар','Перевір спільний пост з @sneco.ua','Запропонуй наступну співпрацю'],'Продажі за кодом видно в рядку'],
  ['Відмова · Дубль · Спам','lost','Закриті заявки.',['Для відмови обери причину','Дубль: якщо людина вже є','Спам: фейкові профілі'],'Не потрапляють у нагадування']];
 var pipe=document.getElementById('pipe'),pd=document.getElementById('pd'),pd2=document.getElementById('pd2');
@@ -673,7 +650,7 @@ function sel(i){[].forEach.call(pipe.children,function(b,k){b.setAttribute('aria
  pd2.innerHTML='<div class="eb" style="color:#7a5a00">Далі</div><p style="font-weight:700;font-size:17px;margin:6px 0 0">'+p[4]+'</p>'}
 sel(0);
 /* checklist with daily reset */
-var key='sneco-creators-daily-'+new Date().toISOString().slice(0,10),st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+var key='sneco-creators-daily-'+new Date().toLocaleDateString('sv'),st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
 var boxes=document.querySelectorAll('#chk input');
 function upd(){var n=[].filter.call(boxes,function(b){return b.checked}).length;document.getElementById('dp').style.width=(n/boxes.length*100)+'%';document.getElementById('dpt').textContent=n+' з '+boxes.length+(n===boxes.length?' · готово, дякуємо!':'')}
 boxes.forEach(function(b,i){b.checked=!!st[i];b.onchange=function(){st[i]=b.checked;try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}upd()}});upd();

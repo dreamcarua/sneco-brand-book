@@ -60,7 +60,7 @@
             const j = await r.json();
             if (!r.ok) {
               if (j.error === 'not_in_whitelist') {
-                onError && onError('Email ' + (j.email || '') + ' не у whitelist. Звернися до vg@sneco.ua');
+                onError && onError('Пошти ' + (j.email || '') + ' немає у списку доступу. Напишіть на vg@sneco.ua');
               } else {
                 onError && onError('Помилка авторизації: ' + (j.error || r.status));
               }
@@ -91,5 +91,62 @@
     }
   }
 
-  window.SnecoAuth = { signInWithGoogle, WORKER };
+  // ── Сесія закінчилась або відкликана (01.01.2027) ──────────────────────
+  // Обробники 401 у самих сторінках шукають #dashauth-overlay, а він лишається в DOM і після
+  // входу (лише ховається), тому вони не спрацьовували ніколи: людина бачила порожню сторінку.
+  // Тут один обробник на всі дашборди. 401 сам по собі ще не кінець сесії: частина адрес так
+  // відповідає на «немає прав», тому спершу питаємо /api/session/verify.
+  const _fetch = window.fetch;
+  const _checked = {};
+
+  function tokenOf(opts) {
+    const h = (opts && opts.headers) || {};
+    const a = (typeof h.get === 'function' ? h.get('Authorization') : (h.Authorization || h.authorization)) || '';
+    return a.indexOf('Bearer ') === 0 ? a.slice(7) : '';
+  }
+  function blockOf(token) {
+    try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).block || ''; }
+    catch (e) { return ''; }
+  }
+  function forget(token) {
+    try {
+      Object.keys(localStorage).forEach(k => {
+        if (k.indexOf('snEco-jwt') === 0 && (localStorage.getItem(k) || '').indexOf(token) >= 0) localStorage.removeItem(k);
+      });
+    } catch (e) {}
+  }
+  // Повертає людину до входу. Токен прибираємо ДО перезавантаження, інакше сторінка зациклиться.
+  function backToSignIn(token) {
+    const block = blockOf(token);
+    forget(token);
+    if (block && window.snEco && window.snEco.handle401) window.snEco.handle401(block);
+    else location.reload();
+  }
+  async function checkSession(token) {
+    if (_checked[token]) return;
+    _checked[token] = true;
+    try {
+      const r = await _fetch(WORKER + '/api/session/verify', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ token }) });
+      const j = await r.json();
+      if (r.ok && j.ok === false) return backToSignIn(token);
+    } catch (e) { /* немає мережі: сесію не чіпаємо */ }
+    delete _checked[token];
+  }
+  window.fetch = async function (input, opts) {
+    const r = await _fetch.apply(this, arguments);
+    if (r.status === 401 && typeof input === 'string' && input.indexOf(WORKER) === 0) {
+      const token = tokenOf(opts);
+      if (token) checkSession(token);
+    }
+    return r;
+  };
+
+  // 403: вхід дійсний, але цій пошті дані не віддають. Пояснюємо і даємо увійти іншою поштою.
+  function showDenied(box, token) {
+    box.innerHTML = '<div style="font-size:15px;font-weight:600">Для цієї пошти немає доступу до даних</div>' +
+      '<div style="margin-top:6px;font-size:13px">Напишіть на vg@sneco.ua або <a href="#" id="sn-other-mail">увійдіть іншою поштою</a></div>';
+    box.querySelector('#sn-other-mail').onclick = e => { e.preventDefault(); forget(token); location.reload(); };
+  }
+
+  window.SnecoAuth = { signInWithGoogle, backToSignIn, showDenied, WORKER };
 })();

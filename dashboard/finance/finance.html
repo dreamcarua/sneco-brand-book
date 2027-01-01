@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+<meta name="robots" content="noindex,nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>snEco — Finance Dashboard</title>
+<title>snEco · Фінанси</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" crossorigin="anonymous"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -32,8 +33,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .nav-link.active{background:rgba(252,192,27,.18);color:#FCC01B}
 .nav-toggle{display:none;background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:6px;margin-left:8px}
 @media(max-width:1280px){
-  .nav-menu{position:fixed;top:56px;left:0;right:0;background:#1E1E1E;flex-direction:column;align-items:stretch;padding:8px 16px;gap:0;margin:0;border-left:none;border-bottom:1px solid rgba(255,255,255,.1);transform:translateY(-110%);transition:transform .25s;z-index:180;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-  .nav-menu.open{transform:translateY(0)}
+  .nav-menu{position:fixed;top:56px;left:0;right:0;background:#1E1E1E;flex-direction:column;align-items:stretch;padding:8px 16px;gap:0;margin:0;border-left:none;border-bottom:1px solid rgba(255,255,255,.1);transform:translateY(-110%);visibility:hidden;transition:transform .25s,visibility .25s;z-index:180;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+  .nav-menu.open{transform:translateY(0);visibility:visible}
   .nav-link{padding:11px 12px;border-radius:6px}
   .nav-toggle{display:inline-block}
 }
@@ -207,6 +208,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .loader-dots span:nth-child(3){background:var(--blue);animation-delay:.30s}
 @keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-8px);opacity:1}}
 
+/* ─── ТЕЛЕФОН (03-12): таблиці гортаються у своїй картці, кнопки від 32px ─── */
+.g2>*,.g3>*,.g4>*,.insights-grid>*{min-width:0}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.list-scroll{max-height:520px;overflow:auto}
+@media(max-width:760px){
+  .cc{overflow-x:auto;padding:14px 12px}
+  .dt{min-width:520px}.dt td,.dt th{padding:8px 6px}.bucket-pill{white-space:nowrap}
+  .dashauth-session button{min-height:32px;min-width:32px}
+  .period-chips{flex:1 1 100%;flex-wrap:nowrap;min-width:0;max-width:100%}
+  .period-chip,.act-btn,.nav-toggle,.diag-action,.granularity-toggle .gt-btn,.period-custom input[type=date]{min-height:32px}
+  .period-custom{flex-wrap:wrap}.period-range-info{white-space:normal}
+  .insight{overflow-wrap:anywhere}
+}
+
 /* ─── FOOTER ─── */
 .footer{text-align:center;padding:20px;color:var(--muted);font-size:11px;border-top:1px solid var(--border);margin-top:20px}
 
@@ -233,6 +248,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 /* v2.77.1: top:115px — нижче period-bar (sticky top:56px, висота ~55px) щоб не overlap'ило granularity toggle */
 .dashauth-session{position:fixed;top:115px;right:12px;z-index:10000;background:rgba(141,198,63,.18);color:#8DC63F;border:1px solid rgba(141,198,63,.35);padding:5px 12px;border-radius:14px;font-size:11px;font-family:-apple-system,sans-serif;font-weight:600;display:flex;align-items:center;gap:8px}
 @media(max-width:760px){.dashauth-session{top:auto;bottom:12px;right:12px;left:12px;justify-content:center}}
+.dashauth-session{top:auto;bottom:12px;left:auto;background:#1E1E1E}
+@media(max-width:760px){.dashauth-session{left:auto}}
 .dashauth-session button{background:none;border:0;color:#8DC63F;cursor:pointer;font-size:14px;padding:0;line-height:1}
 body.dash-locked{overflow:hidden}
 </style>
@@ -415,13 +432,13 @@ body.dash-locked{overflow:hidden}
     </div>
     <!-- v2.76.0 — Unified nav menu -->
     <nav class="nav-menu" id="navMenu">
-      <a class="nav-link" href="../customer-360/customer-360.html">👥 Customer 360</a>
-      <a class="nav-link active" href="../finance/finance.html">💰 Finance</a>
-      <a class="nav-link" href="../dashboard.html">📊 Sales</a>
-      <a class="nav-link" href="../inventory/inventory.html">📦 Inventory</a>
-      <a class="nav-link" href="../production/production.html">🏭 Production</a>
-      <a class="nav-link" href="../procurement/procurement.html">🛒 Procurement</a>
-      <a class="nav-link" href="../attribution/attribution.html">🎯 Attribution</a>
+      <a class="nav-link" href="../">🧭 Усі дашборди</a>
+      <a class="nav-link" href="../customer-360/customer-360.html">👥 Клієнти 360</a>
+      <a class="nav-link active" href="../finance/finance.html">💰 Фінанси</a>
+      <a class="nav-link" href="../dashboard.html">📊 Продажі</a>
+      <a class="nav-link" href="../inventory/inventory.html">📦 Склад</a>
+      <a class="nav-link" href="../production/production.html">🏭 Виробництво</a>
+      <a class="nav-link" href="../procurement/procurement.html">🛒 Закупівлі</a>
       <a class="nav-link" href="../../">📘 Brand Bible</a>
     </nav>
   </div>
@@ -442,7 +459,7 @@ body.dash-locked{overflow:hidden}
     <button class="period-chip" data-period="90d">90 днів</button>
     <button class="period-chip" data-period="6m">6 міс</button>
     <button class="period-chip" data-period="12m">12 міс</button>
-    <button class="period-chip" data-period="ytd">YTD</button>
+    <button class="period-chip" data-period="ytd">Цей рік</button>
     <button class="period-chip" data-period="all">Усе</button>
   </div>
   <div class="period-custom">
@@ -473,7 +490,7 @@ body.dash-locked{overflow:hidden}
 </div>
 
 <div class="footer">
-  snEco Finance Dashboard v3.1.3 (v2.78.62) · expense_item ПРАЦЮЄ через href resolve + 60d chip + fetch retry · MoySklad → D1 → Worker · Cron щодня 06:00
+  snEco · Фінанси v3.2.0 · МойСклад, оновлення щодня
 </div>
 
 <script>
@@ -501,7 +518,8 @@ const PERIOD_STORAGE = 'snEco-finance-period-v3';
 let allCounterparties = [];
 let allInvoices = [];    // РАХУНКИ — invoices_out
 let arTrend = null;       // 16.11.2026: блоб ar-trend (ar_trend_sync.py) — тренд дебіторки по тижнях
-let allPayments = [];    // ГРОШІ — paymentin + paymentout
+let allPayments = [];    // ГРОШІ — paymentin + paymentout, спершу 24 місяці
+let paymentsFrom = null; // з якої дати завантажено платежі; null = усі
 
 let _token = null;
 let _charts = {};
@@ -532,7 +550,7 @@ function resolvePeriod(p){
     case '90d':  from = new Date(now); from.setDate(now.getDate()-89); from.setHours(0,0,0,0); label = '90 днів'; break;
     case '6m':   from = new Date(now); from.setMonth(now.getMonth()-6); from.setHours(0,0,0,0); label = '6 місяців'; break;
     case '12m':  from = new Date(now); from.setFullYear(now.getFullYear()-1); from.setHours(0,0,0,0); label = '12 місяців'; break;
-    case 'ytd':  from = new Date(now.getFullYear(), 0, 1, 0, 0, 0); label = 'YTD ' + now.getFullYear(); break;
+    case 'ytd':  from = new Date(now.getFullYear(), 0, 1, 0, 0, 0); label = 'з початку ' + now.getFullYear() + ' року'; break;
     case 'all':  from = new Date(2020, 0, 1); label = 'Усі дані'; break;
     case 'custom':
       from = p.from ? new Date(p.from) : new Date(now.getFullYear(), now.getMonth()-1, 1);
@@ -544,16 +562,18 @@ function resolvePeriod(p){
       from = new Date(now); from.setDate(now.getDate()-29); from.setHours(0,0,0,0);
       label = '30 днів';
   }
-  const days = Math.max(1, Math.round((to.getTime() - from.getTime())/86400000) + 1);
+  const days = Math.max(1, daysBetween(isoDate(from), isoDate(to)) + 1);
   // Previous period — однакова тривалість, безпосередньо перед from
   const prevTo = new Date(from.getTime() - 1);
-  const prevFrom = new Date(prevTo.getTime() - (days-1)*86400000);
+  const prevFrom = new Date(prevTo); prevFrom.setDate(prevFrom.getDate() - (days-1));
   prevFrom.setHours(0,0,0,0);
   return { from, to, prevFrom, prevTo, label, days };
 }
 
-// ISO date strings (YYYY-MM-DD)
-function isoDate(d){ return d.toISOString().slice(0,10); }
+// Місцева дата YYYY-MM-DD. Не toISOString(): київська північ там стає попереднім днем.
+function isoDate(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+// Цілих днів між двома датами YYYY-MM-DD (b − a)
+function daysBetween(a, b){ return Math.round((Date.parse(b.slice(0,10)) - Date.parse(a.slice(0,10)))/86400000); }
 
 // Перевіряє чи дата (ISO або Date) попадає у [from,to] включно
 function inRange(dateStr, from, to){
@@ -572,6 +592,16 @@ const nfm = n => {
 };
 const df  = d => { try { return new Date(d).toLocaleDateString('uk-UA', {day:'2-digit', month:'2-digit', year:'numeric'}); } catch(e){ return d; }};
 const dfShort = d => { try { return new Date(d).toLocaleDateString('uk-UA', {day:'2-digit', month:'2-digit'}); } catch(e){ return d; }};
+
+// Worker віддає не більше 50 000 рядків за раз, найновіші першими: без сторінок найстаріші рахунки мовчки зникли б.
+async function fetchAll(type, opts){
+  const out = [];
+  for (;;) {
+    const page = await fetchJson(type, Object.assign({ offset: out.length }, opts || {}));
+    out.push(...page);
+    if (page.length < 50000) return out;
+  }
+}
 
 async function fetchJson(type, opts){
   // v2.76.1: retry з exponential backoff для transient 5xx / network errors
@@ -621,12 +651,14 @@ async function fetchJson(type, opts){
 window.bootFinance = async function(token){
   _token = token;
   updateSyncBadge();
+  const t = new Date();
+  paymentsFrom = isoDate(new Date(t.getFullYear(), t.getMonth() - 25, 1)); // 12 місяців + такі самі попередні, від початку місяця
 
   try {
     const [cp, inv, pay] = await Promise.all([
       fetchJson('counterparties'),
-      fetchJson('invoices_out'),
-      fetchJson('payments'),
+      fetchAll('invoices_out'),                       // усі: неоплачений рахунок може бути давнім, а дебіторка рахується за весь час
+      fetchAll('payments', { from: paymentsFrom }),   // 24 місяці; старіші довантажує showPeriod()
     ]);
     allCounterparties = cp || [];
     allInvoices = inv || [];
@@ -646,8 +678,7 @@ window.bootFinance = async function(token){
     document.getElementById('diagStrip').style.display = 'flex';
     wirePeriodSelector();
     wireGranularitySelector();
-    renderDiagnostic();
-    renderDashboard();
+    await showPeriod();
   } catch(e) {
     console.error('Boot error', e);
     document.getElementById('contentWrap').innerHTML = `
@@ -658,6 +689,32 @@ window.bootFinance = async function(token){
       </div>`;
   }
 };
+
+// Показати вибраний період. Якщо він (або попередній для порівняння) старший за завантажені платежі, довантажуємо решту.
+async function showPeriod(){
+  if (paymentsFrom && isoDate(resolvePeriod(currentPeriod).prevFrom) < paymentsFrom) {
+    const info = document.getElementById('periodRangeInfo');
+    info.textContent = 'Завантажуємо давніші платежі…';
+    try {
+      const older = await fetchAll('payments', { to: paymentsFrom });
+      if (paymentsFrom) {
+        const have = new Set(allPayments.map(p => p.id));
+        allPayments = allPayments.concat(older.filter(p => !have.has(p.id)));
+        paymentsFrom = null;
+      }
+    } catch(e) {
+      console.error('Older payments', e);
+      info.textContent = '⚠️ Давніші платежі не завантажились: суми за цей період неповні. Виберіть період ще раз.';
+      info.style.color = '#ef4444';
+      renderDiagnostic(); renderDashboard();
+      return;
+    }
+  }
+  document.getElementById('periodRangeInfo').style.color = '';
+  updatePeriodInfo();
+  renderDiagnostic();
+  renderDashboard();
+}
 
 // === v3.0 — period selector wiring ===
 function wirePeriodSelector(){
@@ -681,8 +738,7 @@ function wirePeriodSelector(){
     currentPeriod = { preset: b.dataset.period };
     from.value = ''; to.value = '';
     savePeriod();
-    updatePeriodInfo();
-    renderDashboard();
+    showPeriod();
   });
   const handleCustom = () => {
     if (!from.value || !to.value) return;
@@ -697,8 +753,7 @@ function wirePeriodSelector(){
     chips.querySelectorAll('.period-chip').forEach(x => x.classList.remove('active'));
     currentPeriod = { preset: 'custom', from: from.value, to: to.value };
     savePeriod();
-    updatePeriodInfo();
-    renderDashboard();
+    showPeriod();
   };
   from.addEventListener('change', handleCustom);
   to.addEventListener('change', handleCustom);
@@ -732,7 +787,7 @@ function wireGranularitySelector(){
 function updatePeriodInfo(){
   const r = resolvePeriod(currentPeriod);
   document.getElementById('periodRangeInfo').textContent =
-    `${df(r.from.toISOString())} → ${df(r.to.toISOString())} · ${r.days} дн.`;
+    `${df(r.from)} → ${df(r.to)} · ${r.days} дн.`;
 }
 
 // === v3.0 — Diagnostic strip ===
@@ -758,7 +813,7 @@ function renderDiagnostic(){
     <span class="diag-divider">·</span>
     <span class="diag-item ${invN ? '' : 'empty'}">📋 <strong>${nf(invN)}</strong> рахунків</span>
     <span class="diag-divider">·</span>
-    <span class="diag-item ${payN ? '' : 'empty'}">💳 <strong>${nf(payN)}</strong> платежів <span style="color:var(--muted)">(in: ${nf(payIn)} · out: ${nf(payOut)})</span></span>
+    <span class="diag-item ${payN ? '' : 'empty'}">💳 <strong>${nf(payN)}</strong> платежів${paymentsFrom ? ' з ' + df(paymentsFrom) : ''} <span style="color:var(--muted)">(in: ${nf(payIn)} · out: ${nf(payOut)})</span></span>
     <span class="diag-divider">·</span>
     <span class="diag-item ${expensePct >= 20 ? '' : 'empty'}">📊 <strong>${expensePct}%</strong> виплат з категорією
       ${expensePct < 20 ? '<span style="color:var(--red);font-weight:700" title="parse_payments не витягувала expenseItem — fixed у v2.72, чекаємо full sync">⚠ v2.72</span>' : ''}
@@ -794,6 +849,11 @@ function isOutbound(p) {
   return false;
 }
 
+// Зарплатні платежі сервер віддає всім, крім адмінів, з отримувачем «Зарплата».
+// Такий рядок не шукаємо серед контрагентів: інакше за agent_id повернулось би імʼя.
+const SALARY_LABEL = 'Зарплата';
+const isMaskedSalary = p => String(p.agent||'').trim() === SALARY_LABEL;
+
 function getExpenseItem(p) {
   if (p.expense_item && String(p.expense_item).trim()) return String(p.expense_item).trim();
   try {
@@ -802,6 +862,29 @@ function getExpenseItem(p) {
     if (ei && String(ei).trim()) return String(ei).trim();
   } catch(e){}
   return '(не вказано)';
+}
+
+// === Бізнес-клієнт чи роздрібний покупець ===
+// Те саме правило, що у wp-fix/server/export-segments-ms.php: юрособа або ФОП, або гуртова група (тег) у МойСкладі.
+// Додатково: фізособа з великим боргом без строку не ховається в роздріб, а йде у список з позначкою «перевірити».
+const B2B_TAGS = new Set(['b2b','horeca','дистрибьютор','дистрибуція','мережа магазинів','региональные сети','пивная сеть','пивний магазин','азс','еколавка','магазин','реализация','модерн-трейд','пдз','відтермінування']);
+const RETAIL_MAX_DEBT = 50000; // ₴
+function clientKind(cp, name, balance){
+  if (!cp) return 'check';   // картки контрагента немає: не ховаємо
+  if (['legal','entrepreneur'].includes(String(cp.company_type||'').toLowerCase())) return 'business';
+  if (String(cp.tags||'').toLowerCase().split(',').some(t => B2B_TAGS.has(t.trim()))) return 'business';
+  if (balance >= RETAIL_MAX_DEBT && !/роздріб|розничн/i.test(name)) return 'check';
+  return 'retail';
+}
+
+// Частки у відсотках з одним знаком, які в сумі дають рівно 100,0
+function shares(values){
+  const total = values.reduce((a,v) => a+v, 0);
+  if (!(total > 0)) return values.map(() => 0);
+  const raw = values.map(v => v/total*1000), out = raw.map(Math.floor);
+  const rest = 1000 - out.reduce((a,v) => a+v, 0);
+  raw.map((v,i) => [v - out[i], i]).sort((a,b) => b[0]-a[0]).slice(0, rest).forEach(([,i]) => out[i]++);
+  return out.map(v => v/10);
 }
 
 // === Main render ===
@@ -814,11 +897,10 @@ function renderDashboard(){
     const nm = (c.name||'').trim();
     if (nm) cpByName[nm] = c;
   });
-  const matchCP = (item) => (item.agent_id && cpById[item.agent_id]) || (item.agent && cpByName[(item.agent||'').trim()]) || null;
+  const matchCP = (item) => isMaskedSalary(item) ? null : (item.agent_id && cpById[item.agent_id]) || (item.agent && cpByName[(item.agent||'').trim()]) || null;
 
   const now = new Date();
-  const today = now.toISOString().slice(0,10);
-  const todayMs = Date.now();
+  const today = isoDate(now);
 
   // v3.0: period-driven windows (заміна жорстко вшитих 30/60/90)
   // periodFrom..periodTo — поточне вікно вибране юзером
@@ -831,11 +913,7 @@ function renderDashboard(){
   const periodLabel = range.label;
   const periodDays  = range.days;
 
-  // Legacy compat константи (для блоків, які ще використовують "90 днів" / "next 30 днів")
-  const c30 = new Date(now.getTime() - 30*86400000).toISOString().slice(0,10);
-  const c60 = new Date(now.getTime() - 60*86400000).toISOString().slice(0,10);
-  const c90 = new Date(now.getTime() - 90*86400000).toISOString().slice(0,10);
-  const future30 = new Date(now.getTime() + 30*86400000).toISOString().slice(0,10);
+  const future30 = isoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30));
 
   // ─── FLAG: empty invoices? ───────────────────────────────────────────────
   const hasInvoices = allInvoices.length > 0;
@@ -872,6 +950,11 @@ function renderDashboard(){
   const netCashFlow = cashLast30 - expLast30;
   const netPrev     = cashPrev30 - expPrev30;
   const netDelta    = netPrev !== 0 ? ((netCashFlow - netPrev)/Math.abs(netPrev)*100) : null;
+
+  // Порожній період (наприклад, 1 січня) кажемо прямо, а не показуємо самі нулі
+  const docDays = [...allInvoices, ...allPayments].map(x => String(x.ms_moment||'').slice(0,10)).filter(Boolean);
+  const periodIsEmpty = !docDays.some(d => d >= periodFrom && d <= periodTo);
+  const lastDataDay = docDays.reduce((a,d) => d > a && d <= today ? d : a, '');
 
   // v2.78 (multi-currency): аналіз валютного складу payments + invoices у вибраному періоді.
   // Sum_kop вже нормалізовано в UAH — це для INFO badge, щоб бачити що частина обороту EUR/USD.
@@ -910,8 +993,32 @@ function renderDashboard(){
     const diff = sk - (i.payed_sum_kop || 0);
     return diff > 0 && diff >= sk * DEBT_THRESHOLD_PCT;
   };
-  const invDebtUah = i => isMaterialDebt(i) ? Math.round(((i.sum_kop||0) - (i.payed_sum_kop||0)) / 100) : 0;
-  const openInvoices = allInvoices.filter(isMaterialDebt);
+  const openAll = allInvoices.filter(isMaterialDebt);
+  const balanceOf = i => ((i.sum_kop||0) - (i.payed_sum_kop||0))/100;
+  const hasTerm = i => !!(i.payment_planned_moment||'').slice(0,10);
+
+  // Рахунки без строку оплати (03-6): бізнес-клієнти лишаються в дебіторці окремим рядком, роздріб показуємо поруч, але не рахуємо боргом.
+  const noTermByCp = {};
+  openAll.filter(i => !hasTerm(i)).forEach(i => {
+    const cp = matchCP(i);
+    const key = cp ? (cp.id || cp.name) : (i.agent_id || i.agent || 'unknown');
+    const g = noTermByCp[key] || (noTermByCp[key] = { cp, name: cp ? cp.name : (i.agent || 'Невідомий'), invoices: [], balance: 0, old: 0, oldest: today });
+    const d = String(i.ms_moment||'').slice(0,10);
+    g.invoices.push(i);
+    g.balance += balanceOf(i);
+    if (d && d < g.oldest) g.oldest = d;
+    if (d && daysBetween(d, today) > 30) g.old += balanceOf(i);
+  });
+  const noTermGroups = Object.values(noTermByCp).map(g => Object.assign(g, { kind: clientKind(g.cp, g.name, g.balance) }));
+  const noTermBusiness = noTermGroups.filter(g => g.kind !== 'retail').sort((a,b) => b.balance - a.balance);
+  const noTermRetail   = noTermGroups.filter(g => g.kind === 'retail');
+  const noTermInvoices = noTermBusiness.flatMap(g => g.invoices);
+  const noTermTotal = noTermBusiness.reduce((a,g) => a + g.balance, 0);
+  const noTermOld   = noTermBusiness.reduce((a,g) => a + g.old, 0);
+  const retailTotal = noTermRetail.reduce((a,g) => a + g.balance, 0);
+  const retailCount = noTermRetail.reduce((a,g) => a + g.invoices.length, 0);
+
+  const openInvoices = openAll.filter(hasTerm).concat(noTermInvoices);
 
   const freshAR = openInvoices.filter(i => {
     const planned = (i.payment_planned_moment||'').slice(0,10);
@@ -931,10 +1038,9 @@ function renderDashboard(){
   });
   const plannedNext30Total = plannedNext30.reduce((a,i) => a + ((i.sum_kop||0)-(i.payed_sum_kop||0))/100, 0);
 
-  // DSO — invoices, що повністю оплачені, avg днів від ms_moment до повної оплати.
-  // Approx: бо payment date не лінкована до конкретного invoice, беремо payment_planned_moment - ms_moment
-  // для повністю-сплачених invoices як proxy для DSO (плановий цикл).
-  let dso = null;
+  // Планова відстрочка: середнє payment_planned_moment − ms_moment за оплаченими рахунками.
+  // Це НЕ DSO: дати платежу, привʼязаного до рахунку, у таблицях немає (06-finance.md, 6-18).
+  let plannedTerm = null;
   const paidInvoices = allInvoices.filter(i => (i.payed_sum_kop||0) >= (i.sum_kop||0) && (i.sum_kop||0) > 0 && i.ms_moment && i.payment_planned_moment);
   if (paidInvoices.length) {
     let total = 0, n = 0;
@@ -942,7 +1048,7 @@ function renderDashboard(){
       const days = (new Date(i.payment_planned_moment).getTime() - new Date(i.ms_moment).getTime())/86400000;
       if (days >= 0 && days <= 365) { total += days; n++; }
     });
-    dso = n > 0 ? Math.round(total / n) : null;
+    plannedTerm = n > 0 ? Math.round(total / n) : null;
   }
 
   // ============================================================================
@@ -993,8 +1099,8 @@ function renderDashboard(){
       while (cur <= end){
         const k = isoDate(cur).slice(0,7);
         if (!seen.has(k)){ seen.add(k); yield k; }
+        cur.setDate(1);               // спершу 1-ше: 31.01 + місяць перестрибнуло б лютий
         cur.setMonth(cur.getMonth()+1);
-        cur.setDate(1);
       }
     }
   }
@@ -1049,7 +1155,7 @@ function renderDashboard(){
   // v3.0 NEW: TOP постачальники (outbound payments by agent) у поточному періоді
   const outByAgent = {};
   outboundInPeriod.forEach(p => {
-    const cp = (p.agent_id && cpById[p.agent_id]) || cpByName[(p.agent||'').trim()] || null;
+    const cp = matchCP(p);
     const key = cp ? (cp.id || cp.name) : (p.agent || '—');
     const name = cp ? cp.name : (p.agent || '—');
     if (!outByAgent[key]) outByAgent[key] = { name, sum: 0, count: 0, cp };
@@ -1072,19 +1178,22 @@ function renderDashboard(){
   //   b30 — 1-30 днів прострочено   (today - planned ∈ [1, 30])
   //   b60 — 31-60
   //   b90 — 60+
-  const buckets = { b0: 0, b30: 0, b60: 0, b90: 0 };
-  const bucketsCount = { b0: 0, b30: 0, b60: 0, b90: 0 };
+  //   nt  — без строку оплати, лише бізнес-клієнти
+  const buckets = { b0: 0, b30: 0, b60: 0, b90: 0, nt: 0 };
+  const bucketsCount = { b0: 0, b30: 0, b60: 0, b90: 0, nt: 0 };
   openInvoices.forEach(i => {
     const planned = (i.payment_planned_moment||'').slice(0,10);
-    if (!planned) return;
-    const daysOverdue = Math.floor((todayMs - new Date(planned).getTime())/86400000);
+    if (!planned) { buckets.nt += balanceOf(i); bucketsCount.nt++; return; }
+    const daysOverdue = daysBetween(planned, today);
     const balance = ((i.sum_kop||0) - (i.payed_sum_kop||0))/100;
     if (daysOverdue <= 0) { buckets.b0 += balance; bucketsCount.b0++; }
     else if (daysOverdue <= 30) { buckets.b30 += balance; bucketsCount.b30++; }
     else if (daysOverdue <= 60) { buckets.b60 += balance; bucketsCount.b60++; }
     else { buckets.b90 += balance; bucketsCount.b90++; }
   });
-  const openARTotal = openInvoices.reduce((a,i) => a + ((i.sum_kop||0)-(i.payed_sum_kop||0))/100, 0);
+  const openARTotal = openInvoices.reduce((a,i) => a + balanceOf(i), 0);
+  const [pB0, pB30, pB60, pB90, pNt] = shares([buckets.b0, buckets.b30, buckets.b60, buckets.b90, buckets.nt]);
+  const pct1 = v => v.toFixed(1).replace('.', ',') + '%';
 
   // ============================================================================
   // SECTION 5 — TOP-10 Дебіторів (split)
@@ -1096,7 +1205,7 @@ function renderDashboard(){
       const key = cp ? (cp.id || cp.name) : (i.agent_id || i.agent || 'unknown');
       const balance = ((i.sum_kop||0) - (i.payed_sum_kop||0))/100;
       const planned = (i.payment_planned_moment||'').slice(0,10);
-      const daysOverdue = planned ? Math.max(0, Math.floor((todayMs - new Date(planned).getTime())/86400000)) : 0;
+      const daysOverdue = planned ? Math.max(0, daysBetween(planned, today)) : 0;
       if (!map[key]) map[key] = {
         cp: cp || { name: i.agent || 'Невідомий', __virtual: true },
         balance: 0, maxDaysOverdue: 0, count: 0
@@ -1116,7 +1225,7 @@ function renderDashboard(){
   const upcomingReceipts = plannedNext30.map(i => {
     const cp = matchCP(i);
     const planned = i.payment_planned_moment;
-    const daysUntil = Math.max(0, Math.floor((new Date(planned).getTime() - todayMs)/86400000));
+    const daysUntil = Math.max(0, daysBetween(today, planned));
     return {
       planned,
       cpName: cp ? cp.name : (i.agent || '—'),
@@ -1197,7 +1306,7 @@ function renderDashboard(){
         <div class="empty-state hero">
           <div class="es-icon">${isOverdue ? '✅' : '🎉'}</div>
           <div class="es-title">${isOverdue ? 'Усі рахунки в строк!' : 'Нема відкритої дебіторки у межах терміну'}</div>
-          <div class="es-sub">${!hasInvoices ? invoicesEmptyMsg : (isOverdue ? 'Жодного клієнта з простроченою дебіторкою' : 'Усі поточні рахунки — або в overdue, або сплачені')}</div>
+          <div class="es-sub">${!hasInvoices ? invoicesEmptyMsg : (isOverdue ? 'Жодного клієнта з простроченою дебіторкою' : 'Усі поточні рахунки — прострочені, без строку або сплачені')}</div>
         </div>
       `;
     }
@@ -1208,7 +1317,7 @@ function renderDashboard(){
             <th style="width:30px">#</th>
             <th>Контрагент</th>
             <th style="text-align:right">Борг ₴</th>
-            <th style="text-align:center;width:60px" title="Днів прострочки від payment_planned_moment">Днів</th>
+            <th style="text-align:center;width:60px" title="Днів прострочки від планової дати оплати">Днів</th>
             <th style="text-align:right;width:140px">Контакт</th>
           </tr>
         </thead>
@@ -1289,7 +1398,7 @@ function renderDashboard(){
     <!-- HEADER -->
     <div class="fin-header">
       <div class="fin-title">💰 Finance Dashboard</div>
-      <div class="fin-sub">Рахунки · Гроші · Витрати по напрямах · AR aging · Очікувані надходження</div>
+      <div class="fin-sub">Рахунки · Гроші · Витрати по напрямах · Дебіторка за строком · Очікувані надходження</div>
     </div>
 
     ${hasMultiCurrency ? `
@@ -1297,8 +1406,8 @@ function renderDashboard(){
     <div style="background:linear-gradient(135deg,#e8f4ff 0%,#fff4e0 100%);border:1px solid #b3d4ff;border-radius:8px;padding:14px 18px;margin:14px 0 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
       <div style="font-size:24px">🌍</div>
       <div style="flex:1;min-width:240px">
-        <div style="font-weight:600;color:#1a4d8c;font-size:14px;margin-bottom:4px">Multi-currency обіг за ${periodLabel}</div>
-        <div style="font-size:12.5px;color:#444">${nonUahShare.toFixed(1)}% обороту — у валютах ≠ UAH. Усі KPIs нормалізовано в UAH за курсом на момент кожної транзакції з MoySklad.</div>
+        <div style="font-weight:600;color:#1a4d8c;font-size:14px;margin-bottom:4px">Обіг у різних валютах: ${periodLabel}</div>
+        <div style="font-size:12.5px;color:#444">${nonUahShare.toFixed(1)}% обороту не в гривні. Усі суми перераховано в гривню за курсом документа в МойСкладі.</div>
       </div>
       <div style="display:flex;gap:14px;flex-wrap:wrap">
         ${Object.entries(currencyBreakdown).sort((a,b)=>b[1].sum_uah-a[1].sum_uah).map(([cur, stats]) => `
@@ -1312,46 +1421,55 @@ function renderDashboard(){
     </div>
     ` : ''}
 
-    <!-- SECTION 1 — KPI ROW 1: за останні 30 днів -->
+    ${periodIsEmpty ? `<div class="insight yellow" style="margin-bottom:14px"><div class="insight-icon">📭</div><div><strong>За період «${periodLabel}» рахунків і платежів ще немає.</strong>${lastDataDay ? ` Останній документ у базі: ${df(lastDataDay)}. Виберіть довший період, щоб побачити дані.` : ''}</div></div>` : ''}
+
+    <!-- SECTION 1 — KPI ROW 1: вибраний період -->
     <div class="g4">
       ${invKpi(
         `💰 Виставлено рахунків (${periodLabel})`,
         `${nfm(invLast30)} ₴`,
-        deltaPill(invDelta) + ' vs попер. період',
+        deltaPill(invDelta) + ' до попер. періоду',
         'cy',
         true
       )}
       <div class="kpi cg">
         <div class="kpi-lbl">✅ Надходження (${periodLabel})</div>
         <div class="kpi-val">${nfm(cashLast30)} ₴</div>
-        ${deltaPill(cashDelta)} <span style="font-size:10px;color:var(--muted)">vs попер.</span>
+        ${deltaPill(cashDelta)} <span style="font-size:10px;color:var(--muted)">до попер.</span>
       </div>
       <div class="kpi cr">
         <div class="kpi-lbl">💸 Витрати (${periodLabel})</div>
         <div class="kpi-val">${nfm(expLast30)} ₴</div>
-        ${deltaPill(expDelta)} <span style="font-size:10px;color:var(--muted)">vs попер.</span>
+        ${deltaPill(expDelta)} <span style="font-size:10px;color:var(--muted)">до попер.</span>
       </div>
       <div class="kpi ${netCashFlow >= 0 ? 'cg' : 'cr'}">
-        <div class="kpi-lbl">📊 Net Cash Flow (${periodLabel})</div>
+        <div class="kpi-lbl">📊 Чистий грошовий потік (${periodLabel})</div>
         <div class="kpi-val" style="color:${netCashFlow >= 0 ? '#4a7000' : 'var(--red)'}">${netCashFlow >= 0 ? '+' : ''}${nfm(netCashFlow)} ₴</div>
-        ${deltaPill(netDelta)} <span style="font-size:10px;color:var(--muted)">vs попер.</span>
+        ${deltaPill(netDelta)} <span style="font-size:10px;color:var(--muted)">до попер.</span>
       </div>
     </div>
 
     <!-- KPI ROW 2: поточний стан AR -->
-    <div class="g4" style="margin-top:14px">
+    <div class="kpi-row" style="margin-top:14px">
       ${invKpi(
         '📋 Дебіторка в межах терміну',
         `${nfm(freshARTotal)} ₴`,
-        `${freshAR.length} рахунк${freshAR.length===1?'.':freshAR.length<5?'и.':'ів.'} · planned ≥ today`,
+        `${freshAR.length} рахунк${freshAR.length===1?'.':freshAR.length<5?'и.':'ів.'} · строк ще не настав`,
         'cg',
         true
       )}
       ${invKpi(
         '🔴 ПРОТЕРМІНОВАНО',
         `${nfm(overdueARTotal)} ₴`,
-        `${overdueAR.length} рахунк${overdueAR.length===1?'.':overdueAR.length<5?'и.':'ів.'} · planned &lt; today`,
+        `${overdueAR.length} рахунк${overdueAR.length===1?'.':overdueAR.length<5?'и.':'ів.'} · строк минув`,
         overdueARTotal > 0 ? 'cr' : 'cg',
+        true
+      )}
+      ${invKpi(
+        '⚪ Без строку оплати',
+        `${nfm(noTermTotal)} ₴`,
+        `${nf(noTermInvoices.length)} ${plural(noTermInvoices.length, 'рахунок', 'рахунки', 'рахунків')} бізнес-клієнтів`,
+        noTermTotal > 0 ? 'co' : 'cg',
         true
       )}
       ${invKpi(
@@ -1362,9 +1480,9 @@ function renderDashboard(){
         true
       )}
       <div class="kpi cb">
-        <div class="kpi-lbl">📈 DSO — днів</div>
-        <div class="kpi-val">${dso !== null ? dso + ' дн' : '—'}</div>
-        <div class="kpi-sub">${dso !== null ? 'avg ms_moment→планова оплата' : 'нема повністю-оплачених рахунків'}</div>
+        <div class="kpi-lbl">📈 Планова відстрочка</div>
+        <div class="kpi-val">${plannedTerm !== null ? plannedTerm + ' дн' : '—'}</div>
+        <div class="kpi-sub">${plannedTerm !== null ? 'середня за оплаченими рахунками: від рахунка до планової дати. Це не фактичний строк оплати' : 'немає оплачених рахунків зі строком'}</div>
       </div>
     </div>
 
@@ -1385,8 +1503,8 @@ function renderDashboard(){
     <div class="cc">
       <div class="cc-head">
         <div>
-          <div class="cc-title">${months.length} ${effectiveGran === 'day' ? 'днів' : effectiveGran === 'week' ? 'тижнів' : 'місяців'} · 3 dataset</div>
-          <div class="cc-sub">Виставлено рахунків (yellow) · Надходження (green) · Витрати (red, negative)${!hasInvoices ? ' · ⚠ рахунки = 0' : ''}</div>
+          <div class="cc-title">${months.length} ${effectiveGran === 'day' ? 'днів' : effectiveGran === 'week' ? 'тижнів' : 'місяців'}</div>
+          <div class="cc-sub">Жовте: виставлено рахунків · зелене: надходження · червоне, вниз: витрати${!hasInvoices ? ' · ⚠ рахунки = 0' : ''}</div>
         </div>
         <!-- v3.0.2: дублікат granularity toggle ПРЯМО біля графіка (синхронізується з sticky-bar) -->
         <div class="granularity-toggle" id="granToggleChart" title="Деталізація графіка">
@@ -1422,7 +1540,7 @@ function renderDashboard(){
     </div>
 
     <!-- SECTION 3b — TOP-10 ПОСТАЧАЛЬНИКІВ (v3.0 NEW) -->
-    <div class="sec">🏭 ТОП-10 постачальників · кому ми платили · ${periodLabel}</div>
+    <div class="sec">🏭 ТОП-10 отримувачів: кому ми платили · ${periodLabel}</div>
     <div class="cc">
       ${topSuppliers.length === 0 ? `
         <div class="empty-state"><div class="es-icon">📭</div><div class="es-title">Немає виплат за ${periodLabel}</div></div>
@@ -1431,7 +1549,7 @@ function renderDashboard(){
           <div class="cc-sub">Σ ${nfm(topSuppliers.reduce((a,s) => a+s.sum, 0))} ₴ виплачено ТОП-10 з ${nfm(expTotal90)} ₴ всього</div>
         </div>
         <table class="dt">
-          <thead><tr><th style="width:30px">#</th><th>Постачальник</th><th style="text-align:right">Виплачено ₴</th><th style="text-align:center;width:70px">Платежів</th><th style="text-align:right;width:70px">% усіх</th><th style="text-align:right;width:140px">Контакт</th></tr></thead>
+          <thead><tr><th style="width:30px">#</th><th>Отримувач</th><th style="text-align:right">Виплачено ₴</th><th style="text-align:center;width:70px">Платежів</th><th style="text-align:right;width:70px">% усіх</th><th style="text-align:right;width:140px">Контакт</th></tr></thead>
           <tbody>
             ${topSuppliers.map((s, i) => {
               const pct = expTotal90 > 0 ? (s.sum/expTotal90*100) : 0;
@@ -1461,7 +1579,7 @@ function renderDashboard(){
     </div>
 
     <!-- SECTION 4 — AR AGING -->
-    <div class="sec">📊 AR aging — на основі payment_planned_moment</div>
+    <div class="sec">📊 Дебіторка за строком оплати</div>
     <div class="g2">
       <div class="cc">
         <div class="cc-head">
@@ -1476,44 +1594,79 @@ function renderDashboard(){
             <div class="ss-dot ok"></div>
             <div>
               <div class="ss-label">В межах терміну</div>
-              <div class="ss-val">${nfm(freshARTotal)} ₴<span class="ss-pct">${openARTotal > 0 ? (freshARTotal/openARTotal*100).toFixed(1) : '0'}%</span></div>
+              <div class="ss-val">${nfm(freshARTotal)} ₴<span class="ss-pct">${pct1(pB0)}</span></div>
             </div>
           </div>
           <div class="ss-item">
             <div class="ss-dot overdue"></div>
             <div>
               <div class="ss-label">Протерміновано</div>
-              <div class="ss-val">${nfm(overdueARTotal)} ₴<span class="ss-pct">${openARTotal > 0 ? (overdueARTotal/openARTotal*100).toFixed(1) : '0'}%</span></div>
+              <div class="ss-val">${nfm(overdueARTotal)} ₴<span class="ss-pct">${pct1(pB30 + pB60 + pB90)}</span></div>
             </div>
           </div>
-        </div>` : `<div class="empty-state dashed"><div class="es-icon">📭</div><div class="es-title">${invoicesEmptyMsg}</div><div class="es-sub">AR aging з'явиться після наступного sync рахунків</div></div>`}
+          <div class="ss-item">
+            <div class="ss-dot" style="background:#9CA3AF"></div>
+            <div>
+              <div class="ss-label">Без строку оплати, не звірено</div>
+              <div class="ss-val">${nfm(noTermTotal)} ₴<span class="ss-pct">${pct1(pNt)}</span></div>
+            </div>
+          </div>
+        </div>` : `<div class="empty-state dashed"><div class="es-icon">📭</div><div class="es-title">${invoicesEmptyMsg}</div><div class="es-sub">Зʼявиться після наступного оновлення рахунків</div></div>`}
       </div>
       <div class="cc">
         <div class="cc-head">
           <div>
-            <div class="cc-title">Buckets — деталізація</div>
-            <div class="cc-sub">За payment_planned_moment vs. today</div>
+            <div class="cc-title">Детально за строками</div>
+            <div class="cc-sub">За плановою датою оплати в рахунку</div>
           </div>
         </div>
         ${hasInvoices ? `<table class="dt">
-          <thead><tr><th>Bucket</th><th style="text-align:right">Рахунк.</th><th style="text-align:right">Сума ₴</th><th style="text-align:right">% AR</th><th style="text-align:center;width:70px">Статус</th></tr></thead>
+          <thead><tr><th>Строк</th><th style="text-align:right">Рахунк.</th><th style="text-align:right">Сума ₴</th><th style="text-align:right">% боргу</th><th style="text-align:center;width:70px">Статус</th></tr></thead>
           <tbody>
-            <tr><td><span class="bucket-pill b0">🟢 В межах терміну</span><div style="font-size:10px;color:var(--muted);margin-top:3px">planned ≥ today</div></td><td style="text-align:right">${bucketsCount.b0}</td><td style="text-align:right;font-weight:600">${nf(buckets.b0)}</td><td style="text-align:right;color:var(--muted)">${openARTotal > 0 ? (buckets.b0/openARTotal*100).toFixed(1) : '0'}%</td><td style="text-align:center;color:#4a7000;font-weight:700;font-size:11px">OK</td></tr>
-            <tr><td><span class="bucket-pill b30">🟡 1-30 днів прострочки</span><div style="font-size:10px;color:#996600;margin-top:3px;font-weight:600">м'яко прострочено</div></td><td style="text-align:right">${bucketsCount.b30}</td><td style="text-align:right;font-weight:600">${nf(buckets.b30)}</td><td style="text-align:right;color:var(--muted)">${openARTotal > 0 ? (buckets.b30/openARTotal*100).toFixed(1) : '0'}%</td><td style="text-align:center;color:#996600;font-weight:700;font-size:11px">⚠</td></tr>
-            <tr><td><span class="bucket-pill b60">🟠 31-60 днів прострочки</span><div style="font-size:10px;color:#c2410c;margin-top:3px;font-weight:600">прострочено</div></td><td style="text-align:right">${bucketsCount.b60}</td><td style="text-align:right;font-weight:600">${nf(buckets.b60)}</td><td style="text-align:right;color:var(--muted)">${openARTotal > 0 ? (buckets.b60/openARTotal*100).toFixed(1) : '0'}%</td><td style="text-align:center;color:#c2410c;font-weight:700;font-size:11px">⚠⚠</td></tr>
-            <tr><td><span class="bucket-pill b90">🔴 60+ днів прострочки</span><div style="font-size:10px;color:var(--red);margin-top:3px;font-weight:700">критично</div></td><td style="text-align:right">${bucketsCount.b90}</td><td style="text-align:right;font-weight:600;color:var(--red)">${nf(buckets.b90)}</td><td style="text-align:right;color:var(--red)">${openARTotal > 0 ? (buckets.b90/openARTotal*100).toFixed(1) : '0'}%</td><td style="text-align:center;color:var(--red);font-weight:700;font-size:11px">🔴🔴</td></tr>
+            <tr><td><span class="bucket-pill b0">🟢 В межах терміну</span><div style="font-size:10px;color:var(--muted);margin-top:3px">строк ще не настав</div></td><td style="text-align:right">${bucketsCount.b0}</td><td style="text-align:right;font-weight:600">${nf(buckets.b0)}</td><td style="text-align:right;color:var(--muted)">${pct1(pB0)}</td><td style="text-align:center;color:#4a7000;font-weight:700;font-size:11px">OK</td></tr>
+            <tr><td><span class="bucket-pill b30">🟡 1-30 днів прострочки</span><div style="font-size:10px;color:#996600;margin-top:3px;font-weight:600">м'яко прострочено</div></td><td style="text-align:right">${bucketsCount.b30}</td><td style="text-align:right;font-weight:600">${nf(buckets.b30)}</td><td style="text-align:right;color:var(--muted)">${pct1(pB30)}</td><td style="text-align:center;color:#996600;font-weight:700;font-size:11px">⚠</td></tr>
+            <tr><td><span class="bucket-pill b60">🟠 31-60 днів прострочки</span><div style="font-size:10px;color:#c2410c;margin-top:3px;font-weight:600">прострочено</div></td><td style="text-align:right">${bucketsCount.b60}</td><td style="text-align:right;font-weight:600">${nf(buckets.b60)}</td><td style="text-align:right;color:var(--muted)">${pct1(pB60)}</td><td style="text-align:center;color:#c2410c;font-weight:700;font-size:11px">⚠⚠</td></tr>
+            <tr><td><span class="bucket-pill b90">🔴 60+ днів прострочки</span><div style="font-size:10px;color:var(--red);margin-top:3px;font-weight:700">критично</div></td><td style="text-align:right">${bucketsCount.b90}</td><td style="text-align:right;font-weight:600;color:var(--red)">${nf(buckets.b90)}</td><td style="text-align:right;color:var(--red)">${pct1(pB90)}</td><td style="text-align:center;color:var(--red);font-weight:700;font-size:11px">🔴🔴</td></tr>
+            <tr><td><span class="bucket-pill" style="background:#EEF0F2;color:#4b5563">⚪ Без строку оплати</span><div style="font-size:10px;color:#4b5563;margin-top:3px;font-weight:600">строк не вказано в рахунку</div></td><td style="text-align:right">${bucketsCount.nt}</td><td style="text-align:right;font-weight:600">${nf(buckets.nt)}</td><td style="text-align:right;color:var(--muted)">${pct1(pNt)}</td><td style="text-align:center;color:#4b5563;font-weight:700;font-size:11px">?</td></tr>
+            <tr><td style="font-weight:700">Разом</td><td style="text-align:right;font-weight:700">${openInvoices.length}</td><td style="text-align:right;font-weight:700">${nf(openARTotal)}</td><td style="text-align:right;font-weight:700">${openARTotal > 0 ? '100%' : '0%'}</td><td></td></tr>
           </tbody>
         </table>` : `<div class="empty-state dashed"><div class="es-icon">📭</div><div class="es-title">${invoicesEmptyMsg}</div></div>`}
       </div>
     </div>
 
+    <!-- SECTION 4b — БЕЗ СТРОКУ ОПЛАТИ (03-6) -->
+    <div class="sec">⚪ Рахунки без строку оплати, не звірено · бізнес-клієнти</div>
+    <div class="cc">
+      <div class="cc-head">
+        <div>
+          <div class="cc-title">${noTermBusiness.length ? `${nf(noTermBusiness.length)} ${plural(noTermBusiness.length, 'клієнт', 'клієнти', 'клієнтів')} · ${nf(noTermTotal)} ₴, з них старші 30 днів ${nf(noTermOld)} ₴` : 'Усі рахунки бізнес-клієнтів мають строк оплати'}</div>
+          <div class="cc-sub">У цих рахунках немає планової дати оплати, тому прострочку за ними не видно. Частину могли оплатити, але не привʼязати платіж до рахунку: це список на перевірку.</div>
+        </div>
+      </div>
+      ${noTermBusiness.length ? `<div class="list-scroll"><table class="dt">
+        <thead><tr><th style="width:30px">#</th><th>Клієнт</th><th style="text-align:right">Не оплачено ₴</th><th style="text-align:right">Старше 30 днів ₴</th><th style="text-align:right">Рахунків</th><th style="text-align:right">Найдавніший</th></tr></thead>
+        <tbody>
+          ${noTermBusiness.map((g,i) => `
+            <tr>
+              <td class="rank">${i+1}</td>
+              <td><div style="font-weight:600">${escapeHtml(g.name)}</div>${g.kind === 'check' ? '<div style="font-size:11px;color:#996600">перевірити: не юрособа і не ФОП або картки немає</div>' : ''}</td>
+              <td style="text-align:right;font-weight:700">${nf(g.balance)}</td>
+              <td style="text-align:right">${nf(g.old)}</td>
+              <td style="text-align:right">${g.invoices.length}</td>
+              <td style="text-align:right;white-space:nowrap">${df(g.oldest)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table></div>` : ''}
+      ${retailCount ? `<div class="cc-sub" style="margin-top:12px">Окремо, поза дебіторкою: ${nf(noTermRetail.length)} ${plural(noTermRetail.length, 'роздрібний покупець', 'роздрібні покупці', 'роздрібних покупців')}, ${nf(retailCount)} ${plural(retailCount, 'рахунок', 'рахунки', 'рахунків')} без строку на ${nf(retailTotal)} ₴. Найімовірніше, оплату не привʼязано до рахунку. Роздріб: не юрособа, не ФОП, без гуртової групи в МойСкладі й до ${nf(RETAIL_MAX_DEBT)} ₴ на покупця.</div>` : ''}
+    </div>
+
     <!-- SECTION 5 — TOP-10 DEBTORS SPLIT -->
-    <div class="sec">📞 ТОП-10 дебіторів — overdue vs у межах терміну</div>
+    <div class="sec">📞 ТОП-10 дебіторів: прострочені та в межах терміну</div>
     <div class="g2">
       <div class="cc ${overdueDebtors.length ? 'alert' : 'ok'}">
         <div class="cc-head">
           <div>
-            <div class="cc-title">🔴 Протерміновані<span class="cc-title-tag red">терміново дзвонити</span></div>
+            <div class="cc-title">🔴 Протерміновані<span class="cc-title-tag red">подзвонити</span></div>
             <div class="cc-sub">${overdueDebtors.length ? `${overdueDebtors.length} клієнт${overdueDebtors.length>1?'и':''} · Σ ${nfm(overdueARTotal)} ₴` : (hasInvoices ? 'Жодного' : invoicesEmptyMsg)}</div>
           </div>
         </div>
@@ -1537,13 +1690,13 @@ function renderDashboard(){
         <div class="empty-state dashed">
           <div class="es-icon">📭</div>
           <div class="es-title">${invoicesEmptyMsg}</div>
-          <div class="es-sub">Очікувані надходження будуються з payment_planned_moment рахунків.<br>Поки що список пустий — заповниться після наступного sync.</div>
+          <div class="es-sub">Очікувані надходження будуються з планової дати оплати в рахунках.<br>Поки що список пустий — заповниться після наступного sync.</div>
         </div>
       ` : upcomingReceipts.length === 0 ? `
         <div class="empty-state">
           <div class="es-icon">📭</div>
           <div class="es-title">Немає очікуваних надходжень</div>
-          <div class="es-sub">Жоден відкритий рахунок не має payment_planned_moment у наступні 30 днів.</div>
+          <div class="es-sub">Жоден відкритий рахунок не має планової дати оплати в наступні 30 днів.</div>
         </div>
       ` : `
         <div class="cc-head" style="margin-bottom:8px">
@@ -1552,7 +1705,7 @@ function renderDashboard(){
         <table class="dt">
           <thead>
             <tr>
-              <th style="width:90px">Planned</th>
+              <th style="width:90px">План оплати</th>
               <th>Контрагент</th>
               <th>Рахунок</th>
               <th style="text-align:right">Сума ₴</th>
@@ -1576,7 +1729,7 @@ function renderDashboard(){
     </div>
 
     <!-- SECTION 7 — LAST 20 PAYMENTS -->
-    <div class="sec">🕐 Останні 20 платежів — timeline</div>
+    <div class="sec">🕐 Останні 20 платежів</div>
     <div class="cc">
       ${last20Payments.length === 0 ? `
         <div class="empty-state"><div class="es-icon">📭</div><div class="es-title">Немає платежів</div></div>
@@ -1607,7 +1760,7 @@ function renderDashboard(){
     </div>
 
     <!-- SECTION 8 — AUTO-INSIGHTS -->
-    <div class="sec">🧠 Auto-insights</div>
+    <div class="sec">🧠 Висновки</div>
     <div class="insights-grid">
 
       <!-- 1. Critical overdue -->
@@ -1623,28 +1776,28 @@ function renderDashboard(){
           }</strong>
           <br><span style="color:#666">${
             criticalOverdueCount > 0
-              ? 'Терміново — призначити дзвінок або escalation'
+              ? 'Терміново — призначити дзвінок або підключити керівника'
               : overdueAR.length > 0
                 ? 'Прострочка є, але до критичних 60 днів не дійшло'
-                : (hasInvoices ? 'Здоровий стан AR — всі рахунки в межах терміну' : invoicesEmptyMsg)
+                : (hasInvoices ? noTermTotal > 0 ? 'За рахунками, де вказано строк. Є ще рахунки без строку' : 'Усі рахунки в межах терміну' : invoicesEmptyMsg)
           }</span>
         </div>
       </div>
 
-      <!-- 2. Net cash flow / DSO -->
+      <!-- 2. Net cash flow -->
       ${(() => {
         const cls = netCashFlow < 0 ? 'red' : netCashFlow > expLast30 * 0.3 ? 'green' : 'yellow';
         const icon = netCashFlow < 0 ? '🩸' : netCashFlow > 0 ? '🟢' : '🟡';
         let title, body;
         if (netCashFlow < 0) {
-          title = `Cash burn ${nfm(Math.abs(netCashFlow))} ₴ за 30 днів`;
-          body = `Витрати (${nfm(expLast30)} ₴) перевищують надходження (${nfm(cashLast30)} ₴)${dso !== null ? ` · DSO ${dso} дн` : ''}`;
+          title = `Витрати більші за надходження на ${nfm(Math.abs(netCashFlow))} ₴ · ${periodLabel}`;
+          body = `Витрати (${nfm(expLast30)} ₴) перевищують надходження (${nfm(cashLast30)} ₴)`;
         } else if (netCashFlow > 0) {
-          title = `Net cash positive +${nfm(netCashFlow)} ₴ за 30 днів`;
-          body = `Надходження (${nfm(cashLast30)} ₴) перевищують витрати (${nfm(expLast30)} ₴)${dso !== null ? ` · DSO ${dso} дн` : ''}`;
+          title = `Надходження більші за витрати на ${nfm(netCashFlow)} ₴ · ${periodLabel}`;
+          body = `Надходження (${nfm(cashLast30)} ₴) перевищують витрати (${nfm(expLast30)} ₴)`;
         } else {
-          title = `Break-even за 30 днів`;
-          body = `Надходження = витрати = ${nfm(cashLast30)} ₴${dso !== null ? ` · DSO ${dso} дн` : ''}`;
+          title = `Надходження дорівнюють витратам · ${periodLabel}`;
+          body = `Надходження = витрати = ${nfm(cashLast30)} ₴`;
         }
         return `
           <div class="insight ${cls}">
@@ -1665,7 +1818,7 @@ function renderDashboard(){
               <div class="insight-icon">📋</div>
               <div>
                 <strong>${invoicesEmptyMsg}</strong>
-                <br><span style="color:#666">AR insights з'являться після наступного sync рахунків</span>
+                <br><span style="color:#666">Зʼявиться після наступного оновлення рахунків</span>
               </div>
             </div>
           `;
@@ -1678,7 +1831,7 @@ function renderDashboard(){
             <div class="insight-icon">${icon}</div>
             <div>
               <strong>${freshPct.toFixed(0)}% дебіторки у межах терміну</strong>
-              <br><span style="color:#666">${nfm(freshARTotal)} ₴ в строк · ${nfm(overdueARTotal)} ₴ прострочено · planned до 30д: ${nfm(plannedNext30Total)} ₴</span>
+              <br><span style="color:#666">${nfm(freshARTotal)} ₴ в строк · ${nfm(overdueARTotal)} ₴ прострочено · без строку ${nfm(noTermTotal)} ₴ · очікуємо за 30 днів ${nfm(plannedNext30Total)} ₴</span>
             </div>
           </div>
         `;
@@ -1708,7 +1861,7 @@ function renderDashboard(){
             <div class="insight ${cls}">
               <div class="insight-icon">${icon}</div>
               <div>
-                <strong>TOP-1 стаття витрат = ${top1ExpenseShare.toFixed(1)}% усіх витрат за 90д</strong>
+                <strong>TOP-1 стаття витрат = ${top1ExpenseShare.toFixed(1)}% витрат · ${periodLabel}</strong>
                 <br><span style="color:#666">${escapeHtml(top1ExpenseName)} — ${nfm(expByItemSorted[0][1])} ₴</span>
               </div>
             </div>
@@ -1758,7 +1911,7 @@ function renderDashboard(){
               borderWidth: 1,
             },
             {
-              label: 'Витрати (₴, negative)',
+              label: 'Витрати (₴)',
               data: months.map(m => -expByMonth[m]),
               backgroundColor: 'rgba(232,64,64,.65)',
               borderColor: '#E84040',
@@ -1850,11 +2003,12 @@ function renderDashboard(){
               '🟢 В межах терміну',
               '🟡 1-30 днів прострочки',
               '🟠 31-60 днів прострочки',
-              '🔴 60+ днів критично'
+              '🔴 60+ днів критично',
+              '⚪ Без строку оплати'
             ],
             datasets: [{
-              data: [buckets.b0, buckets.b30, buckets.b60, buckets.b90],
-              backgroundColor: ['#8DC63F', '#FCC01B', '#F97316', '#E84040'],
+              data: [buckets.b0, buckets.b30, buckets.b60, buckets.b90, buckets.nt],
+              backgroundColor: ['#8DC63F', '#FCC01B', '#F97316', '#E84040', '#9CA3AF'],
               borderWidth: 2,
               borderColor: '#fff',
             }]
@@ -1866,8 +2020,7 @@ function renderDashboard(){
               tooltip: {
                 callbacks: {
                   label: (ctx) => {
-                    const pct = openARTotal > 0 ? (ctx.parsed/openARTotal*100).toFixed(1) : '0';
-                    return `${nf(ctx.parsed)} ₴ (${pct}%)`;
+                    return `${nf(ctx.parsed)} ₴ (${pct1([pB0, pB30, pB60, pB90, pNt][ctx.dataIndex])})`;
                   }
                 }
               }
@@ -1880,6 +2033,7 @@ function renderDashboard(){
 }
 
 // === Helpers ===
+function plural(n, one, few, many){ const a = n%10, b = n%100; return a===1 && b!==11 ? one : a>=2 && a<=4 && (b<12 || b>14) ? few : many; }
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
 function escapeAttr(s){return escapeHtml(s).replace(/"/g,'&quot;');}
 
