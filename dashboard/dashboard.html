@@ -3035,6 +3035,10 @@ function buildOverviewMargin(){
 // ── OVERVIEW: AR CONTENT ──────────────────────────────────────
 // Рахунки без строку оплати не можна назвати ні простроченими, ні вчасними: окремий рядок поза загальною сумою
 function noDateLine(){
+  if(D.ar_no_date>0&&D.ar_no_date_b2b!=null){
+    const row=(t,v)=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${t}</span><strong style="white-space:nowrap">${fmtT(v/1000)}</strong></div>`;
+    return `<div style="display:grid;gap:4px;padding:8px 12px;margin-bottom:12px;background:var(--yf);border-radius:8px;font-size:12px">${row('Компанії, без строку оплати, не звірено (у суму вище не входить)',D.ar_no_date_b2b)}${row('Фізособи, без строку: не борг, оплати лежать на спільній картці «Розничный покупатель»',Math.max(0,D.ar_no_date-D.ar_no_date_b2b))}</div>`;
+  }
   return D.ar_no_date>0?`<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 12px;margin-bottom:12px;background:var(--yf);border-radius:8px;font-size:12px"><span>Без строку оплати, не звірено (у суму вище не входить)</span><strong style="white-space:nowrap">${fmtT(D.ar_no_date/1000)}</strong></div>`:'';
 }
 function buildOverviewAR(){
