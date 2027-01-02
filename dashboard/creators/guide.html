@@ -495,180 +495,24 @@ table.mt{width:100%;border-collapse:collapse;background:#fff;border:1px solid va
 @media(prefers-reduced-motion:reduce){.rv{transform:none;transition:opacity 200ms ease}}
 </style>
 
-<div class="g-top"><div class="w"><b>🎬 Програма блогерів · Інструкція</b>
- <nav><a href="creators.html">← Заявки</a><a class="on" href="guide.html">Інструкція</a><a href="https://sneco.ua/blogeram/pamyatka/" target="_blank" rel="noopener">Пам'ятка блогеру ↗</a><a href="https://sneco.ua/blogeram/" target="_blank" rel="noopener">Сторінка ↗</a></nav></div></div>
-
-<div class="w">
- <div class="hero rv">
-  <div class="eb">Для команди snEco</div>
-  <h1>Як працює програма блогерів</h1>
-  <p>Від заявки до посту і продажів за промокодом. Рутину робить система influencer-director, рішення приймають люди. Інструкцію система оновлює щонеділі.</p>
- </div>
- <nav class="toc" aria-label="Зміст">
-  <a href="#path">Шлях заявки</a><a href="#day">Мої 5 хвилин на день</a><a href="#score">Бал заявки</a><a href="#code">Промокод</a><a href="#auto">Що робить система</a><a href="#letter">Листи</a><a href="#ship">Відправка</a><a href="#never">Чого система не робить</a><a href="#where">Де що лежить</a><a href="#faq">Питання</a>
- </nav>
-
- <section class="s" id="path">
-  <div class="eb rv">1 · Шлях заявки</div>
-  <h2 class="rv">Шість статусів</h2>
-  <p class="lead rv">Натисни на статус: що він означає і що зробити.</p>
-  <div class="pipe rv" role="tablist" id="pipe"></div>
-  <div class="pdet rv"><div class="card" id="pd"></div><div class="card" id="pd2"></div></div>
- </section>
-
- <section class="s" id="day">
-  <div class="eb rv">2 · Щодня</div>
-  <h2 class="rv">Мої 5 хвилин на день</h2>
-  <p class="lead rv">Чекліст для Богдани. Галочки зберігаються в цьому браузері до кінця дня.</p>
-  <div class="card rv"><div class="prog"><i id="dp"></i></div><div class="lead" id="dpt" style="margin:0 0 12px">0 з 5</div>
-   <ul class="chk" id="chk">
-    <li><label><input type="checkbox"><span><b>Прочитати ранкове нагадування в «СММ snEco»</b>о 10:00 бот пише, хто чекає понад 24 год, спершу з вищим балом</span></label></li>
-    <li><label><input type="checkbox"><span><b>Відповісти новим авторам на email</b>і поставити статус «В роботі»</span></label></li>
-    <li><label><input type="checkbox"><span><b>Поставити дату наступного контакту</b>для всіх у «Чекаємо відповіді автора» і «Продукт надіслано»</span></label></li>
-    <li><label><input type="checkbox"><span><b>Додати посилання на нові пости</b>у коментар заявки, статус «Контент вийшов»</span></label></li>
-    <li><label><input type="checkbox"><span><b>Перевірити фільтр «Контакт на сьогодні або прострочено»</b>і закрити його</span></label></li>
-   </ul></div>
- </section>
-
- <section class="s" id="score">
-  <div class="eb rv">3 · Бал заявки</div>
-  <h2 class="rv">Кому відповісти першим</h2>
-  <p class="lead rv">Бал 0–100 рахується з полів форми. Пограйся з параметрами, щоб побачити, як він складається. Реальну аудиторію бал не перевіряє: профіль дивимось самі.</p>
-  <div class="calc rv">
-   <div class="opts">
-    <div class="opt"><span>Профіль<small>посилання на платформу</small></span><select id="c-prof"><option value="30">Instagram, TikTok, YouTube… (збігається з обраною)</option><option value="25">відома платформа, інша за обрану</option><option value="12">власний сайт</option><option value="0">немає посилання</option></select></div>
-    <div class="opt"><span>Приклад відео</span><input type="checkbox" id="c-vid" checked></div>
-    <div class="opt"><span>Аудиторія</span><select id="c-aud"><option value="10">до 5 тис.</option><option value="15">5–20 тис.</option><option value="20" selected>20–100 тис.</option><option value="20">100–500 тис.</option><option value="15">понад 500 тис.</option><option value="15">UGC без аудиторії</option></select></div>
-    <div class="opt"><span>Країна</span><select id="c-cty"><option value="10">UA, PL, SK, CZ, DE</option><option value="5">інша</option><option value="0">не вказана</option></select></div>
-    <div class="opt"><span>Ідея в коментарі<small>від 40 символів</small></span><input type="checkbox" id="c-idea"></div>
-    <div class="opt"><span>Тематика або формати</span><input type="checkbox" id="c-top" checked></div>
-    <div class="opt"><span>Телефон</span><input type="checkbox" id="c-tel"></div>
-    <div class="opt"><span>⚠ Тимчасова пошта<small>мінус 30</small></span><input type="checkbox" id="c-tmp"></div>
-   </div>
-   <div class="gauge"><svg viewBox="0 0 220 130" aria-hidden="true"><path d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="18" stroke-linecap="round"/><path id="arc" d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="#FEBB30" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray 400ms cubic-bezier(.23,1,.32,1),stroke 300ms ease"/></svg>
-    <div class="val" id="sv">0</div><div class="lab" id="sl">—</div><div class="why">Зелений від 70: відповідаємо першими. Жовтий 45–69. Червоний: дивимось профіль уважно, можливо спам.</div></div>
-  </div>
- </section>
-
- <section class="s" id="code">
-  <div class="eb rv">4 · Промокод</div>
-  <h2 class="rv">Персональний код −10%</h2>
-  <p class="lead rv">Кнопка «+ код 10%» у рядку заявки створює купон на sneco.ua. Код створюється й сам, коли заявка переходить у «Продукт надіслано». Спробуй: введи посилання на профіль.</p>
-  <div class="code rv">
-   <div class="box"><small>Профіль автора</small><input id="h-in" value="https://instagram.com/miss.m.25" aria-label="Посилання на профіль"></div>
-   <div class="arrow">→</div>
-   <div class="box"><small>Код</small><div><span class="cp" id="h-out">MISSM2510</span></div></div>
-   <div class="arrow">→</div>
-   <div class="box"><small>Дашборд, колонка «Продажі»</small><div class="big">2 зам.</div><div style="font-weight:700">1 350 ₴</div></div>
-  </div>
-  <div class="grid3" style="margin-top:16px">
-   <div class="card rv"><b>Правила</b><p class="lead" style="margin:6px 0 0">−10% на все замовлення, без строку й ліміту. Не поєднується з іншими купонами (DYAKUEMO10). Подарунки за сумою працюють.</p></div>
-   <div class="card rv"><b>Прив'язка</b><p class="lead" style="margin:6px 0 0">Купон пам'ятає номер заявки: «Блогер UGC, заявка #158». Один автор, один код.</p></div>
-   <div class="card rv"><b>Де дивитись</b><p class="lead" style="margin:6px 0 0">Рядок заявки, плитки «Промокодів видано», «Замовлень за кодами», «Продажі за кодами»; WooCommerce → Маркетинг → Купони. Рахуємо лише оплачені.</p></div>
-  </div>
- </section>
-
- <section class="s" id="auto">
-  <div class="eb rv">5 · Автоматично</div>
-  <h2 class="rv">Що робить система і коли</h2>
-  <div class="clock">
-   <div class="card rv"><div class="when">одразу</div><b>Заявка</b><p>Сповіщення в «СММ snEco» з балом; автору лист «ми отримали заявку».</p></div>
-   <div class="card rv"><div class="when">щодня 10:00 Київ</div><b>Нагадування</b><p>Заявки без відповіді понад 24 год.</p></div>
-   <div class="card rv"><div class="when">щодня 11:23</div><b>Просування</b><p>3–5 публікацій там, де блогери шукають бренди; нові майданчики; SEO і GEO.</p></div>
-   <div class="card rv"><div class="when">неділя 19:37</div><b>Розвиток</b><p>Метрики тижня, нові практики, правки системи, оновлення цієї інструкції.</p></div>
-  </div>
- </section>
-
- <section class="s" id="letter">
-  <div class="eb rv">6 · Листи авторам</div>
-  <h2 class="rv">Лист «Продукт надіслано» <span class="state on" id="lstate">увімкнено</span></h2>
-  <p class="lead rv">Йде автоматично, коли ставиш статус «Продукт надіслано», мовою сторінки автора. Сторінка спершу перепитає: після підтвердження лист іде одразу, скасувати його не можна.</p>
-  <div class="mail rv"><div class="hd"><span>Твій набір snEco вже в дорозі</span><span>від snEco</span></div><div class="bd">
-   <p>Ми надіслали тобі набір snEco. Номер відправлення прийде окремо від перевізника.</p>
-   <ol><li>Знімай чесно і як тобі зручно: огляд, рецепт, UGC, розіграш.</li><li>Якщо публікуєш в Instagram, зроби спільний пост (співавторство) з @sneco.ua: додай нас як співавтора, ми підтвердимо.</li><li>Якщо хочеш згадати нагороду: snEco першими серед українських компаній отримали SIAL INNOVATIONS 2024.</li><li>Надішли посилання на публікацію на пошту менеджера програми.</li></ol>
-   <div class="code10">Твій промокод для аудиторії: MISSM2510 (−10% на sneco.ua).</div></div></div>
- </section>
-
- <section class="s" id="ship">
-  <div class="eb rv">7 · Відправка продукту</div>
-  <h2 class="rv">Як відправити набір <span class="state dev">у розробці</span></h2>
-  <div class="grid2">
-   <div class="card rv"><b>Зараз</b><p class="lead" style="margin:6px 0 0">Відправка вручну, як звичайне замовлення. Після відправки постав статус «Продукт надіслано» і дату наступного контакту.</p></div>
-   <div class="card rv"><b>Скоро</b><p class="lead" style="margin:6px 0 0">У картці заявки обираєш будь-які товари й набори, тиснеш «Відправити». Система створює документ у МойСклад з тегом «Блогер UGC», ТТН Нової Пошти, а собівартість набору з'являється в картці. Без натискання Вадима або Богдани нічого не їде; за кордон лише після погодження.</p></div>
-  </div>
- </section>
-
- <section class="s" id="never">
-  <div class="eb rv">8 · Межі</div>
-  <h2 class="rv">Чого система не робить</h2>
-  <div class="never">
-   <div class="card rv"><b>Не платить</b><span>за розміщення і рекламу</span></div>
-   <div class="card rv"><b>Не вводить паролі</b><span>реєстрації завершує Вадим</span></div>
-   <div class="card rv"><b>Не відправляє продукт</b><span>без згоди Вадима або Богдани</span></div>
-   <div class="card rv"><b>Не пише холодні листи</b><span>без погодження пачки Вадимом</span></div>
-  </div>
- </section>
-
- <section class="s" id="where">
-  <div class="eb rv">9 · Де що лежить</div>
-  <h2 class="rv">Матеріали</h2>
-  <table class="mt rv"><tr><th>Що</th><th>Де</th></tr>
-   <tr><td>Сторінка для авторів (5 мов)</td><td><a href="https://sneco.ua/blogeram/" target="_blank" rel="noopener">sneco.ua/blogeram</a></td></tr>
-   <tr><td>Пам'ятка блогеру (лише за посиланням)</td><td><a href="https://sneco.ua/blogeram/pamyatka/" target="_blank" rel="noopener">sneco.ua/blogeram/pamyatka</a></td></tr>
-   <tr><td>Заявки</td><td><a href="creators.html">дашборд блогерів</a></td></tr>
-   <tr><td>Картка в посилку з QR (A6, UA і EN)</td><td>iCloud: Projects/snEco/07_Marketing/creators</td></tr>
-   <tr><td>Онбординг</td><td>Brand Bible → Онбординг → «Блогери й UGC»</td></tr>
-   <tr><td>Система: правила, задачі, журнал публікацій</td><td>GitHub: dreamcarua/influencer-director → projects/sneco</td></tr>
-  </table>
- </section>
-
- <section class="s" id="faq">
-  <div class="eb rv">10 · Питання</div>
-  <h2 class="rv">Часті питання команди</h2>
-  <details class="rv"><summary>Автор пише з маленьким блогом. Брати?</summary><p>Так, працюємо з будь-яким розміром аудиторії. Подивись живість профілю і приклад відео; для UGC власна аудиторія не потрібна.</p></details>
-  <details class="rv"><summary>Бал червоний. Це спам?</summary><p>Не обов'язково. Червоний означає, що форма заповнена бідно. Відкрий профіль: якщо живий, відповідай; якщо ні, статус «Спам».</p></details>
-  <details class="rv"><summary>Автор хоче оплату за UGC</summary><p>Попроси приклади і ціну, передай Вадиму. Суму погоджує лише він.</p></details>
-  <details class="rv"><summary>Автор з Польщі чи Словаччини</summary><p>Відправка за кордон лише після погодження з Вадимом. Відповідай мовою автора.</p></details>
-  <details class="rv"><summary>Пост вийшов, що далі?</summary><p>Встав посилання в коментар, статус «Контент вийшов». Перевір, чи є спільний пост з @sneco.ua, і запропонуй наступний крок: нові смаки, розіграш, UGC.</p></details>
- </section>
- <div class="upd">Оновлено 01.01.2027 · система influencer-director</div>
-</div>
-
+<!-- Текст інструкції НЕ тут: сторінка публічна, код видно всім. Джерело: dreamcarua/sneco → dashboard-blobs/creators-guide.json
+     (html + js), після входу приходить з Worker /api/dashboard/blob. Правити там, сюди текст не повертати. -->
+<div id="guide"><p style="padding:60px 20px;text-align:center">Завантаження…</p></div>
 <script>
-(function(){
-var P=[
- ['Новий','new','Автор заповнив форму. Бот уже написав у чат, автор отримав лист.',['Відкрий профіль і приклад відео','Подивись бал і причини','Напиши автору на email протягом доби'],'Наступний статус: «В роботі»'],
- ['В роботі','contacted','Ти написала автору і погоджуєте формат і смаки.',['Запитай адресу і улюблені смаки','Дай пам’ятку блогеру','Поясни про спільний пост з @sneco.ua'],'Заявка зникає з ранкового нагадування'],
- ['Чекаємо відповіді','pending','Автор ще не відповів або думає.',['Обов’язково дата наступного контакту','Одне нагадування через 5 днів','Немає відповіді: «Відмова» з причиною'],'Фільтр «Контакт на сьогодні» підкаже'],
- ['Продукт надіслано','sample-sent','Набір у дорозі.',['Постав дату контакту через 7–14 днів','Автор одразу отримає лист з промокодом і пам’яткою','Код з’явиться в колонці «Промокод»'],'Через 48 год після доставки: коротке «як смакує?»'],
- ['Контент вийшов','won','Публікація є.',['Встав посилання на пост у коментар','Перевір спільний пост з @sneco.ua','Запропонуй наступну співпрацю'],'Продажі за кодом видно в рядку'],
- ['Відмова · Дубль · Спам','lost','Закриті заявки.',['Для відмови обери причину','Дубль: якщо людина вже є','Спам: фейкові профілі'],'Не потрапляють у нагадування']];
-var pipe=document.getElementById('pipe'),pd=document.getElementById('pd'),pd2=document.getElementById('pd2');
-P.forEach(function(p,i){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.innerHTML='<span class="n">'+(i+1)+'</span><span class="t">'+p[0]+'</span><span class="tag">'+p[1]+'</span>';b.onclick=function(){sel(i)};pipe.appendChild(b)});
-function sel(i){[].forEach.call(pipe.children,function(b,k){b.setAttribute('aria-selected',k===i)});var p=P[i];
- pd.innerHTML='<b style="font-size:18px">'+p[0]+'</b><p class="lead" style="margin:6px 0 0">'+p[2]+'</p><ul>'+p[3].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
- pd2.innerHTML='<div class="eb" style="color:#7a5a00">Далі</div><p style="font-weight:700;font-size:17px;margin:6px 0 0">'+p[4]+'</p>'}
-sel(0);
-/* checklist with daily reset */
-var key='sneco-creators-daily-'+new Date().toLocaleDateString('sv'),st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
-var boxes=document.querySelectorAll('#chk input');
-function upd(){var n=[].filter.call(boxes,function(b){return b.checked}).length;document.getElementById('dp').style.width=(n/boxes.length*100)+'%';document.getElementById('dpt').textContent=n+' з '+boxes.length+(n===boxes.length?' · готово, дякуємо!':'')}
-boxes.forEach(function(b,i){b.checked=!!st[i];b.onchange=function(){st[i]=b.checked;try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}upd()}});upd();
-/* score calculator: same weights as creatorScore() in Worker sneco-auth */
-function v(id){var e=document.getElementById(id);return e.type==='checkbox'?e.checked:+e.value}
-function calc(){var s=v('c-prof')+(v('c-vid')?15:0)+v('c-aud')+v('c-cty')+(v('c-idea')?10:0)+(v('c-top')?5:0)+(v('c-tel')?5:0)-(v('c-tmp')?30:0);
- s=Math.max(0,Math.min(100,s));var c=s>=70?'#8DC63F':s>=45?'#FEBB30':'#E5484D',l=s>=70?'сильна':s>=45?'середня':'перевірити';
- var a=document.getElementById('arc');a.setAttribute('stroke-dasharray',s+' 100');a.style.stroke=c;document.getElementById('sv').textContent=s;document.getElementById('sv').style.color=c;document.getElementById('sl').textContent=l}
-document.querySelectorAll('.opts select,.opts input').forEach(function(e){e.addEventListener('input',calc);e.addEventListener('change',calc)});calc();
-/* code demo: same rule as mu-plugin 77-sneco-creator-coupons.php */
-function mk(u){var h='';try{h=(new URL(u).pathname.split('/').filter(Boolean).filter(function(x){return !/^(channel|c|user|in)$/i.test(x)})[0]||'').replace(/^@/,'')}catch(e){}
- var b=h.replace(/[^A-Za-z0-9]/g,'').toUpperCase();if(b.length<3)b='SNECO';return b.slice(0,10)+'10'}
-var hi=document.getElementById('h-in');hi.addEventListener('input',function(){document.getElementById('h-out').textContent=mk(hi.value)});
-/* reveal */
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
-document.querySelectorAll('.rv').forEach(function(e){io.observe(e)});
-})();
-window.bootLeads=function(){};
+window.bootLeads=async function(token){
+  const box=document.getElementById('guide');
+  try{
+    const r=await fetch('https://sneco-auth.vg-ab6.workers.dev/api/dashboard/blob',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({name:'creators-guide'})});
+    if(!r.ok)throw new Error(r.status===403?'немає доступу до інструкції':'сервер відповів '+r.status);
+    const g=await r.json();
+    box.innerHTML=g.html;
+    const sc=document.createElement('script');sc.textContent=g.js;document.body.appendChild(sc);
+    if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();}
+  }catch(e){
+    box.innerHTML='<p style="padding:60px 20px;text-align:center"></p>';
+    box.firstChild.textContent='Інструкцію не завантажено: '+e.message+'. Оновіть сторінку; якщо не допоможе, напишіть Вадиму.';
+  }
+};
 </script>
 </body>
 </html>
