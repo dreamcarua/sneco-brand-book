@@ -588,7 +588,10 @@ var ST={'new':'Новий','contacted':'В роботі','pending':'В очік�
 // Фінальні статуси не контролюємо на прострочення: там уже нічого не чекаємо.
 var FINAL=['won','lost','duplicate','spam'];
 // Для цих статусів дата наступного контакту обовʼязкова — інакше лід зависає.
-var NEED_NEXT=['pending','sample-sent'];
+var NEED_NEXT=['contacted','pending','sample-sent'];
+function noonTs(iso){return Math.floor(new Date(iso+'T12:00:00').getTime()/1000);}
+/** Дата через n робочих днів: пропозиція, менеджер може її змінити. */
+function plusWork(n){var d=new Date();while(n>0){d.setDate(d.getDate()+1);if(d.getDay()%6)n--;}return localISO(d);}
 var MONEY={},COMMENTS={};
 function money(id){return MONEY[id]||{orders:0,ltv:0,profit:0,repeat_orders:0,first_at:null,last_at:null,cp_count:0};}
 function uah(v){return (Math.round(v||0)).toLocaleString('uk-UA')+' ₴';}
@@ -866,7 +869,7 @@ function render(){
              +(cl.length>1?' · <a href="#" class="more" data-id="'+l.id+'">ще '+(cl.length-1)+'</a>':'')+'</div></div>'
             :'<div class="last" style="color:#bbb">коментарів ще немає</div>')
         +'<textarea class="cm" data-id="'+l.id+'" rows="2" placeholder="Що зробили, про що домовились…"></textarea>'
-        +'<div class="row2"><input type="date" class="nx" data-id="'+l.id+'" value="'+(l.next_contact_at?localISO(new Date(l.next_contact_at*1000)):'')+'" title="Наступний контакт">'
+        +'<div class="row2"><input type="date" class="nx" data-id="'+l.id+'" value="'+(l.next_contact_at?localISO(new Date(l.next_contact_at*1000)):'')+'" title="Наступний контакт. Зберігається одразу">'
         +'<button class="cmsave" data-id="'+l.id+'">Додати</button><span class="st2" data-for="'+l.id+'"></span></div></td>'
      +'<td><button class="del" data-id="'+l.id+'" title="Видалити лід">✕</button></td>'
      +'</tr>';
@@ -894,7 +897,7 @@ function render(){
         catch(e){ st.textContent='✕ помилка'; this.disabled=false; }
         return;
       }
-      // Розділ 7 ТЗ: для «В очікуванні рішення» і «Зразки надіслані» дата
+      // Розділ 7 ТЗ, з 01.01.2027 і для «В роботі»: дата
       // наступного контакту обовʼязкова — інакше лід нікуди не потрапляє.
       if(L&&NEED_NEXT.indexOf(L.status)>=0&&!nx.value&&!L.next_contact_at){
         st.textContent='вкажіть дату наступного контакту'; nx.focus(); return;
@@ -946,20 +949,31 @@ function render(){
     sel.addEventListener('change',async function(){
       var id=this.dataset.id,v=this.value,el=this;
       var L=LEADS.find(function(x){return String(x.id)===String(id);}), was=(L&&L.status)||'new';
+      var nx=box.querySelector('.nx[data-id="'+id+'"]'), st=box.querySelector('.st2[data-for="'+id+'"]');
+      var p={id:parseInt(id),status:v}, auto=NEED_NEXT.indexOf(v)>=0&&L&&!L.next_contact_at, d=nx.value||plusWork(3);
+      // Відкритий лід без дати зникає з контролю: ставимо +3 робочі дні й просимо поправити.
+      if(auto) p.next_contact_at=noonTs(d);
       el.disabled=true;
-      try{await api('/api/leads/update',{id:parseInt(id),status:v});
+      try{await api('/api/leads/update',p);
         if(L)L.status=v;
         // Таблицю не перемальовуємо: менеджер втратив би місце в довгому списку.
         var w=box.querySelector('.rj-wrap[data-for="'+id+'"]'); if(w) w.style.display=v==='lost'?'':'none';
         var na=el.closest('tr').querySelector('.noans'); if(na&&v!=='new') na.remove();
         refreshTop(); renderAlert();
-        // Для цих статусів дата наступного контакту обовʼязкова, інакше заявка зависає.
-        if(NEED_NEXT.indexOf(v)>=0&&L&&!L.next_contact_at){
-          var h=box.querySelector('.st2[data-for="'+id+'"]'), n=box.querySelector('.nx[data-id="'+id+'"]');
-          if(h) h.textContent='вкажіть дату наступного контакту'; if(n) n.focus();
-        }
+        if(auto){ L.next_contact_at=p.next_contact_at; if(!nx.value){ nx.value=d; st.textContent='дату поставлено на +3 робочі дні, змініть за потреби'; } }
       }catch(e){ el.value=was; alert('Не вдалося оновити статус: '+e.message); }
       el.disabled=false;
+    });
+  });
+  box.querySelectorAll('.nx').forEach(function(nx){
+    nx.addEventListener('change',async function(){
+      var id=this.dataset.id, v=this.value, st=box.querySelector('.st2[data-for="'+id+'"]');
+      var L=LEADS.find(function(x){return String(x.id)===String(id);});
+      if(v&&v<'2020') return; // рік ще набирають з клавіатури
+      if(!v&&L&&NEED_NEXT.indexOf(L.status)>=0){ st.textContent='відкритому ліду потрібна дата'; if(L.next_contact_at) this.value=localISO(new Date(L.next_contact_at*1000)); return; }
+      var ts=v?noonTs(v):null;
+      try{ await api('/api/leads/update',{id:parseInt(id),next_contact_at:ts}); if(L)L.next_contact_at=ts; st.textContent='✓ дату збережено'; refreshTop(); }
+      catch(e){ st.textContent='✕ дату не збережено'; }
     });
   });
   box.querySelectorAll('.sg').forEach(function(sel){
